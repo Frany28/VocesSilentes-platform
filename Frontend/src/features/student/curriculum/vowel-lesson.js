@@ -61,8 +61,13 @@ export const vowelActivities = Object.freeze([
     id: 'recall',
     title: 'Recuerda sin pistas',
     description: 'Recuerda el rasgo principal antes de volver a ver la referencia.',
+    optional: true,
   },
 ]);
+
+export const guidedVowelActivities = Object.freeze(
+  vowelActivities.filter((activity) => !activity.optional),
+);
 
 /**
  * Reconoce la lección real de vocales por su contenido, sin depender del UUID de una base concreta.
@@ -96,6 +101,37 @@ export function vowelExperienceSteps(lesson) {
       phase: 'demo',
       title: 'Mira la microclase',
     },
+    ...guidedVowelActivities.map((activity) => ({
+      ...activity,
+      type: 'vowel-activity',
+      phase: 'assess',
+    })),
+    {
+      id: 'camera-guided',
+      type: 'vowel-camera',
+      phase: 'practice',
+      mode: 'guided',
+      title: 'Práctica guiada de las cinco vocales',
+    },
+    {
+      id: 'mixed-review',
+      type: 'vowel-review',
+      phase: 'review',
+      title: 'Repaso personalizado y práctica libre',
+    },
+  ];
+}
+
+/**
+ * Reconstruye la secuencia publicada antes de la optimización. Se usa exclusivamente para
+ * reconciliar checkpoints existentes; no vuelve a convertir estos pasos en obligatorios.
+ * @param {object} lesson Lección autorizada del catálogo.
+ * @returns {object[]} Recorrido anterior con sus IDs y textos originales.
+ */
+export function legacyVowelExperienceSteps(lesson) {
+  const current = vowelExperienceSteps(lesson);
+  return [
+    ...current.slice(0, 2),
     ...vowelGuides.map((guide) => ({
       id: `vowel-${guide.letter}`,
       type: 'vowel-study',
@@ -103,8 +139,10 @@ export function vowelExperienceSteps(lesson) {
       title: `Conoce la vocal ${guide.letter}`,
       ...guide,
     })),
-    ...vowelActivities.map((activity) => ({
-      ...activity,
+    ...vowelActivities.map(({ id, title, description }) => ({
+      id,
+      title,
+      description,
       type: 'vowel-activity',
       phase: 'assess',
     })),

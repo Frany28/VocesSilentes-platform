@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/use-auth.js';
-import { vowelLetters } from './vowel-lesson.js';
+import { guidedVowelActivities, vowelLetters } from './vowel-lesson.js';
 
 const VERSION = 1;
 
@@ -150,8 +150,10 @@ export function useVowelProgress(moduleId, lessonId) {
   );
   const completedActivities = useMemo(
     () =>
-      Object.values(progress.activities).filter((activity) =>
-        vowelLetters.every((letter) => activity.answers?.[letter]?.correct),
+      guidedVowelActivities.filter((activity) =>
+        vowelLetters.every(
+          (letter) => progress.activities[activity.id]?.answers?.[letter]?.correct,
+        ),
       ).length,
     [progress.activities],
   );

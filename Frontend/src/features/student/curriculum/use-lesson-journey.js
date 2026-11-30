@@ -9,14 +9,23 @@ import { journeySignature, readCheckpoint, writeCheckpoint } from './journey-che
  * @param {string} moduleId Identificador del módulo.
  * @param {object[]} [steps] Pasos públicos versionados de una guía; por defecto se generan del contenido de API.
  * @param {string} [initialStep] Inicio explícito de repaso: introducción o recursos, sin cambiar aciertos.
+ * @param {object} [options] Compatibilidad explícita con ediciones anteriores del recorrido.
+ * @param {{signature: string, positions?: Record<string, string>}[]} [options.checkpointMigrations]
+ * Firmas y posiciones anteriores que pueden reconciliarse sin borrar el avance.
  * @returns {object} Paso, barra, navegación y resultados confirmados solo por el servidor.
  */
-export function useLessonJourney(lesson, moduleId, steps = lessonSteps(lesson), initialStep) {
+export function useLessonJourney(
+  lesson,
+  moduleId,
+  steps = lessonSteps(lesson),
+  initialStep,
+  { checkpointMigrations = [] } = {},
+) {
   const { user } = useAuth();
   const signature = journeySignature(steps);
   const key = `vs:lesson-journey:${user.id}:${moduleId}:${lesson.id}`;
   const [checkpoint, setCheckpoint] = useState(() => {
-    const saved = readCheckpoint(key, signature, steps);
+    const saved = readCheckpoint(key, signature, steps, checkpointMigrations);
     return initialStep && steps.some((item) => item.id === initialStep)
       ? { ...saved, position: initialStep }
       : saved;
@@ -31,7 +40,9 @@ export function useLessonJourney(lesson, moduleId, steps = lessonSteps(lesson), 
     status: item.status === 'COMPLETED' ? item.status : (confirmed[item.id] ?? item.status),
   }));
   const state =
-    checkpoint.signature === signature ? checkpoint : readCheckpoint(key, signature, steps);
+    checkpoint.signature === signature
+      ? checkpoint
+      : readCheckpoint(key, signature, steps, checkpointMigrations);
   let index =
     state.position === 'summary'
       ? steps.length

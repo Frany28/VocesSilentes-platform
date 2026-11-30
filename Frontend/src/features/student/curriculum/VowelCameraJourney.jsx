@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../../../components/ui/Button.jsx';
 import { CameraPracticeLoader } from '../recognition/CameraPracticeLoader.jsx';
+import { VowelReferenceLibrary } from './VowelLearningContent.jsx';
 import { vowelLetters } from './vowel-lesson.js';
 
 /**
  * Recorre las cinco vocales en práctica guiada o de memoria. Visitar una vocal no se confunde con
  * intentar, y una candidata coincidente se conserva separada de los resultados inciertos.
- * @param {{mode: 'guided'|'memory', saved: object, onVisit: Function, onAttempt: Function}} props Progreso local.
+ * @param {{mode: 'guided'|'memory', saved: object, onVisit: Function, onAttempt: Function,
+ * onReferenceViewed?: Function}} props Progreso local y consulta opcional de referencias.
  * @returns {import('react').ReactElement} Ejercicio de cámara voluntario con cinco objetivos.
  */
-export function VowelCameraJourney({ mode, saved, onVisit, onAttempt }) {
+export function VowelCameraJourney({ mode, saved, onVisit, onAttempt, onReferenceViewed }) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(mode === 'guided');
   const letter = vowelLetters[index];
@@ -87,6 +89,11 @@ export function VowelCameraJourney({ mode, saved, onVisit, onAttempt }) {
         referenceVisible={revealed}
         onRevealReference={() => setRevealed(true)}
         onAttempt={(result) => onAttempt(mode, letter, result)}
+      />
+      <VowelReferenceLibrary
+        key={`reference-${letter}`}
+        initialLetter={letter}
+        onViewed={onReferenceViewed}
       />
       <details className="vowel-camera-evidence">
         <summary>Resultados de esta práctica</summary>
