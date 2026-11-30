@@ -4,7 +4,8 @@ import { Progress } from '../../../components/ui/Progress.jsx';
 import { moduleProgress } from '../data/module-progress.js';
 import { useLearningProgress } from '../data/use-learning-progress.js';
 import { JourneyControls } from './JourneyControls.jsx';
-import { vowelActivities, vowelLetters } from './vowel-lesson.js';
+import { VowelReferenceLibrary } from './VowelLearningContent.jsx';
+import { guidedVowelActivities, vowelLetters } from './vowel-lesson.js';
 import { mixedReview } from './vowel-rounds.js';
 
 /**
@@ -17,7 +18,7 @@ import { mixedReview } from './vowel-rounds.js';
  * @param {boolean} props.remembered Si se pudo conservar el progreso local.
  * @param {Function} [props.onBack] Regreso al paso anterior.
  * @param {Function} props.onReview Reinicio del recorrido.
- * @param {Function} props.onGoTo Acceso a una vocal concreta.
+ * @param {Function} props.onReferenceViewed Registro local de referencias consultadas.
  * @param {Function} props.onContinue Salida a la siguiente lección o catálogo.
  * @param {string} [props.nextTitle] Siguiente lección disponible.
  * @returns {import('react').ReactElement} Resumen de las cinco vocales y navegación de repaso.
@@ -29,7 +30,7 @@ export function VowelLessonSummary({
   remembered,
   onBack,
   onReview,
-  onGoTo,
+  onReferenceViewed,
   onContinue,
   nextTitle,
 }) {
@@ -42,9 +43,12 @@ export function VowelLessonSummary({
     if (saved) onContinue();
   };
   const answers = (letter) =>
-    vowelActivities.filter(
+    guidedVowelActivities.filter(
       (activity) => progress.activities[activity.id]?.answers?.[letter]?.correct,
     ).length;
+  const completedGuided = guidedVowelActivities.filter((activity) =>
+    vowelLetters.every((letter) => progress.activities[activity.id]?.answers?.[letter]?.correct),
+  ).length;
   const attempted = (mode, letter) => progress.camera[mode].attempts[letter]?.total ?? 0;
   const matches = ['guided', 'memory'].reduce(
     (total, mode) =>
@@ -84,21 +88,13 @@ export function VowelLessonSummary({
             />
             <Progress
               label="Actividades formativas"
-              value={
-                (vowelActivities.filter((activity) =>
-                  vowelLetters.every(
-                    (letter) => progress.activities[activity.id]?.answers?.[letter]?.correct,
-                  ),
-                ).length /
-                  vowelActivities.length) *
-                100
-              }
-              valueText={`${vowelActivities.filter((activity) => vowelLetters.every((letter) => progress.activities[activity.id]?.answers?.[letter]?.correct)).length} de 3 actividades completadas`}
+              value={(completedGuided / guidedVowelActivities.length) * 100}
+              valueText={`${completedGuided} de ${guidedVowelActivities.length} actividades guiadas completadas`}
             />
             <Progress
-              label="Repaso combinado"
+              label="Práctica libre · repaso combinado"
               value={((progress.mixed?.length ?? 0) / mixedReview.length) * 100}
-              valueText={`${progress.mixed?.length ?? 0} de ${mixedReview.length} retos atendidos`}
+              valueText={`${progress.mixed?.length ?? 0} de ${mixedReview.length} retos opcionales atendidos`}
             />
             <div className="vowel-model-totals">
               <span>
@@ -116,23 +112,20 @@ export function VowelLessonSummary({
               <span role="columnheader">Comprensión</span>
               <span role="columnheader">Guiada</span>
               <span role="columnheader">Memoria</span>
-              <span role="columnheader">Repasar</span>
             </div>
             {vowelLetters.map((letter) => (
               <div role="row" className="vowel-summary-row" key={letter}>
                 <b role="cell">{letter}</b>
                 <span role="cell">{progress.viewed.includes(letter) ? 'Visto' : 'Pendiente'}</span>
-                <span role="cell">{answers(letter)} de 3</span>
+                <span role="cell">
+                  {answers(letter)} de {guidedVowelActivities.length}
+                </span>
                 <span role="cell">{attempted('guided', letter)} intentos</span>
                 <span role="cell">{attempted('memory', letter)} intentos</span>
-                <span role="cell">
-                  <button type="button" onClick={() => onGoTo(`vowel-${letter}`)}>
-                    Volver a {letter}
-                  </button>
-                </span>
               </div>
             ))}
           </div>
+          <VowelReferenceLibrary onViewed={onReferenceViewed} />
           {!remembered && (
             <Alert tone="warning" title="El progreso formativo no se pudo guardar">
               Puedes continuar, pero este navegador no conservará las actividades y los intentos al

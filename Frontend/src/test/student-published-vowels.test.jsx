@@ -1,4 +1,5 @@
 import { screen, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { test, expect, vi } from 'vitest';
 import { renderAuthApp, user, jsonResponse } from './auth-fixture.jsx';
 import { ManualReference } from '../features/student/recognition/ManualReference.jsx';
@@ -60,6 +61,21 @@ test('el enlace original abre la lección real unificada sin activar recursos de
   expect(
     fetchMock.mock.calls.every(([, options]) => !options?.method || options.method === 'GET'),
   ).toBe(true);
+});
+
+test('el recorrido pasa de la microclase a identificación sin imponer cinco fichas', async () => {
+  serve([module]);
+  renderAuthApp('/student/modules/vowels');
+  await userEvent.click(await screen.findByRole('button', { name: 'Comenzar lección' }));
+
+  expect(
+    await screen.findByRole('heading', { name: 'Las cinco vocales, en una microclase' }),
+  ).toBeVisible();
+  expect(screen.getByText('Consultar fichas y explicaciones de las vocales')).toBeVisible();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  expect(await screen.findByRole('heading', { name: 'Reconoce la vocal' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Conoce la vocal A' })).toBeNull();
 });
 
 test('el enlace original no sustituye con fixtures una lección que la API no publica', async () => {

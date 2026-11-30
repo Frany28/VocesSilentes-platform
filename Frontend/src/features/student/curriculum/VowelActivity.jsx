@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../../../components/ui/Button.jsx';
 import { BridgeAction, VowelSignBridge } from './VowelSignBridge.jsx';
+import { VowelReferenceLibrary } from './VowelLearningContent.jsx';
 import { VowelRound } from './VowelRound.jsx';
 import { activityOrder } from './vowel-rounds.js';
 
@@ -28,10 +29,18 @@ function RoundTrack({ order, saved, round }) {
  * explica antes de reintentar y, tras reconocer una vocal, el estudiante puede practicarla con la
  * cámara sin salir de la actividad. El resultado sólo se conserva como práctica local.
  * @param {{activity: object, saved: object, onAnswer: Function, onReset: Function,
- * onPracticeAttempt?: Function}} props Estado formativo e intentos de cámara opcionales.
+ * onPracticeAttempt?: Function, onReferenceViewed?: Function}} props Estado formativo, referencias
+ * e intentos de cámara opcionales.
  * @returns {import('react').ReactElement} Reconocimiento, comparación o recuperación activa.
  */
-export function VowelActivity({ activity, saved, onAnswer, onReset, onPracticeAttempt }) {
+export function VowelActivity({
+  activity,
+  saved,
+  onAnswer,
+  onReset,
+  onPracticeAttempt,
+  onReferenceViewed,
+}) {
   const order = activityOrder(activity.id);
   const firstPending = order.findIndex((letter) => !saved?.answers?.[letter]?.correct);
   const [round, setRound] = useState(firstPending < 0 ? 0 : firstPending);
@@ -81,6 +90,7 @@ export function VowelActivity({ activity, saved, onAnswer, onReset, onPracticeAt
         >
           Repetir actividad
         </Button>
+        <VowelReferenceLibrary onViewed={onReferenceViewed} />
       </section>
     );
   return (
@@ -119,6 +129,13 @@ export function VowelActivity({ activity, saved, onAnswer, onReset, onPracticeAt
               </BridgeAction>
             </>
           }
+        />
+      )}
+      {!practice && (
+        <VowelReferenceLibrary
+          key={`reference-${letter}`}
+          initialLetter={letter}
+          onViewed={onReferenceViewed}
         />
       )}
     </section>

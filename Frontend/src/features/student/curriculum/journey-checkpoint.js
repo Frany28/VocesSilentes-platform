@@ -48,15 +48,21 @@ function splitPracticeSignature(steps) {
  * @param {string} key Clave separada por usuario, módulo y lección.
  * @param {string} signature Edición vigente.
  * @param {object[]} steps Pasos actuales.
+ * @param {{signature: string, positions?: Record<string, string>}[]} [migrations] Firmas anteriores
+ * y equivalencias de posición explícitas para recorridos reorganizados.
  * @returns {object} Punto validado o inicio si está ausente, corrupto o no se permite almacenamiento.
  */
-export function readCheckpoint(key, signature, steps) {
+export function readCheckpoint(key, signature, steps, migrations = []) {
   const initial = { signature, position: steps[0].id, completed: [] };
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     const wasSplit = saved?.signature === splitPracticeSignature(steps);
     const compatible = wasSplit || saved?.signature === previousPracticeSignature(steps);
-    if ((!compatible && saved?.signature !== signature) || !Array.isArray(saved?.completed))
+    const migration = migrations.find((item) => item.signature === saved?.signature);
+    if (
+      (!compatible && !migration && saved?.signature !== signature) ||
+      !Array.isArray(saved?.completed)
+    )
       return initial;
     const ids = new Set(steps.map((step) => step.id));
     const position =
@@ -64,7 +70,7 @@ export function readCheckpoint(key, signature, steps) {
         ? ids.has('practice-IO')
           ? 'practice-IO'
           : 'practice'
-        : saved.position;
+        : (migration?.positions?.[saved.position] ?? saved.position);
     if (!ids.has(position) && position !== 'summary') return initial;
     return {
       signature,

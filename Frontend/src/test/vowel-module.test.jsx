@@ -30,7 +30,7 @@ test('el enlace histórico redirige a la lección real unificada', async () => {
   expect(await screen.findByText(destination)).toBeVisible();
 });
 
-test('la lección real contiene cinco explicaciones, tres actividades y dos prácticas de cámara', () => {
+test('la lección real conserva un recorrido guiado breve y deja memoria en práctica libre', () => {
   const lesson = {
     id: alphabetLessonIds['m1-l02'],
     title: 'Las cinco vocales',
@@ -41,12 +41,10 @@ test('la lección real contiene cinco explicaciones, tres actividades y dos prá
   };
   expect(isVowelLesson(lesson)).toBe(true);
   const steps = vowelExperienceSteps(lesson);
-  expect(steps.filter((step) => step.type === 'vowel-study').map((step) => step.letter)).toEqual(
-    vowelLetters,
-  );
-  expect(steps.filter((step) => step.type === 'vowel-activity')).toHaveLength(3);
+  expect(steps.filter((step) => step.type === 'vowel-study')).toHaveLength(0);
+  expect(steps.filter((step) => step.type === 'vowel-activity')).toHaveLength(2);
   expect(steps.filter((step) => step.type === 'vowel-camera').map((step) => step.mode)).toEqual([
     'guided',
-    'memory',
   ]);
+  expect(steps.at(-1)).toMatchObject({ id: 'mixed-review', type: 'vowel-review' });
 });

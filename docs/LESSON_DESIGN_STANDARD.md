@@ -1,6 +1,6 @@
 # Estándar de diseño de lecciones de VocesSilentes
 
-Versión 1.1 · Actualizado el 24 de noviembre de 2026.
+Versión 1.2 · Actualizado el 30 de noviembre de 2026.
 
 > Fuente oficial para diseñar, desarrollar, modificar, revisar y mantener todas las lecciones
 > educativas de VocesSilentes.
@@ -41,7 +41,7 @@ jerarquía serena. La interfaz debe acompañar el aprendizaje visual, no competi
 | `StudentLesson` | Obtiene módulo y lección del catálogo autorizado, decide qué adaptador usar y navega a la siguiente lección. Abrir una lección no altera el progreso. |
 | `CurriculumLesson` | Recorrido genérico para lecciones derivables de secciones, recursos, tarjetas, práctica y preguntas del backend. |
 | `IntroductionCurriculumLesson` | Adaptador de la introducción a la LSV y al alfabeto manual. Añade conceptos y situaciones formativas sin reemplazar la evaluación real. |
-| `VowelCurriculumLesson` | Adaptador de vocales. Coordina microclase, estudio, actividades, cámara voluntaria, repaso mixto y resumen. |
+| `VowelCurriculumLesson` | Adaptador de vocales. Coordina microclase, referencias opcionales, identificación, diferenciación, cámara guiada voluntaria, repaso adaptativo, práctica libre y resumen. |
 | `LessonIntroduction` | Bienvenida con título, descripción, objetivos, medio, vista previa de etapas y pie opcional. |
 | `LessonContent` | Explicación breve con apoyo visual y detalles opcionales. |
 | `LessonActivity` | Contenedor semántico de actividad; normaliza la estructura, no impone una mecánica. |
@@ -274,8 +274,13 @@ y guardado académico. Pueden variar la cantidad de etapas, referencia, activida
 formativos para avanzar y presencia de cámara.
 
 La Lección 1 recorre Inicio, LSV, Alfabeto, Aplicaciones, Comprueba —solo con preguntas `READY`— y
-Repaso. La Lección 2 recorre Inicio, Microclase, Aprende, Comprueba, Cámara y Repaso; ejecutar la
-seña con cámara es voluntario, aunque el recorrido exige visitar sus objetivos antes de avanzar.
+Repaso. La Lección 2 recorre Inicio, Microclase, Comprueba, Práctica guiada y Repaso. Sus fichas de
+A, E, I, O y U —imagen, explicación, comparación y demostración animada— son referencias
+opcionales disponibles desde microclase, actividades, cámara y resumen; consultarlas no añade
+pasos obligatorios. Identificación y diferenciación forman el núcleo guiado. La cámara exige visitar
+las cinco vocales, pero activarla y ejecutar una seña siguen siendo voluntarios. El desafío de
+memoria, la tercera serie de recuperación y el repaso combinado completo pertenecen a Práctica
+libre y nunca bloquean el resumen.
 
 ## 6. Estándar de actividades
 
@@ -294,8 +299,11 @@ cada error se explica antes del siguiente intento.
 
 ### Actividades de memoria
 
-`VowelMixedReview` alterna retos visuales y formación de una vocal de memoria. La referencia puede
-revelarse cuando la mecánica lo permite. Atender un reto no certifica la ejecución.
+La recuperación breve se integra en la retroalimentación de identificación y diferenciación: tras
+reconocer una vocal se invita a recordar su rasgo antes de continuar. `VowelMixedReview` conserva
+los retos visuales y la formación de una vocal de memoria como práctica libre; la referencia puede
+revelarse cuando la mecánica lo permite. Atender un reto no certifica la ejecución ni es requisito
+para finalizar la lección.
 
 ### Práctica mediante cámara
 
@@ -333,6 +341,13 @@ o «Guardar y continuar».
 `useLessonJourney` guarda en `localStorage` un checkpoint versionado por estudiante, módulo y
 lección: posición, firma y pasos visitados. Si cambia la firma, el checkpoint se reconcilia. Una
 pregunta anterior incompleta bloquea el salto hacia pasos posteriores.
+
+Cuando una reorganización elimina pasos obligatorios, el adaptador puede declarar firmas y
+equivalencias de posición anteriores mediante `checkpointMigrations`. La migración conserva IDs
+que siguen vigentes, descarta únicamente IDs retirados y dirige posiciones eliminadas al siguiente
+objetivo pedagógico equivalente. No se aceptan firmas antiguas sin una migración explícita y
+probada. En vocales, las fichas antiguas continúan en Identificación, `recall` continúa en Cámara
+guiada y `camera-memory` continúa en Repaso.
 
 Distinción obligatoria:
 

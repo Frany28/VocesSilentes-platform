@@ -61,6 +61,9 @@ export function VowelFeedbackPanel({
               <p>
                 La respuesta es {letter}. {guide.description}
               </p>
+              {activityId !== 'recall' && (
+                <p>Antes de continuar, aparta la vista un momento e intenta recordar ese rasgo.</p>
+              )}
             </Message>
           )}
           {state === 'wrong' && (
