@@ -1,5 +1,6 @@
 import { LessonIllustration } from './LessonIllustration.jsx';
 import { LessonContent, LessonIntroduction } from './LessonExperience.jsx';
+import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 
 /**
  * @param {object} props Lección y primer paso derivados del contenido público.
@@ -14,7 +15,7 @@ export function IntroductionWelcome(props) {
       id="introduction-welcome-title"
       eyebrow="TU PRIMER RECORRIDO"
       title={lesson.title}
-      description={step.section?.body}
+      description={studentLessonCopy(step.section?.body)}
       objectives={step.objectives}
       route={route}
       media={<LessonIllustration lessonId={lesson.id} />}

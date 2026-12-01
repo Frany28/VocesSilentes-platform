@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import { LessonIllustration } from '../curriculum/LessonIllustration.jsx';
-import { lessonSteps } from '../curriculum/lesson-steps.js';
+import { studentLessonCopy } from './student-lesson-copy.js';
 
 /**
- * Conserva el catálogo autorizado y distingue lectura, reanudación y recursos.
+ * Conserva el catálogo autorizado y distingue entrada desde el inicio y reanudación.
  * @param {{module: object}} props Módulo y lecciones recibidos de la API.
  * @returns {import('react').ReactElement} Ruta visual sin modificar el progreso.
  */
@@ -13,7 +13,6 @@ export function ModuleLessonList({ module }) {
     <ol className="module-lesson-list" aria-label="Lecciones del módulo">
       {module.lessons.map((lesson, index) => {
         const path = `/student/modules/${module.id}/lessons/${lesson.id}`;
-        const microclass = lesson.content && lessonSteps(lesson).some((step) => step.microclass);
         const completed = lesson.status === 'COMPLETED';
         const next = lesson.id === nextId;
         return (
@@ -40,7 +39,7 @@ export function ModuleLessonList({ module }) {
               {lesson.content?.objectives?.length > 0 && (
                 <ul className="module-lesson-objectives">
                   {lesson.content.objectives.map((objective) => (
-                    <li key={objective}>{objective}</li>
+                    <li key={objective}>{studentLessonCopy(objective)}</li>
                   ))}
                 </ul>
               )}
@@ -58,15 +57,6 @@ export function ModuleLessonList({ module }) {
                   Retomar lección {index + 1}
                 </Link>
               </div>
-              {microclass && (
-                <Link
-                  className="module-lesson-resource"
-                  to={path}
-                  state={{ reviewStep: 'resources' }}
-                >
-                  <span aria-hidden="true">▷</span> Ver microclase de las vocales
-                </Link>
-              )}
             </div>
           </li>
         );

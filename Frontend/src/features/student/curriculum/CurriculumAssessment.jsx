@@ -3,6 +3,7 @@ import { Alert } from '../../../components/ui/Alert.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { LessonQuestion } from '../lesson/LessonQuestion.jsx';
 import { LessonFeedback } from '../lesson/LessonFeedback.jsx';
+import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 import { useLessonAssessment } from './use-lesson-assessment.js';
 import { JourneyControls } from './JourneyControls.jsx';
 
@@ -43,7 +44,7 @@ export function CurriculumAssessment({ question, onConfirmed, onBack, onContinue
           ) : result ? (
             <div className="assessment-result-layout">
               <section className="education-card" aria-label="Tu respuesta">
-                <h2 className="education-question-title">{question.prompt}</h2>
+                <h2 className="education-question-title">{studentLessonCopy(question.prompt)}</h2>
                 <p>
                   Elegiste:{' '}
                   <strong>{typeof selected === 'string' ? selected : selected?.text}</strong>

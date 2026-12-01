@@ -1,5 +1,6 @@
 import { Button } from '../../../components/ui/Button.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
+import { studentLessonCopy } from './student-lesson-copy.js';
 
 /**
  * Presenta retroalimentación recibida del consumidor, sin calcular aciertos en la presentación.
@@ -27,7 +28,7 @@ export function LessonFeedback({
           {success ? 'Respuesta correcta' : 'Respuesta incorrecta'}
         </p>
         <h2 className="[font:var(--type-h3)]">{feedback.title}</h2>
-        <p className="education-paragraph">{feedback.explanation}</p>
+        <p className="education-paragraph">{studentLessonCopy(feedback.explanation)}</p>
       </div>
       {showAction && (
         <Button

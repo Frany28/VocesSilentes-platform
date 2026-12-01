@@ -1,3 +1,5 @@
+import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
+
 /**
  * Bienvenida reutilizable para recorridos educativos con objetivos y vista previa de etapas.
  * El contenido se recibe de la lección o de su adaptador; este componente solo define composición.
@@ -38,7 +40,7 @@ export function LessonIntroduction(props) {
         <h3 id={`${id}-objectives`}>{objectiveTitle}</h3>
         <ul>
           {objectives.map((objective) => (
-            <li key={objective}>{objective}</li>
+            <li key={objective}>{studentLessonCopy(objective)}</li>
           ))}
         </ul>
       </section>

@@ -4,6 +4,7 @@ import { moduleProgress } from '../data/module-progress.js';
 import { useLearningProgress } from '../data/use-learning-progress.js';
 import { JourneyControls } from './JourneyControls.jsx';
 import { SummaryResults } from './SummaryResults.jsx';
+import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 
 /**
  * Cierre de la lección (etapa Repaso): felicita, recuerda lo trabajado y ofrece una sola acción
@@ -67,7 +68,7 @@ export function AssessmentSummary({
               </h3>
               <ul className="list-disc space-y-2 pl-6">
                 {lesson.content.objectives.map((objective) => (
-                  <li key={objective}>{objective}</li>
+                  <li key={objective}>{studentLessonCopy(objective)}</li>
                 ))}
               </ul>
             </section>

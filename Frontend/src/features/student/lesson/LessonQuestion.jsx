@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { studentLessonCopy } from './student-lesson-copy.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Radio } from '../../../components/ui/Radio.jsx';
 import { LessonMedia } from './LessonMedia.jsx';
@@ -29,7 +30,7 @@ export function LessonQuestion({
       }}
     >
       <h2 id={`${id}-question`} className="education-question-title">
-        {question.prompt}
+        {studentLessonCopy(question.prompt)}
       </h2>
       <p id={`${id}-help`} className="text-muted">
         Selecciona una opción y comprueba tu respuesta.

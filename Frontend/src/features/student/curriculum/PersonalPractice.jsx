@@ -3,6 +3,7 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { CameraPracticeLoader } from '../recognition/CameraPracticeLoader.jsx';
 import { VowelPracticeBlocks } from './VowelPracticeBlocks.jsx';
 import { vowelGuides } from './vowel-lesson.js';
+import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 
 /**
  * Conserva la actividad personal y recupera una referencia y una práctica explícita por vocal.
@@ -21,7 +22,7 @@ export function PersonalPractice({ step, onContinue }) {
     return (
       <article className="education-card journey-copy">
         <h2>{step.title}</h2>
-        <p className="journey-reading">{step.body}</p>
+        <p className="journey-reading">{studentLessonCopy(step.body)}</p>
       </article>
     );
   if (guide)
@@ -54,7 +55,7 @@ export function PersonalPractice({ step, onContinue }) {
       <h2 ref={title} tabIndex={-1}>
         {guides.map((item) => item.letter).join(' · ')}
       </h2>
-      <p className="journey-reading">{step.body}</p>
+      <p className="journey-reading">{studentLessonCopy(step.body)}</p>
       <p className="text-muted">
         Compara las referencias y fíjate en qué dedos cambian antes de practicar.
       </p>

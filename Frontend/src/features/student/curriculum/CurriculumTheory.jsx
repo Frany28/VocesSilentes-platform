@@ -2,6 +2,7 @@ import { LetterPractice } from './LetterPractice.jsx';
 import { PersonalPractice } from './PersonalPractice.jsx';
 import { LessonResources } from './LessonResources.jsx';
 import { LessonIllustration } from './LessonIllustration.jsx';
+import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 
 /**
  * Presenta una sola unidad educativa, conservando su texto original y los recursos pendientes agrupados.
@@ -35,7 +36,7 @@ export function CurriculumTheory({ step, lessonId, onPracticeContinue }) {
           </h3>
           <ul className="journey-objectives list-disc space-y-3 pl-6">
             {step.objectives.map((objective) => (
-              <li key={objective}>{objective}</li>
+              <li key={objective}>{studentLessonCopy(objective)}</li>
             ))}
           </ul>
           <p className="text-muted">
@@ -44,7 +45,7 @@ export function CurriculumTheory({ step, lessonId, onPracticeContinue }) {
         </section>
       ) : (
         <>
-          <p className="journey-reading">{step.body}</p>
+          <p className="journey-reading">{studentLessonCopy(step.body)}</p>
           {step.type === 'practice' && (
             <p className="text-muted">
               Utiliza únicamente material autorizado y validado. Esta actividad personal no evalúa
