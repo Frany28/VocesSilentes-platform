@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LessonActivity } from './LessonExperience.jsx';
 import { introductionScenarios } from './introduction-lesson.js';
+import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 
 /**
  * @param {object} props Situaciones, evidencia local y acción de exploración.
@@ -52,8 +53,8 @@ export function IntroductionApplications(props) {
       </div>
       <div className="introduction-practice-note">
         <h3>Práctica sugerida</h3>
-        <p>{step.practiceInstructions}</p>
-        <p className="text-muted">{step.section?.body}</p>
+        <p>{studentLessonCopy(step.practiceInstructions)}</p>
+        <p className="text-muted">{studentLessonCopy(step.section?.body)}</p>
       </div>
     </LessonActivity>
   );

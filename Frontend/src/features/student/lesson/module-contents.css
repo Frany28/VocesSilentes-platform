@@ -171,8 +171,7 @@
   margin-top: auto;
 }
 .module-lesson-primary,
-.module-lesson-resume,
-.module-lesson-resource {
+.module-lesson-resume {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -192,19 +191,25 @@
 .module-lesson-primary:hover {
   background: var(--action-hover);
 }
-.module-lesson-resume,
-.module-lesson-resource {
+.module-lesson-resume {
   color: var(--action-primary);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.module-lesson-resource {
-  justify-content: flex-start;
-}
 .module-contents
-  :is(.module-lesson-primary, .module-lesson-resume, .module-lesson-resource):focus-visible {
+  :is(.module-lesson-primary, .module-lesson-resume, .module-sources summary):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
+}
+.module-sources {
+  color: var(--text-secondary);
+  font: var(--type-label);
+}
+.module-sources summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--action-primary);
+  cursor: pointer;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .module-lesson-card:hover .journey-illustration {

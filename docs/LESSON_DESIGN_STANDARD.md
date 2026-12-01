@@ -1,6 +1,6 @@
 # Estándar de diseño de lecciones de VocesSilentes
 
-Versión 1.2 · Actualizado el 30 de noviembre de 2026.
+Versión 1.3 · Actualizado el 1 de diciembre de 2026.
 
 > Fuente oficial para diseñar, desarrollar, modificar, revisar y mantener todas las lecciones
 > educativas de VocesSilentes.
@@ -273,6 +273,16 @@ Son comunes la cabecera, fases, progreso, navegación, superficies, evaluación 
 y guardado académico. Pueden variar la cantidad de etapas, referencia, actividad, requisitos
 formativos para avanzar y presencia de cámara.
 
+Las consignas y explicaciones remiten a fichas, actividades y demostraciones disponibles dentro
+de VocesSilentes. Cuando falta una demostración revisada, explica el límite y orienta la práctica
+hacia la observación o una actividad posible con el material disponible. Agrupa la procedencia y
+las atribuciones del abecedario en «Fuentes y créditos» al final del índice del módulo. Conserva
+los avisos editoriales junto al recurso o actividad correspondiente.
+
+`studentLessonCopy` ajusta frases conocidas del contenido de abecedario ya publicado al mostrarlo.
+Los constructores del recorrido y los checkpoints siguen trabajando con los datos originales de
+la API. Para contenido editorial nuevo, aplica esta pauta directamente en el contenido fuente.
+
 La Lección 1 recorre Inicio, LSV, Alfabeto, Aplicaciones, Comprueba —solo con preguntas `READY`— y
 Repaso. La Lección 2 recorre Inicio, Microclase, Comprueba, Práctica guiada y Repaso. Sus fichas de
 A, E, I, O y U —imagen, explicación, comparación y demostración animada— son referencias
@@ -330,6 +340,9 @@ Una actividad local puede exigir completar rondas para avanzar, pero no debe esc
 estado académico del backend.
 
 ## 7. Navegación y progreso
+
+Las tarjetas del índice permiten explorar desde el inicio o retomar una lección. La microclase de
+vocales se abre dentro del recorrido de esa lección.
 
 `JourneyControls` mantiene **Volver** y la acción principal después del escenario, en el flujo
 normal del documento. En etapas breves el escenario ocupa el espacio libre y empuja los controles

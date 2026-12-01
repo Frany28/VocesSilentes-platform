@@ -23,6 +23,10 @@ test('un abecedario completado abre sus siete lecciones e imágenes, no el resum
   const contents = screen.getByRole('list', { name: 'Lecciones del módulo' });
   expect(within(contents).getAllByRole('heading', { level: 2 })).toHaveLength(7);
   expect(contents.querySelectorAll('img')).toHaveLength(7);
+  const sources = screen.getByText('Fuentes y créditos');
+  expect(sources.closest('details')).not.toHaveAttribute('open');
+  await userEvent.click(sources);
+  expect(screen.getByText(/Diseño e ilustración: Yulianny Fuentes/)).toBeVisible();
   await userEvent.click(screen.getByRole('link', { name: 'Estudiar lección 1 desde el inicio' }));
   expect(await screen.findByRole('heading', { name: 'Tu objetivo en esta lección' })).toBeVisible();
   expect(screen.queryByRole('region', { name: 'Resumen de la lección' })).toBeNull();
@@ -36,25 +40,31 @@ test('un abecedario completado abre sus siete lecciones e imágenes, no el resum
   );
 });
 
-test('la microclase vuelve a abrirse desde un resumen sin reproducirse ni activar cámara al navegar', async () => {
+test('explorar lleva a la microclase por el recorrido y retomar recupera ese paso', async () => {
   const { snapshot, fetchMock } = mockCompletedAlphabet();
+  const lesson = snapshot.modules[0].lessons[1];
+  lesson.status = 'NOT_STARTED';
   const camera = vi.fn();
   vi.stubGlobal('navigator', { ...navigator, mediaDevices: { getUserMedia: camera } });
   const view = renderAuthApp(modulePath);
-  await userEvent.click(await screen.findByRole('link', { name: 'Ver microclase de las vocales' }));
+  const explore = await screen.findByRole('link', { name: 'Estudiar lección 2 desde el inicio' });
+  expect(screen.queryByRole('link', { name: /Ver microclase de las vocales/i })).toBeNull();
+  expect(explore).toHaveTextContent('Explorar lección');
+  await userEvent.click(explore);
+  await userEvent.click(await screen.findByRole('button', { name: 'Comenzar lección' }));
   expect(
     await screen.findByRole('heading', { name: 'Las cinco vocales, en una microclase' }),
   ).toBeVisible();
   expect(await screen.findByRole('button', { name: 'Comenzar la microclase' })).toBeVisible();
   expect(camera).not.toHaveBeenCalled();
-  const lesson = snapshot.modules[0].lessons[1];
   const saved = JSON.parse(
     localStorage.getItem(`vs:lesson-journey:${user.id}:${snapshot.modules[0].id}:${lesson.id}`),
   );
   expect(saved.position).toBe('microclass');
-  expect(saved.completed).toEqual([]);
+  expect(saved.completed).toEqual(['intro']);
   view.unmount();
-  renderAuthApp(`${modulePath}/lessons/${lesson.id}`);
+  renderAuthApp(modulePath);
+  await userEvent.click(await screen.findByRole('link', { name: 'Retomar lección 2' }));
   expect(
     await screen.findByRole('heading', { name: 'Las cinco vocales, en una microclase' }),
   ).toBeVisible();

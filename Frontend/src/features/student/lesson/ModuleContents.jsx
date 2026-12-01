@@ -5,6 +5,7 @@ import { DataFeedback } from '../components/DataFeedback.jsx';
 import { Alert } from '../../../components/ui/Alert.jsx';
 import { ModuleLessonList } from './ModuleLessonList.jsx';
 import { VowelPracticeEntry } from '../curriculum/VowelPracticeEntry.jsx';
+import { letterResource } from '../resources/letter-resources.js';
 import './lesson.css';
 import './module-contents.css';
 
@@ -19,6 +20,7 @@ export function ModuleContents() {
     snapshot?.source === 'api' && snapshot.modules.find((item) => item.id === moduleId);
   const completed = module?.lessons?.filter((lesson) => lesson.status === 'COMPLETED').length ?? 0;
   const total = module?.lessons?.length ?? 0;
+  const alphabet = module?.contentKey === 'modulo-01-alfabeto-manual-lsv';
   return (
     <div className="education-page module-contents flex min-w-0 flex-col gap-6">
       <Link className="education-back inline-flex min-h-11 items-center" to="/student/modules">
@@ -59,8 +61,16 @@ export function ModuleContents() {
               </span>
             </div>
           </section>
-          {module.contentKey === 'modulo-01-alfabeto-manual-lsv' && <VowelPracticeEntry />}
+          {alphabet && <VowelPracticeEntry />}
           <ModuleLessonList module={module} />
+          {alphabet && (
+            <details className="module-sources">
+              <summary>Fuentes y créditos</summary>
+              <p>{letterResource('A').credit} Fichas del abecedario, pp. 5–6.</p>
+              <p>El manual declara fines educativos y prohíbe su venta.</p>
+              <p>Revisión lingüística de las fichas pendiente.</p>
+            </details>
+          )}
         </>
       )}
     </div>

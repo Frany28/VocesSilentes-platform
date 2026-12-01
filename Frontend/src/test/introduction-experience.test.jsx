@@ -37,6 +37,7 @@ test('ofrece seis etapas, actividad cotidiana con feedback y acceso a la comprob
   ).toBeVisible();
   expect(screen.getAllByRole('list', { name: 'Etapas de la lección' })[0].children).toHaveLength(6);
   expect(screen.queryByRole('button', { name: 'Activar cámara' })).toBeNull();
+  expect(screen.queryByText(/Manual básico de Lengua de Señas Venezolana/)).toBeNull();
 
   await userEvent.click(screen.getByRole('button', { name: 'Comenzar lección' }));
   expect(
@@ -48,6 +49,9 @@ test('ofrece seis etapas, actividad cotidiana con feedback y acceso a la comprob
   expect(
     screen.getByRole('heading', { name: '¿Cuándo puede ayudarnos el alfabeto manual?' }),
   ).toBeVisible();
+  expect(screen.getByText(/localiza sus fichas en las lecciones de este módulo/)).toBeVisible();
+  expect(screen.getByText(/pendiente de revisión LSV, limita el estudio/)).toBeVisible();
+  expect(screen.queryByText(/páginas 5 y 6 del manual/)).toBeNull();
 
   const reveals = screen.getAllByRole('button', { name: 'Descubrir explicación' });
   expect(reveals).toHaveLength(3);

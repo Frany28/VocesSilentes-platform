@@ -1,6 +1,7 @@
 import { Button } from '../../../components/ui/Button.jsx';
 import { ManualReference } from '../recognition/ManualReference.jsx';
 import { recognitionSupports } from '../recognition/recognition-support.js';
+import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 import '../recognition/letter-badge.css';
 
 /**
@@ -52,13 +53,13 @@ export function AlphabetCards({ cards, onPractice }) {
       </div>
       {[...new Set(cards.map((card) => card.studyHint))].map((hint) => (
         <p key={hint} className="text-muted">
-          {hint}
+          {studentLessonCopy(hint)}
         </p>
       ))}
       {cards.some((card) => card.sourceIllustrationShowsMotionArrow) && (
         <p className="text-muted">
-          La fuente incluye una flecha; se necesita una demostración validada antes de reproducir el
-          movimiento.
+          La flecha de la ficha indica movimiento. La demostración de la trayectoria está pendiente
+          de revisión LSV.
         </p>
       )}
     </section>
