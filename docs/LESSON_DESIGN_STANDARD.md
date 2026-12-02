@@ -1,6 +1,6 @@
 # Estándar de diseño de lecciones de VocesSilentes
 
-Versión 1.7 · Actualizado el 1 de diciembre de 2026.
+Versión 1.8 · Actualizado el 1 de diciembre de 2026.
 
 > Fuente oficial para diseñar, desarrollar, modificar, revisar y mantener todas las lecciones
 > educativas de VocesSilentes.
@@ -329,9 +329,13 @@ los intentos del estudiante. J, Ñ y Z requieren capturar el movimiento completo
 cuando hay cobertura. Las muestras de entrenamiento se administran en el laboratorio y quedan fuera
 del progreso académico y del almacenamiento de la lección.
 
-La práctica libre permite seleccionar cualquiera de las 27 letras de `LSV_LETTERS`. Conserva los
-accesos visuales a las vocales y la disponibilidad editorial de las fichas. Las actividades de
-letras del módulo usan el mismo coordinador de cámara e inferencia. Ambas superficies guardan solo
+La práctica libre presenta las 27 letras de `LSV_LETTERS` en un selector visual navegable con
+teclado. Cada opción indica si el modelo activo permite reconocimiento experimental o si se
+practica por observación. Usa el mismo panel adaptable `workspace` de la lección de vocales, con
+la ficha ampliada, su crédito y estado de revisión, y las demostraciones existentes cuando
+correspondan. La cámara se activa por acción explícita y se detiene al cambiar de letra. La
+observación permite avanzar sin generar predicción. Las actividades de letras del módulo usan el
+mismo coordinador de cámara e inferencia. Ambas superficies guardan solo
 recuentos formativos por letra y usuario local. Distinguen coincidencia, candidata diferente e
 incertidumbre y mantienen la navegación voluntaria. Una secuencia congelada no confirma letras que
 requieren movimiento. El laboratorio muestra la cobertura de las 27 letras por mano, incluidas las

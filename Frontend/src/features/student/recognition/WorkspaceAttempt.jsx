@@ -27,6 +27,7 @@ export function WorkspaceAttempt({
   const position = cameraMilestones.findIndex((item) => item.id === current.milestone);
   const panel = useRef(null);
   const showsResult = resultStages.has(current.id);
+  const canContinue = showsResult || attempt.supported === false || current.id === 'observation';
   useEffect(() => {
     if (!showsResult) return;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -71,7 +72,9 @@ export function WorkspaceAttempt({
           </div>
         </div>
       </div>
-      {camera.state === 'live' && camera.hands === 2 && <DetectionStatus camera={camera} />}
+      {camera.state === 'live' && (camera.hands === 2 || current.id === 'observation') && (
+        <DetectionStatus camera={camera} />
+      )}
       <div className="workspace-actions">
         {showsResult && (
           <Button icon={null} disabled={!attempt.live || attempt.busy} onClick={retry}>
@@ -98,9 +101,9 @@ export function WorkspaceAttempt({
             Ver referencia
           </Button>
         )}
-        {showsResult && onContinue && (
+        {canContinue && onContinue && (
           <Button variant="secondary" icon={null} onClick={onContinue}>
-            Continuar
+            {showsResult ? 'Continuar' : 'Continuar práctica'}
           </Button>
         )}
         <CameraControls camera={camera} compact />

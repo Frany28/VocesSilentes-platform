@@ -22,7 +22,8 @@ import './practice-learning.css';
  * Actividad guiada con un único coordinador de captura e inferencia real, sin escribir calificaciones.
  * @param {{letter?: string, onContinue?: Function, referenceVisible?: boolean,
  * onRevealReference?: Function, onAttempt?: Function, memory?: boolean, trackAlphabetProgress?: boolean,
- * variant?: 'standard'|'workspace'}} props Objetivo, recorrido y composición (workspace: panel estable).
+ * variant?: 'standard'|'workspace', referenceDetails?: import('react').ReactNode}} props Objetivo,
+ * recorrido y composición (workspace: panel estable).
  * @returns {import('react').ReactElement} Referencia adaptable, cámara y resultado junto al intento.
  */
 export function CameraExercise({
@@ -34,6 +35,7 @@ export function CameraExercise({
   memory = false,
   trackAlphabetProgress = false,
   variant = 'standard',
+  referenceDetails,
 }) {
   const workspace = variant === 'workspace';
   const reference = useRef(null);
@@ -93,6 +95,9 @@ export function CameraExercise({
                 Consultar referencia
               </Button>
             </div>
+          )}
+          {referenceVisible && referenceDetails && (
+            <div className="practice-reference-details">{referenceDetails}</div>
           )}
           {!workspace && <CameraSteps letter={letter} supported={attempt.supported} />}
         </aside>

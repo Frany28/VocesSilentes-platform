@@ -21,7 +21,7 @@ test('los cinco destinos móviles navegan; perfil usa sesión real y progreso el
   expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
 });
 
-test('práctica abre vocales reales sin estados simulados ni permisos automáticos de cámara', async () => {
+test('práctica abre referencias LSV sin estados simulados ni permisos automáticos de cámara', async () => {
   const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ data: { user } }));
   const media = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
@@ -32,11 +32,11 @@ test('práctica abre vocales reales sin estados simulados ni permisos automátic
   renderAuthApp('/student/practice');
   await screen.findByRole('heading', { name: 'Practicar' });
   expect(screen.queryByRole('combobox', { name: 'Estado de práctica (demostración)' })).toBeNull();
-  const selector = screen.getByRole('group', { name: 'Elegir vocal para practicar' });
-  expect(within(selector).getAllByRole('button')).toHaveLength(5);
-  await userEvent.click(within(selector).getByRole('button', { name: 'Practicar vocal E' }));
+  const selector = screen.getByRole('group', { name: 'Letra para practicar' });
+  expect(within(selector).getAllByRole('radio')).toHaveLength(27);
+  await userEvent.click(within(selector).getByRole('radio', { name: 'Letra E' }));
   expect(await screen.findByRole('img', { name: /referencia de la letra E/ })).toBeVisible();
-  expect(screen.getByText(/Puedes practicar por observación/)).toBeVisible();
+  expect(screen.getByText(/Letra E · Práctica por observación/)).toBeVisible();
   expect(
     screen.getByRole('link', { name: 'Preparar un modelo con muestras propias' }),
   ).toBeVisible();

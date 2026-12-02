@@ -16,7 +16,7 @@ export function StudentPractice() {
     <div className="flex flex-col gap-6">
       <StudentPageHeader
         title="Practicar"
-        description="Elige una letra del abecedario LSV y practica con la cámara."
+        description="Explora las 27 letras del abecedario LSV y practica a tu ritmo."
       />
       <SignPracticeWorkspace />
       <Button variant="secondary" icon={null} onClick={() => setInstructions(true)}>

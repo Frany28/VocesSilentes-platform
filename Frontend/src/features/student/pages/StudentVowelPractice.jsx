@@ -12,7 +12,7 @@ export function StudentVowelPractice() {
     <div className="flex min-w-0 flex-col gap-6">
       <StudentPageHeader
         title="Aprende y practica las vocales"
-        description="Observa la referencia y realiza tu intento frente a la cámara. El modelo de vocales se carga solo."
+        description="Consulta las fichas de las vocales y activa la cámara cuando quieras practicarlas."
       />
       <SignPracticeWorkspace />
       <Link className="education-back inline-flex min-h-11 items-center" to="/student/modules">
