@@ -49,7 +49,7 @@ test('filtra por nombre/estado y abre la actividad de práctica real desde el ca
   );
   expect(await screen.findByRole('heading', { name: 'Practicar' })).toBeVisible();
   expect(screen.queryByText(/Demostración de práctica/)).toBeNull();
-  expect(await screen.findByRole('heading', { name: 'Elige una seña y practica' })).toBeVisible();
+  expect(screen.getByRole('group', { name: 'Letra para practicar' })).toBeVisible();
   expect(await screen.findByRole('button', { name: 'Activar cámara' })).toBeEnabled();
   expect(screen.queryByText('Cargar un modelo entrenado')).toBeNull();
 });

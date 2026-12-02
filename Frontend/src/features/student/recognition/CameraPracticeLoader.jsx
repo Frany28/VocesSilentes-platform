@@ -7,7 +7,7 @@ const CameraExercise = lazy(() =>
 
 /**
  * Difiere la interfaz y el código de cámara hasta elegir practicar, conservando un estado de carga accesible.
- * @param {{letter?: string, onContinue?: Function}} props Referencia y avance opcional del recorrido de observación.
+ * @param {import('react').ComponentProps<typeof CameraExercise>} props Referencia, panel y avance opcional.
  * @returns {import('react').ReactElement} Práctica cargada bajo demanda; el permiso sigue siendo una acción posterior.
  */
 export function CameraPracticeLoader(props) {

@@ -124,26 +124,31 @@ export async function reviewCameraJourney({ page, browser, results, output }) {
   await page.click('Probar el modelo entrenado con mi cámara');
   await page.wait('document.querySelector(".sign-practice .camera-viewport")');
   assert.equal(
-    await page.evaluate('document.querySelector(".sign-practice select").options.length'),
+    await page.evaluate('document.querySelectorAll(".sign-practice input[type=radio]").length'),
     27,
   );
+  assert.deepEqual(
+    await page.evaluate(`[...document.querySelectorAll('.sign-practice-option:has([data-supported=true])')]
+      .map(option=>option.dataset.letter)`),
+    ['A', 'Ñ'],
+  );
   await page.click('Activar cámara');
-  await page.wait('document.body.textContent.includes("Capturar intento")');
-  await page.evaluate(`(()=>{const select=document.querySelector('.sign-practice select');
-    select.value='Ñ';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await page.wait('document.body.textContent.includes("Capturar ahora")');
+  await page.evaluate(
+    `document.querySelector('.sign-practice-option[data-letter="Ñ"] input').click()`,
+  );
   await page.wait('document.querySelector(".camera-target")?.textContent.includes("Ñ")');
   assert.equal(
     await page.evaluate('window.__reviewStream.getTracks().every(t=>t.readyState==="ended")'),
     true,
   );
   await page.click('Activar cámara');
-  await page.wait(
-    'document.body.textContent.includes("Pulsa «Capturar intento» y realiza el movimiento completo")',
+  await page.wait('document.body.textContent.includes("Capturar ahora")');
+  await page.evaluate(
+    `document.querySelector('.sign-practice-option[data-letter="E"] input').click()`,
   );
-  await page.click('Vocal E');
-  await page.wait(
-    'document.body.textContent.includes("El modelo activo aún no tiene ejemplos de E")',
-  );
+  await page.wait('document.body.textContent.includes("Letra E · Práctica por observación")');
+  assert.equal(await page.evaluate('document.body.textContent.includes("Capturar ahora")'), false);
   assert.equal(await page.evaluate('window.__cameraReview.demoRequests'), 0);
   results.journey = {
     lessonCamera: true,

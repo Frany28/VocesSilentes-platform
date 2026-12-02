@@ -21,9 +21,18 @@
   grid-column: 2;
   grid-row: 1;
 }
-.camera-exercise[data-variant='workspace'] .practice-reference > :not(h3) {
+.camera-exercise[data-variant='workspace']
+  .practice-reference
+  > :not(h3, .practice-reference-details) {
   grid-column: 1;
   grid-row: 1 / span 2;
+}
+.practice-reference-details {
+  display: grid;
+  gap: 8px;
+  grid-column: 2;
+  grid-row: 2;
+  font: var(--type-label);
 }
 .camera-exercise[data-variant='workspace'] .practice-reference .manual-reference .manual-hand {
   --reference-height: 108px;
