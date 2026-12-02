@@ -16,6 +16,12 @@ identidades, aprobaciones lingüísticas ni particiones. Los archivos originales
 Las nueve muestras provisionales inventariadas carecían de esa documentación por ejecución. Ninguna
 es elegible para el entrenador revisado. No se generó un modelo ampliado ni métricas reales.
 
+La nueva verificación local encontró únicamente exportaciones de pruebas del software. La
+auditoría de los datos reales accesibles dio **0 muestras elegibles en las 28 clases**, tanto para
+izquierda como para derecha. Para actualizarla, recuperar los lotes originales del equipo o
+navegador de captura y pasar sus rutas a `lsv:readiness`. Si no se conservó un lote, seguir el plan
+de captura de ambas lateralidades y los tres grupos de participantes descrito abajo.
+
 El modelo público `vowels-demo-v1` conserva exactamente sus bytes, etiquetas y límites. Sigue
 siendo una demostración sin evaluación independiente ni revisión experta. No se activa ningún
 modelo nuevo para calificar. Autenticación, administración, currículo y progreso no se modifican.
@@ -185,8 +191,9 @@ manos y personas distintas en entrenamiento, calibración y prueba.
   técnicas conservadoras, no umbrales lingüísticos validados. Una secuencia completamente
   congelada no sirve para J, Ñ o Z; que tenga movimiento tampoco demuestra que sea correcto.
 - La huella normalizada detecta copias trasladadas/escaladas o con tiempos cambiados. También se
-  rechazan IDs, ejecuciones y ventanas repetidas/solapadas. Una transformación no es otra persona.
-  Estos controles no pueden demostrar que dos códigos distintos sean dos personas diferentes.
+  rechazan reflejos, IDs, ejecuciones y ventanas repetidas o solapadas. En el flujo revisado, un
+  mismo archivo de video o sesión de cámara pertenece a una sola partición, incluso si los recortes
+  son disjuntos. Los códigos de participantes deben corresponder a personas distintas.
 - Se mantiene DTW/1NN. La selección de hasta tres ejecuciones por clase/mano es determinista y
   busca diversidad exclusivamente en train. El percentil 95 de validation usa nearest rank y
   radios por etiqueta/mano; el modelo anterior conserva sus radios globales.
@@ -233,8 +240,9 @@ se rechazan en captura; no se rellenan con puntos ficticios para crear NONE.
    Revisar las fuentes venezolanas inventariadas; las fichas y rótulos no validan una ejecución.
 2. Mantener un registro privado con código estable por persona, consentimiento y referencias de
    permisos. Confirmar correspondencia entre sesiones/videos sin inferir identidades de rostros.
-3. Asignar cada persona a **una sola** partición antes de capturar. No moverla para mejorar métricas.
-   Variantes, cámaras, fondos e iluminación deben variar dentro de cada partición.
+3. Asignar cada persona, grabación y sesión de cámara a **una sola** partición antes de capturar.
+   Reiniciar la sesión de cámara al cambiar de grupo. Mantener esas asignaciones al exportar varios
+   lotes. Incluir variedad de cámaras, fondos e iluminación dentro de cada partición.
 4. Abrir `/student/practice/model-lab` con una sesión USER y elegir el flujo revisado.
    Seleccionar una letra o NONE. Activar cámara solo por una acción explícita y capturar una ejecución
    completa. La captura en vivo dura tres segundos; para otra duración, importar un intervalo real
@@ -258,9 +266,8 @@ ejecuciones reales, con participantes de ambas lateralidades en cada grupo. Una 
 dos veces por usar otra mano. Son mínimos para evaluar, no una garantía de fiabilidad ni una
 aprobación lingüística. Las personas revisoras pueden exigir más diversidad y repeticiones.
 
-Las 27 fichas existentes se consultan en el laboratorio de **desarrollo local**, con crédito y
-revisión pendiente. Las demás fichas no se añaden a la distribución de producción. No se extrajeron
-muestras de dibujos, fotografías, material protegido externo ni corpus de otras lenguas.
+Las 27 fichas existentes conservan su crédito y aviso de revisión pendiente. Las muestras de
+entrenamiento deben proceder de ejecuciones consentidas y revisadas con el protocolo anterior.
 
 ## Comandos reproducibles (PowerShell, raíz del checkout)
 
@@ -272,15 +279,23 @@ pnpm lsv:train .local/lote-1.json .local/lote-2.json --output .local/alfabeto-ex
 pnpm lsv:train .local/vocales-revisadas.json --labels A,E,I,O,U,NONE --output .local/vocales-revisadas
 ```
 
-Sin archivos, la auditoría informa ausencia de datos, no busca datos privados. Sin `--labels`,
-el entrenador exige las 27 letras y NONE en los tres grupos. Un experimento reducido exige al menos
-una letra y NONE con personas disjuntas y evidencia completa. Puede producir un artefacto de
-investigación con datos todavía insuficientes según los mínimos; lo informa en `dataReadiness` y
-bloquea candidatas de publicación. No debe presentarse como reconocimiento fiable.
+Sin archivos, la auditoría informa ausencia de datos. Pasar las rutas de los lotes reales de forma
+explícita. `classes[].byHand` informa ejecuciones revisadas, participantes y fotogramas por mano
+y partición. El flujo revisado del laboratorio muestra los mismos conteos y faltantes. Los lotes
+JSON v1 permanecen legibles y deben cumplir los mismos requisitos documentales.
 
-Se escriben `lsv-model.json` y `evaluation.json` únicamente si pasan los contratos. Guardarlos fuera
-de `Frontend/public`. No se cargan ni publican automáticamente. El laboratorio permite aplicarlos
-solo mediante la acción explícita existente para practicar; no registra aciertos académicos.
+Sin `--labels`, el entrenador exige las 27 letras y NONE en los tres grupos. Fijar el alcance de un
+piloto antes de evaluar y elegir lotes revisados que documenten el alcance de NONE. Una combinación
+de letra y mano entrenada debe contar con ejemplos revisados y un NONE compatible de esa mano en
+entrenamiento, calibración y prueba. Un piloto puede producir un artefacto local de investigación
+con menos repeticiones que los mínimos del protocolo. `dataReadiness` y `publication` dejan
+constancia de esa insuficiencia.
+
+Usar un directorio privado nuevo en `--output` para cada ejecución. Tras validar muestras y modelo,
+se escriben `evaluation.json` y `lsv-model.json`. El comando rechaza una salida existente y una
+salida bajo `Frontend/public`. `lsv:readiness --output` también exige un archivo nuevo. Ningún paso
+publica o activa un modelo. Cualquier prueba manual posterior usa el importador existente del
+laboratorio y mantiene el carácter experimental sin calificar señas.
 
 ## Métricas y comparación de arquitecturas
 
@@ -289,6 +304,11 @@ abstenciones UNSURE, falsos positivos sobre NONE y desglose por mano. UNSURE cue
 un NONE correctamente reconocido se distingue de una abstención incierta. Divisiones sin denominador
 son null; macro usa todas las clases seleccionadas y cero para valores indefinidos, política explícita
 en el informe. Se conservan las predicciones por ejecución y códigos seudónimos en el reporte privado.
+
+`byCaptureType` resume por separado las letras estáticas, las dinámicas (J, Ñ, Z) y NONE. Con cero
+ejecuciones, su exactitud queda en `null`. Cada observación registra cantidad de fotogramas y
+duración a partir de las marcas originales. Estas mediciones describen el conjunto de prueba
+reservado. Una clase con pocas ejecuciones conserva esa limitación en los conteos y `dataReadiness`.
 
 `reproducibility` conserva versión de pipeline/Node, hashes de archivos/modelo y SHA-256 del conjunto
 test **con frames crudos validados**, etiquetas y personas. Comparar DTW con una alternativa requiere

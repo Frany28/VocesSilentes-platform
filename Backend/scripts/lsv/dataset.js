@@ -10,5 +10,5 @@ import { readAuditBatches } from './audit-batches.js';
  */
 export async function readTrainingDataset(paths, labels) {
   const { samples, sourceSha256 } = await readAuditBatches(paths);
-  return { ...prepareTrainingData(samples, labels), sources: sourceSha256 };
+  return { ...prepareTrainingData(samples, labels), sources: sourceSha256.sort() };
 }

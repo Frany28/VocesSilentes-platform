@@ -19,9 +19,12 @@ export async function reviewVideoImport(context) {
       flow.dispatchEvent(new Event('change', { bubbles: true }));
     }
   })()`);
-  await page.wait('document.querySelector(".training-coverage-grid")');
+  const reviewedTable = '[aria-label="Cobertura del abecedario y NONE"] table';
+  await page.wait(`document.querySelector(${JSON.stringify(reviewedTable)})`);
   assert.equal(
-    await page.evaluate('document.querySelectorAll(".training-coverage-grid article").length'),
+    await page.evaluate(
+      `document.querySelector(${JSON.stringify(reviewedTable)}).tBodies[0].rows.length`,
+    ),
     28,
   );
   const path = await createVideoFixture(page, output);

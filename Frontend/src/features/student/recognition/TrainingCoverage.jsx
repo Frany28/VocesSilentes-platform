@@ -1,7 +1,14 @@
+import { useId, useMemo } from 'react';
 import { trainingCoverage } from '../../../../../shared/lsv/coverage.js';
 import { labelReadiness } from '../../../../../shared/lsv/readiness.js';
+import './alphabet-coverage.css';
 
 const groupNames = { train: 'Entrenamiento', validation: 'Calibración', test: 'Prueba' };
+const status = {
+  NO_DATA: 'Sin muestras revisadas',
+  INSUFFICIENT_DATA: 'Requiere más datos',
+  READY_FOR_EVALUATION: 'Lista para evaluar',
+};
 
 /**
  * Explica cobertura de ejecuciones independientes, sin convertir frames o muestras pendientes en suficiencia.
@@ -9,8 +16,10 @@ const groupNames = { train: 'Entrenamiento', validation: 'Calibración', test: '
  * @returns {import('react').ReactElement} Faltantes de 27 letras y NONE, sin convertirlos en un modelo disponible.
  */
 export function TrainingCoverage({ samples }) {
-  const coverage = trainingCoverage(samples);
-  const readiness = labelReadiness(samples);
+  const caption = useId();
+  const coverage = useMemo(() => trainingCoverage(samples), [samples]);
+  const readiness = useMemo(() => labelReadiness(samples), [samples]);
+  const ready = readiness.filter((row) => row.status === 'READY_FOR_EVALUATION').length;
   return (
     <section
       className="education-card flex min-w-0 flex-col gap-4"
@@ -18,40 +27,67 @@ export function TrainingCoverage({ samples }) {
     >
       <h2 className="[font:var(--type-h3)]">Cobertura de las 27 letras y NONE</h2>
       <p role="status">
-        {coverage.minimumCovered
-          ? 'Mínimo de muestras revisadas cubierto.'
-          : 'Faltan muestras revisadas en uno o más grupos.'}
+        Clases listas para evaluar con los mínimos del protocolo: {ready} de {readiness.length}.
       </p>
       <p className="text-muted">
         Solo este lote en memoria. Se cuentan ejecuciones con consentimiento, documentación y
         revisión LSV, con personas separadas. La cobertura no demuestra precisión ni valida el
         modelo.
       </p>
-      <div className="training-coverage-grid">
-        {coverage.labels.map(({ label, groups }) => (
-          <article key={label} className="training-sample-row">
-            <h3 className="[font:var(--type-h3)]">{label}</h3>
-            <details>
-              <summary>Datos que faltan para evaluar {label}</summary>
-              <ul>
-                {readiness
-                  .find((row) => row.label === label)
-                  .missing.map((missing) => (
-                    <li key={missing}>{missing}</li>
-                  ))}
-              </ul>
-            </details>
-            <ul className="flex list-none flex-col gap-2 p-0">
-              {groups.map((group) => (
-                <li key={group.partition}>
-                  {groupNames[group.partition]}: {group.reviewed} revisadas, {group.pending}{' '}
-                  pendientes, {group.participants} personas.{' '}
-                  {group.reviewed ? 'Mínimo cubierto.' : 'Falta revisión o captura.'}
-                </li>
+      <div
+        className="alphabet-coverage-scroll"
+        role="region"
+        tabIndex={0}
+        aria-labelledby={caption}
+      >
+        <table>
+          <caption id={caption} className="sr-only">
+            Ejecuciones revisadas por mano y grupo
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Clase</th>
+              {Object.entries(groupNames).map(([group, name]) => (
+                <th scope="col" key={group}>
+                  {name}
+                </th>
               ))}
-            </ul>
-          </article>
-        ))}
+              <th scope="col">Preparación</th>
+            </tr>
+          </thead>
+          <tbody>
+            {coverage.labels.map(({ label, groups }, index) => {
+              const row = readiness[index];
+              return (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {groups.map(({ partition, participants, pending }) => (
+                    <td key={partition}>
+                      <div>Izquierda {row.byHand.Left[partition].samples}</div>
+                      <div>Derecha {row.byHand.Right[partition].samples}</div>
+                      <div>
+                        {participants} personas · {pending} pendientes
+                      </div>
+                    </td>
+                  ))}
+                  <td>
+                    <div>{status[row.status]}</div>
+                    {row.missing.length > 0 && (
+                      <details>
+                        <summary>Datos que faltan para evaluar {label}</summary>
+                        <ul>
+                          {row.missing.map((missing) => (
+                            <li key={missing}>{missing}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
       <details>
         <summary>Ver cobertura por participante ({coverage.people.length})</summary>

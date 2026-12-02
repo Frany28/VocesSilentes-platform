@@ -15,16 +15,20 @@ import { mirrorFrames } from './handedness.js';
 
 /**
  * Indexa cada huella una sola vez para validar exportaciones grandes sin serializar pares de muestras.
- * @param {{rejectReflections?: boolean}} [options] Rechaza también copias reflejadas por geometría.
+ * @param {{rejectReflections?: boolean, isolateRecordings?: boolean}} [options] Bloqueos del experimento revisado.
  * @returns {{add: Function}} Registro incremental; add valida antes de modificar el índice.
  */
-export function createSampleRegistry({ rejectReflections = false } = {}) {
+export function createSampleRegistry({
+  rejectReflections = false,
+  isolateRecordings = false,
+} = {}) {
   const people = new Map();
   const ids = new Set();
   const fingerprints = new Set();
   const normalized = new Set();
   const executions = new Set();
   const videos = new Map();
+  const cameraSessions = new Map();
   const add = (sample) => {
     const person = sample.participantId.toLowerCase();
     const fingerprint = JSON.stringify(sample.frames.map((frame) => frame.points));
@@ -52,14 +56,23 @@ export function createSampleRegistry({ rejectReflections = false } = {}) {
     const intervals = right ? (videos.get(right.sha256) ?? []) : [];
     if (right && intervals.some((left) => left.startMs < right.endMs && right.startMs < left.endMs))
       throw new Error('Este intervalo se solapa con otra muestra del mismo video.');
+    const session = !right && sample.sessionId?.toLowerCase();
+    if (
+      isolateRecordings &&
+      (intervals.some((item) => item.partition !== sample.partition) ||
+        (session &&
+          cameraSessions.has(session) &&
+          cameraSessions.get(session) !== sample.partition))
+    )
+      throw new Error('Una grabación o sesión de cámara aparece en más de una partición.');
     people.set(person, sample.partition);
     ids.add(sample.id.toLowerCase());
     fingerprints.add(fingerprint);
     normalized.add(shape);
     if (right) {
       executions.add(key);
-      videos.set(right.sha256, [...intervals, right]);
-    }
+      videos.set(right.sha256, [...intervals, { ...right, partition: sample.partition }]);
+    } else if (isolateRecordings && session) cameraSessions.set(session, sample.partition);
   };
   return { add };
 }

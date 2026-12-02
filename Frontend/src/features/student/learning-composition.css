@@ -20,8 +20,7 @@
   padding-bottom: 20px;
   border-bottom: 1px solid var(--border-subtle);
 }
-.student-shell .video-editor-grid > section,
-.student-shell .training-coverage-grid > article {
+.student-shell .video-editor-grid > section {
   border-radius: var(--radius-xl);
 }
 .student-shell .mc-root {

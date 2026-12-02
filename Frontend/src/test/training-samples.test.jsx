@@ -3,6 +3,21 @@ import { expect, test, vi } from 'vitest';
 import { useTrainingSamples } from '../features/student/recognition/use-training-samples.js';
 import { syntheticRecording } from '../../../Backend/tests/fixtures/lsv-synthetic.js';
 
+test('el laboratorio revisado conserva el lote al importar una sesión repetida en otro grupo', () => {
+  const { result } = renderHook(useTrainingSamples);
+  const training = syntheticRecording('A', 'train');
+  const testSample = syntheticRecording('A', 'test', 0.003);
+  act(() => result.current.importData({ version: 1, samples: [training] }));
+  act(() =>
+    result.current.importData({
+      version: 1,
+      samples: [{ ...testSample, sessionId: training.sessionId }],
+    }),
+  );
+  expect(result.current.error).toMatch(/grabación o sesión/);
+  expect(result.current.samples.map((item) => item.id)).toEqual([training.id]);
+});
+
 test('recopilación: exige consentimiento y deja la etiqueta pendiente hasta una revisión humana declarada', () => {
   const { result } = renderHook(useTrainingSamples);
   const sample = syntheticRecording('A', 'train');

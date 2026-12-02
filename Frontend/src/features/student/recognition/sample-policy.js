@@ -18,7 +18,10 @@ export function samplePolicy(experimental) {
   const unique = (samples) => {
     if (samples.length > DATASET_BATCH_LIMIT)
       throw new Error(`Exporta este lote antes de superar ${DATASET_BATCH_LIMIT} muestras`);
-    const registry = createSampleRegistry({ rejectReflections: true });
+    const registry = createSampleRegistry({
+      rejectReflections: true,
+      isolateRecordings: !experimental,
+    });
     for (const sample of samples)
       registry.add({
         ...sample,

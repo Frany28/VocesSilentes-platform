@@ -39,7 +39,17 @@ try {
   };
   if (output) {
     await mkdir(dirname(resolve(output)), { recursive: true });
-    await writeFile(resolve(output), JSON.stringify(report, null, 2));
+    try {
+      await writeFile(resolve(output), JSON.stringify(report, null, 2), {
+        flag: 'wx',
+        mode: 0o600,
+      });
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      throw new Error('Indica una ruta nueva para no sobrescribir un informe o lote.', {
+        cause: error,
+      });
+    }
   }
   if (json) console.log(JSON.stringify(report, null, 2));
   else {

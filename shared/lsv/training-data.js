@@ -12,7 +12,7 @@ export function prepareTrainingData(samples, labels) {
   if (!Array.isArray(samples) || !samples.length || samples.length > 3000)
     throw new Error('Se necesitan entre 1 y 3000 muestras reales');
   const records = [];
-  const independent = createSampleRegistry();
+  const independent = createSampleRegistry({ rejectReflections: true, isolateRecordings: true });
   const people = new Map();
   const selected = labels ?? [...new Set(samples.map((item) => item?.label))];
   for (const input of samples) {
