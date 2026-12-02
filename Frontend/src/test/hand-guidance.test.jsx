@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { handGuidance } from '../features/student/recognition/hand-guidance.js';
 import { CameraControls } from '../features/student/recognition/CameraControls.jsx';
 import { ModelStatus } from '../features/student/recognition/ModelStatus.jsx';
+import { StudentAttempt } from '../features/student/recognition/StudentAttempt.jsx';
 
 // Mano sintética: 21 puntos en un cuadrado de lado `size` centrado en (x, y). No es una seña.
 const hand = (x, y, size) =>
@@ -51,16 +52,13 @@ test('la indicación de posición sigue los frames en vivo y desaparece al deten
 test('el estudiante no ve importación ni carga manual; el laboratorio sí puede importar', () => {
   const operation = {
     model: null,
-    loading: true,
-    loadError: '',
-    loadDemo: () => {},
     load: () => {},
   };
-  const student = render(<ModelStatus operation={operation} />);
-  expect(screen.getByText('Estamos preparando tu práctica…')).toBeVisible();
+  const student = render(<StudentAttempt attempt={{ supported: false }} operation={operation} />);
+  expect(screen.getByText(/Puedes practicar por observación/)).toBeVisible();
   expect(screen.queryByText('Cargar un modelo entrenado')).toBeNull();
   expect(screen.queryByRole('button')).toBeNull();
   student.unmount();
-  render(<ModelStatus operation={{ ...operation, loading: false }} allowImport />);
+  render(<ModelStatus operation={operation} />);
   expect(screen.getByText('Cargar un modelo entrenado')).toBeVisible();
 });

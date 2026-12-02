@@ -3,10 +3,15 @@ import { trainLsvModel } from '../../../../../shared/lsv/train.js';
 import { trainExperimentalModel } from '../../../../../shared/lsv/experimental-train.js';
 import { isLocalExperiment } from './local-experiment.js';
 import { compareHandExperiments } from '../../../../../shared/lsv/hand-experiments.js';
+import { trainCollectedModel } from '../../../../../shared/lsv/collected-training.js';
 
 // El worker procesa solo el lote consentido recibido por la página; no tiene red ni persistencia.
 self.onmessage = async ({ data }) => {
   try {
+    if (data.mode === 'COLLECTED_PRACTICE') {
+      self.postMessage(trainCollectedModel(data.samples));
+      return;
+    }
     if (data.mode === 'LOCAL_PROVISIONAL') {
       if (!isLocalExperiment())
         throw new Error('El flujo provisional requiere desarrollo en localhost');

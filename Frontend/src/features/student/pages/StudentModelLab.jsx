@@ -17,9 +17,9 @@ export function StudentModelLab() {
         description="Prepara muestras reales de cámara o videos locales autorizados para entrenar el modelo."
       />
       <p>
-        Captura y clasifica secuencias reales. El flujo provisional local conserva la revisión LSV
-        pendiente; el flujo con evaluación exige personas independientes. No modifica progreso
-        académico.
+        Captura o importa tus ejecuciones y activa el modelo para probarlo con la cámara. Separa por
+        persona las muestras de entrenamiento, calibración y prueba. Los datos quedan en este
+        dispositivo y la práctica no afecta las calificaciones.
       </p>
       <ModelLabWorkspace />
       <ModelLabInstructions />

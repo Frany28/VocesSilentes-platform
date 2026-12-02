@@ -13,7 +13,12 @@ export function useCandidateContinuation(result, target, onContinue, enabled) {
   const done = useRef(null);
   const [held, setHeld] = useState(null);
   const advancing = Boolean(
-    enabled && onContinue && result.label && result.label === target && held !== result,
+    enabled &&
+    onContinue &&
+    !result.captureIssue &&
+    result.label &&
+    result.label === target &&
+    held !== result,
   );
   useEffect(() => {
     action.current = onContinue;

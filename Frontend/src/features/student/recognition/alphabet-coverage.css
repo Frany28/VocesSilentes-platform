@@ -1,0 +1,49 @@
+@layer components {
+  .alphabet-coverage summary {
+    min-block-size: 44px;
+    cursor: pointer;
+  }
+
+  .alphabet-coverage-scroll {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(65vh, 32rem);
+    margin-block-start: var(--space-12);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .alphabet-coverage-scroll:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .alphabet-coverage-scroll table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font: var(--type-secondary);
+  }
+
+  .alphabet-coverage-scroll :is(th, td) {
+    text-align: start;
+    padding: var(--space-12);
+    border-block-end: 1px solid var(--border-subtle);
+    vertical-align: top;
+  }
+
+  .alphabet-coverage-scroll thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--surface-secondary);
+    white-space: nowrap;
+  }
+
+  .alphabet-coverage-scroll tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+}

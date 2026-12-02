@@ -7,11 +7,13 @@ export function CameraSteps({ letter, supported }) {
   const steps = [
     letter
       ? `Observa la posición de los dedos en la ${letter}.`
-      : 'Forma una de las cinco vocales: A, E, I, O o U.',
+      : 'Forma una letra disponible en el modelo activo.',
     'Coloca una mano dentro del recuadro.',
-    supported
-      ? 'Realiza la seña dentro del recuadro: el intento se captura solo.'
-      : 'Forma la seña y compárala con la referencia.',
+    !supported
+      ? 'Forma la seña y compárala con la referencia.'
+      : LSV_MOTION_LETTERS.includes(letter)
+        ? 'Pulsa «Capturar intento» y completa el movimiento cuando empiece la captura.'
+        : 'Realiza la seña dentro del recuadro: el intento se captura solo.',
   ];
   return (
     <ol className="camera-steps" aria-label="Cómo hacer el intento">
@@ -21,3 +23,4 @@ export function CameraSteps({ letter, supported }) {
     </ol>
   );
 }
+import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';

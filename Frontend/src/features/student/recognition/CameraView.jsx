@@ -5,10 +5,17 @@ import './hand-guidance.css';
 /**
  * Presenta vídeo y landmarks reales, permisos y controles de cámara, sin interpretar señas.
  * @param {{camera: object, target?: string, controls?: boolean, phase?: string,
- * educational?: boolean}} props Controlador y presentación del intento.
+ * educational?: boolean, announceGuidance?: boolean}} props Controlador y presentación del intento.
  * @returns {import('react').ReactElement} Visor accesible con activación y cierre explícitos.
  */
-export function CameraView({ camera, target, controls = true, phase, educational = false }) {
+export function CameraView({
+  camera,
+  target,
+  controls = true,
+  phase,
+  educational = false,
+  announceGuidance = true,
+}) {
   const { videoRef, canvasRef, state } = camera;
   const active = ['permission', 'loading', 'live'].includes(state);
   const guidance = useHandGuidance(camera);
@@ -47,7 +54,7 @@ export function CameraView({ camera, target, controls = true, phase, educational
         {target && <p className="camera-target">Referencia: {target}</p>}
         {!active && <p className="camera-placeholder">Activa la cámara cuando estés listo.</p>}
         {educational && (
-          <p className="camera-state" role="status">
+          <p className="camera-state" role={announceGuidance ? 'status' : undefined}>
             {message}
           </p>
         )}

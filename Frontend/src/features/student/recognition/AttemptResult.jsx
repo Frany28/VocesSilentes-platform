@@ -1,5 +1,6 @@
 import { Button } from '../../../components/ui/Button.jsx';
-import { practiceAdvice, practiceOutcome } from './practice-feedback.js';
+import { practiceAdvice, practiceCandidate, practiceOutcome } from './practice-feedback.js';
+import { abstentionAdvice, vowelPracticeLetters } from './recognition-support.js';
 import { useEffect, useRef } from 'react';
 import './practice-result.css';
 
@@ -17,11 +18,14 @@ export function AttemptResult({
   disabled = false,
   onContinue,
 }) {
-  const candidate =
-    practiceOutcome(result) === 'UNCERTAIN' && result.reason === 'CANDIDATE' ? result.label : null;
+  const candidate = practiceCandidate(result);
   const matches = candidate && candidate === target;
+  const kind =
+    vowelPracticeLetters.includes(target) && vowelPracticeLetters.includes(candidate)
+      ? 'vocal'
+      : 'letra';
   const otherVowel = target
-    ? ` Estás practicando la ${target}. Compara tu mano con la referencia.`
+    ? ` Estás practicando la ${target}. Consulta la ficha si está disponible y vuelve a intentarlo.`
     : '';
   const panel = useRef(null);
   useEffect(() => {
@@ -42,18 +46,20 @@ export function AttemptResult({
             {matches
               ? 'Predicción coincidente'
               : candidate
-                ? 'El modelo propuso otra vocal'
+                ? `El modelo propuso otra ${kind}`
                 : 'Vamos paso a paso'}
           </h3>
         </div>
         <p>
           {matches
-            ? `El modelo experimental propuso la ${candidate}, igual a la vocal solicitada. Esta coincidencia no certifica la ejecución.`
+            ? `El modelo propuso la ${candidate}, igual a la ${kind} solicitada. Esta coincidencia no certifica la ejecución.`
             : candidate
-              ? `El modelo experimental propuso la ${candidate}.${otherVowel}`
+              ? `El modelo propuso la ${candidate}.${otherVowel}`
               : result.reason === 'UNSUPPORTED_HAND' && !result.captureIssue
-                ? 'La cámara detectó tu mano, pero el modelo no puede reconocer vocales con esa mano.'
-                : practiceAdvice(result)}
+                ? 'La cámara detectó tu mano, pero el modelo no puede reconocer letras con esa mano.'
+                : result.captureIssue
+                  ? practiceAdvice(result)
+                  : abstentionAdvice(result.reason)}
         </p>
       </div>
       <div className="practice-result-actions">

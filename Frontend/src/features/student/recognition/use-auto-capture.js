@@ -29,8 +29,12 @@ export function useAutoCapture(camera, { enabled, onTrigger }) {
     if (!enabled) return undefined;
     since.current = null;
     return subscribe((result, timing) => {
+      if (result?.momentaryLoss) return;
       const tracked = result?.tracking;
-      const ready = Boolean(result) && (!tracked || tracked.stable) && handGuidance(result).ready;
+      const ready =
+        Boolean(result) &&
+        (!tracked || tracked.stable) &&
+        (result.guidance ?? handGuidance(result)).ready;
       const key = tracked?.observations?.[0]?.trackId ?? result?.handedness?.[0]?.[0]?.categoryName;
       if (ready && lastTrack.current && key !== lastTrack.current) {
         armed.current = true;

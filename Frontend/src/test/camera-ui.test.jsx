@@ -10,8 +10,7 @@ const factory = vi.hoisted(() => vi.fn());
 vi.mock('../features/student/recognition/hand-engine.js', () => ({ createHandEngine: factory }));
 
 function renderCamera() {
-  // Sin modelo publicado en la prueba: la carga automática falla de forma controlada.
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 404 })));
+  vi.stubGlobal('fetch', vi.fn());
   return render(
     <MemoryRouter>
       <RecognitionModelProvider>
@@ -30,11 +29,9 @@ test('el visor no solicita cámara al entrar; activa solo por botón y nunca mue
   expect(
     screen.getByRole('img', { name: /Ilustración de referencia de la letra A/ }),
   ).toBeVisible();
-  expect(await screen.findByText(/La ayuda automática no está disponible/)).toBeVisible();
-  expect(screen.getByText(/Puedes practicar con la referencia/)).toBeVisible();
-  // El estudiante no importa modelos ni los carga a mano: solo puede reintentar tras un fallo.
+  expect(screen.getByText(/Puedes practicar por observación/)).toBeVisible();
   expect(screen.queryByText('Cargar un modelo entrenado')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Reintentar' })).toBeEnabled();
+  expect(fetch).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole('button', { name: 'Activar cámara' }));
   await screen.findByRole('button', { name: 'Detener cámara' });
   expect(fixture.getUserMedia).toHaveBeenCalledTimes(1);

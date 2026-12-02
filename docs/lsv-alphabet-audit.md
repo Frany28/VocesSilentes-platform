@@ -5,6 +5,57 @@ No se entrenó un modelo ampliado. **Ninguna de las 27 letras está validada** c
 El [informe automático](lsv-alphabet-audit-2026-11-18.json) describe las nueve muestras provisionales;
 las cifras inferiores distinguen sus derivados y no los suman como ejecuciones independientes.
 
+## Cobertura verificada el 1 de diciembre de 2026
+
+Se compararon las 27 etiquetas de `shared/lsv/labels.js` con las 27 tarjetas y con el conjunto de
+letras de las siete lecciones en `Backend/content/alphabet/module-01.json`. Los conjuntos coinciden,
+incluida Ñ. Las seis lecciones que tienen letras conservan su orden pedagógico.
+
+La auditoría local volvió a verificar las rutas privadas del piloto, la cuarentena, los lotes
+preparados y los lotes listos. Todas estaban ausentes. El único artefacto encontrado fue el modelo
+histórico con nueve prototipos normalizados derechos de las vocales y `NONE`. Se excluyó del
+inventario de capturas. El registro histórico del 18 de noviembre permanece más abajo.
+
+Matriz producida por `node Backend/scripts/lsv-alphabet-coverage.js --markdown` tras verificar la
+ausencia de lotes originales accesibles. El comando acepta rutas a exportaciones para reproducirla
+con las ejecuciones recuperadas.
+
+| Letra | Muestras disponibles (izq./der.) | Clasificador integrado¹ | Evaluación real | Estado |
+| --- | ---: | --- | --- | --- |
+| A | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| B | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| C | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| D | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| E | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| F | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| G | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| H | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| I | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| J | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| K | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| L | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| M | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| N | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| Ñ | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| O | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| P | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| Q | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| R | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| S | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| T | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| U | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| V | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| W | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| X | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| Y | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+| Z | 0 (0/0) | Sí | Sin medición | Pendiente de muestras |
+
+¹ «Clasificador integrado» indica que la letra usa el mismo flujo de captura, modelo y comparación
+del objetivo. Habilitarla requiere al menos una ejecución propia utilizable y una postura `NONE`
+compatible en la misma mano. La evaluación requiere personas independientes y ejemplos de la
+letra y mano que se mide. Para J, Ñ y Z, se necesitan ejecuciones que incluyan el movimiento
+completo. Una letra con cero muestras disponibles sigue pendiente, aunque figure en el selector.
+
 ## Consentimiento y procedencia
 
 La usuaria confirmó que los videos y las muestras existentes cuentan con consentimiento para

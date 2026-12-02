@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert } from '../../../components/ui/Alert.jsx';
+import { DATASET_MAX_BYTES, parseLabJson } from '../../../../../shared/lsv/lab-dataset.js';
 
 /**
  * Lee únicamente JSON elegido por la persona; el lote valida todo antes de incorporar una muestra.
@@ -22,8 +23,8 @@ export function TrainingSampleImport({ collection, busy }) {
             if (!file) return;
             setError('');
             try {
-              if (file.size > 16 * 1024 * 1024) throw new Error('El lote supera 16 MB');
-              collection.importData(JSON.parse(await file.text()));
+              if (file.size > DATASET_MAX_BYTES) throw new Error('El lote supera 16 MiB.');
+              collection.importData(parseLabJson(await file.arrayBuffer()));
             } catch (failure) {
               setError(failure.message);
             }

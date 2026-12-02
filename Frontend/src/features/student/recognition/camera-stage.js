@@ -1,4 +1,6 @@
 import { abstentionAdvice } from './recognition-support.js';
+import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
+import { practiceCandidate } from './practice-feedback.js';
 
 // Orden visible del recorrido de un intento; los estados de resultado comparten el último hito.
 export const cameraMilestones = Object.freeze([
@@ -14,6 +16,8 @@ const milestoneOf = {
   error: 'camera',
   searching: 'hand',
   detected: 'hand',
+  aligning: 'hand',
+  observation: 'hand',
   capturing: 'capture',
   analyzing: 'capture',
   match: 'result',
@@ -34,29 +38,30 @@ function stage(id, title, guidance, extra = {}) {
   return { id, milestone: milestoneOf[id], title, guidance, ...extra };
 }
 
-function resultStage(result, target, model) {
+function resultStage(result, target) {
   if (captureAdvice[result.captureIssue])
     return stage('uncertain', 'Captura insuficiente', captureAdvice[result.captureIssue]);
-  if (result.reason === 'CANDIDATE' && result.label === target)
+  const candidate = practiceCandidate(result);
+  if (candidate && candidate === target)
     return stage(
       'match',
       'Predicción coincidente',
-      `El modelo experimental propuso la ${result.label}, la vocal que practicas. Es una salida experimental: no certifica que la seña esté bien ejecutada. Compárala igualmente con la referencia.`,
-      { label: result.label },
+      `El modelo propuso la ${candidate}, la letra que practicas. Esta coincidencia no certifica que la seña esté bien ejecutada. Consulta la ficha si está disponible.`,
+      { label: candidate },
     );
-  if (result.reason === 'CANDIDATE')
+  if (candidate)
     return stage(
       'different',
-      `El modelo propuso la ${result.label}`,
-      `Practicas la ${target}. Compara tu mano con la referencia y vuelve a intentarlo; el modelo experimental también puede equivocarse.`,
-      { label: result.label },
+      `El modelo propuso la ${candidate}`,
+      `Practicas la ${target}. Consulta la ficha si está disponible y vuelve a intentarlo.`,
+      { label: candidate },
     );
   if (result.reason === 'SINGLE_HAND_REQUIRED')
     return stage('uncertain', 'Usa una sola mano', 'Deja visible solo la mano que forma la vocal.');
   return stage(
     'uncertain',
     'Sin evidencia suficiente',
-    `El modelo se abstuvo: no tiene evidencia suficiente para proponer una vocal. ${abstentionAdvice(result.reason, model)}`,
+    `El modelo no tiene evidencia suficiente para proponer una letra. ${abstentionAdvice(result.reason)}`,
   );
 }
 
@@ -69,7 +74,13 @@ function resultStage(result, target, model) {
  */
 export function cameraStage({ camera, attempt, operation, capture, target }) {
   if (camera.state === 'error')
-    return stage('error', 'La cámara no está disponible', camera.error || 'Vuelve a activarla.');
+    return stage(
+      'error',
+      camera.errorCode === 'DETECTOR_ERROR'
+        ? 'Error del detector de manos'
+        : 'La cámara no está disponible',
+      camera.error || 'Vuelve a activarla.',
+    );
   if (camera.state === 'off')
     return stage(
       'off',
@@ -78,34 +89,48 @@ export function cameraStage({ camera, attempt, operation, capture, target }) {
     );
   if (camera.state !== 'live')
     return stage('preparing', 'Preparando la cámara', 'Permite el acceso y espera unos segundos.');
-  if (!operation.model && operation.loadError)
-    return stage(
-      'error',
-      'Reconocimiento no disponible',
-      'No se pudo cargar el modelo de vocales. Puedes reintentar o practicar comparando con la referencia.',
-    );
-  if (!operation.model)
-    return stage('preparing', 'Preparando el reconocimiento', 'Cargando el modelo de vocales…');
+  const motion = LSV_MOTION_LETTERS.includes(target);
   if (attempt.busy)
     return stage(
       'capturing',
       attempt.countdown?.count != null ? `Capturando en ${attempt.countdown.count}…` : 'Capturando',
-      'Mantén la vocal quieta dentro del recuadro durante tres segundos.',
+      motion
+        ? 'Al empezar la captura, realiza el movimiento completo dentro del recuadro.'
+        : 'Mantén la seña quieta dentro del recuadro durante tres segundos.',
     );
-  if (operation.error || capture.error)
+  if (attempt.sameSession && (operation.error || capture.error))
     return stage(
       'uncertain',
       'Captura insuficiente',
       'No reunimos suficientes cuadros de una mano. Mantén la mano completa y quieta, y repite.',
     );
-  if (attempt.shown) return resultStage(operation.result, target, operation.model);
-  if (capture.frames)
+  if (attempt.shown) return resultStage(operation.result, target);
+  if (attempt.sameSession && capture.frames)
     return stage('analyzing', 'Analizando', 'Comparando el intento en tu dispositivo…');
+  if (attempt.handUnsupported)
+    return stage('observation', 'Practica por observación', abstentionAdvice('UNSUPPORTED_HAND'));
   if (!camera.hands)
     return stage(
       'searching',
       'Buscando tu mano',
       'Coloca una mano completa dentro del recuadro, con buena luz y sin otra mano a la vista.',
     );
-  return stage('detected', 'Mano detectada', 'Forma la vocal y mantenla quieta: empieza sola.');
+  const alignment = camera.detection?.guidance;
+  if (alignment && !alignment.ready)
+    return stage('aligning', 'Ajusta el encuadre', alignment.message);
+  if (!operation.model || !attempt.supported)
+    return stage(
+      'observation',
+      'Mano detectada · practica por observación',
+      operation.model
+        ? `El modelo activo aún no tiene ejemplos de ${target}. Compara tu mano con la ficha.`
+        : 'Puedes comparar tu mano con la ficha. Para analizar intentos, activa en el laboratorio un modelo entrenado con nuestras muestras.',
+    );
+  return stage(
+    'detected',
+    'Mano detectada',
+    motion
+      ? 'Pulsa «Capturar ahora» para registrar el movimiento completo.'
+      : 'Forma la seña y mantenla quieta: la captura empieza sola.',
+  );
 }

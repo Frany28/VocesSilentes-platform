@@ -10,7 +10,7 @@ export function validateFrames(frames) {
   if (!Array.isArray(frames) || frames.length < 16 || frames.length > 60)
     throw new Error('Se necesitan entre 16 y 60 frames reales de una sola mano');
   let previous = -1;
-  for (const frame of frames) {
+  for (const [index, frame] of frames.entries()) {
     if (
       !frame ||
       !Number.isFinite(frame.t) ||
@@ -29,6 +29,12 @@ export function validateFrames(frames) {
       frame.height > 4096 ||
       frame.width !== frames[0].width ||
       frame.height !== frames[0].height ||
+      (frame.rawHand !== undefined && ![null, 'Left', 'Right'].includes(frame.rawHand)) ||
+      (frame.handednessScore != null &&
+        (!Number.isFinite(frame.handednessScore) ||
+          frame.handednessScore < 0 ||
+          frame.handednessScore > 1)) ||
+      (frame.handednessCorrected != null && typeof frame.handednessCorrected !== 'boolean') ||
       !Array.isArray(frame.points) ||
       frame.points.length !== 21 ||
       frame.points.some(
@@ -39,7 +45,7 @@ export function validateFrames(frames) {
       )
     )
       throw new Error(
-        'Muestra incompleta: mantén una mano visible, sin interrupciones ni cambio de cámara',
+        `Muestra incompleta en el fotograma ${index + 1}: comprueba puntos, tiempo y continuidad de la mano.`,
       );
     previous = frame.t;
   }
@@ -64,7 +70,9 @@ export function validateFrames(frames) {
       height,
       points,
       ...(trackId ? { trackId } : {}),
-      ...(rawHand !== undefined ? { rawHand, handednessScore, handednessCorrected } : {}),
+      ...(rawHand !== undefined ? { rawHand } : {}),
+      ...(handednessScore !== undefined ? { handednessScore } : {}),
+      ...(handednessCorrected !== undefined ? { handednessCorrected } : {}),
     }),
   );
 }

@@ -1,38 +1,25 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import { createElement } from 'react';
 import { expect, vi } from 'vitest';
-import { trainExperimentalModel } from '../../../shared/lsv/experimental-train.js';
-import { createDemoRelease } from '../../../shared/lsv/demo-release.js';
+import { trainCollectedModel } from '../../../shared/lsv/collected-training.js';
 import { syntheticExperimental } from '../../../Backend/tests/fixtures/lsv-experimental-synthetic.js';
+import { RecognitionModelContext } from '../features/student/recognition/model-context.js';
 
 // Geometría sintética de prueba (A/NONE): valida el software, no reconoce LSV real.
 export const samples = ['A', 'NONE'].map((label) => syntheticExperimental(label));
-export const release = createDemoRelease(trainExperimentalModel(samples).model);
+const collectedModel = trainCollectedModel(samples).model;
 
 /**
- * Sirve el modelo sintético como si fuera el de demostración publicado.
- * @returns {Function} Mock de fetch.
+ * Proporciona el modelo numérico de prueba sin descargar ni instalar un artefacto público.
+ * @param {{children: import('react').ReactNode}} props Pantalla bajo prueba.
+ * @returns {import('react').ReactElement} Contexto de sesión para las pruebas del intento.
  */
-export function serveRelease() {
-  const request = vi
-    .fn()
-    .mockResolvedValue(
-      new Response(JSON.stringify(release), { headers: { 'Content-Type': 'application/json' } }),
-    );
-  vi.stubGlobal('fetch', request);
-  // File.text es nativo en Chrome; este adaptador cubre el entorno DOM de pruebas.
-  vi.stubGlobal(
-    'File',
-    class {
-      constructor(parts) {
-        this.content = parts.join('');
-        this.size = this.content.length;
-      }
-      text() {
-        return Promise.resolve(this.content);
-      }
-    },
+export function WithCollectedModel({ children }) {
+  return createElement(
+    RecognitionModelContext.Provider,
+    { value: { model: collectedModel } },
+    children,
   );
-  return request;
 }
 
 /**

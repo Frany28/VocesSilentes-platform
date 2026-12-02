@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { samplePolicy } from './sample-policy.js';
 import { downloadJson } from './download-json.js';
+import { createLabDataset, DATASET_MAX_BYTES } from '../../../../../shared/lsv/lab-dataset.js';
 
 /**
  * Conserva muestras solo en memoria y exporta puntos por decisión explícita; no graba ni sube vídeos.
@@ -12,14 +13,14 @@ export function useTrainingSamples(experimental = false) {
   const [samples, setSamples] = useState([]);
   const current = useRef([]);
   const [error, setError] = useState('');
-  const [exported, setExported] = useState(false);
+  const [lastExport, setLastExport] = useState(null);
   const add = (metadata, frames, sessionId) => {
     setError('');
     try {
       const sample = policy.create(metadata, frames, sessionId);
       current.current = policy.unique([...current.current, sample]);
       setSamples(current.current);
-      setExported(false);
+      setLastExport(null);
       return true;
     } catch (failure) {
       setError(failure.message);
@@ -33,7 +34,7 @@ export function useTrainingSamples(experimental = false) {
       const revised = policy.review(original, reviewerId, reviewEvidence);
       current.current = current.current.map((sample) => (sample.id === id ? revised : sample));
       setSamples(current.current);
-      setExported(false);
+      setLastExport(null);
     } catch (failure) {
       setError(failure.message);
     }
@@ -41,18 +42,28 @@ export function useTrainingSamples(experimental = false) {
   const remove = (id) => {
     current.current = current.current.filter((sample) => sample.id !== id);
     setSamples(current.current);
-    setExported(false);
+    setLastExport(null);
   };
   const download = () => {
-    downloadJson({ version: 1, samples: current.current }, `lsv-samples-${Date.now()}.json`);
-    setExported(true);
+    setError('');
+    try {
+      const dataset = createLabDataset(current.current, {
+        datasetId: crypto.randomUUID(),
+        exportedAt: new Date().toISOString(),
+      });
+      const filename = `lsv-dataset-${dataset.datasetId}.json`;
+      downloadJson(dataset, filename, DATASET_MAX_BYTES);
+      setLastExport({ filename, samples: dataset.sampleCount });
+    } catch (failure) {
+      setError(failure.message);
+    }
   };
   const importData = (data) => {
     setError('');
     try {
       current.current = policy.unique([...current.current, ...policy.read(data)]);
       setSamples(current.current);
-      setExported(false);
+      setLastExport(null);
     } catch (failure) {
       setError(failure.message);
     }
@@ -65,7 +76,8 @@ export function useTrainingSamples(experimental = false) {
     remove,
     download,
     importData,
+    lastExport,
     experimental,
-    dirty: samples.length > 0 && !exported,
+    dirty: samples.length > 0 && !lastExport,
   };
 }

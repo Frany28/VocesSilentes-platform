@@ -8,6 +8,7 @@ import { isLocalExperiment } from './local-experiment.js';
  */
 export function assertModelUsage(model) {
   if (model.trainingMode !== 'LOCAL_PROVISIONAL') return;
+  if (model.usage === 'COLLECTED_SESSION_PRACTICE' && globalThis.isSecureContext) return;
   if (model.usage === 'LOCAL_DEVELOPMENT_ONLY' && isLocalExperiment()) return;
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname);
   if (

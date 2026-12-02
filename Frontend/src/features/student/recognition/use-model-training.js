@@ -59,7 +59,9 @@ export function useModelTraining() {
       worker.postMessage({
         samples,
         ...options,
-        ...(experimental ? { mode: 'LOCAL_PROVISIONAL' } : {}),
+        ...(experimental
+          ? { mode: options.compareHands ? 'LOCAL_PROVISIONAL' : 'COLLECTED_PRACTICE' }
+          : {}),
       });
     } catch {
       cancel();
@@ -91,12 +93,20 @@ export function useModelTraining() {
     downloadModel: () =>
       downloadJson(
         result.model,
-        result.model.trainingMode ? 'lsv-experimental-model.json' : 'lsv-model.json',
+        result.report.coverage
+          ? 'lsv-collected-model.json'
+          : result.model.trainingMode
+            ? 'lsv-experimental-model.json'
+            : 'lsv-model.json',
       ),
     downloadReport: () =>
       downloadJson(
         result.report,
-        result.model.trainingMode ? 'experimental-summary.json' : 'evaluation.json',
+        result.report.coverage
+          ? 'collected-evaluation.json'
+          : result.model.trainingMode
+            ? 'experimental-summary.json'
+            : 'evaluation.json',
       ),
   };
 }

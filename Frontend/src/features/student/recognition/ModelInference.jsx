@@ -16,7 +16,7 @@ import './attempt.css';
  */
 export function ModelInference({ operation, capture, camera, target, lab = false, onContinue }) {
   const attempt = useModelAttempt({ operation, capture, camera, target, lab });
-  const { countdown, supported, busy, preparing, live, manual, status, shown } = attempt;
+  const { countdown, busy, live, manual, status, shown } = attempt;
   if (!lab)
     return (
       <StudentAttempt
@@ -27,23 +27,15 @@ export function ModelInference({ operation, capture, camera, target, lab = false
         onContinue={onContinue}
       />
     );
-  if (!supported)
-    return (
-      <Alert tone="info" title="Sin reconocimiento para esta letra">
-        La {target} todavía no tiene reconocimiento experimental: el modelo solo conoce A, E, I, O y
-        U. Practica frente a la cámara comparando tu mano con la referencia. No se analizará el
-        intento.
-      </Alert>
-    );
   return (
     <section className="flex flex-col gap-4" aria-label="Modelo propio de LSV">
-      <ModelStatus operation={operation} allowImport={lab} />
+      <ModelStatus operation={operation} />
       <p className="attempt-status" role="status">
         {status}
       </p>
       <div className="camera-actions">
         <Button
-          disabled={!live || busy || preparing}
+          disabled={!live || busy}
           loading={busy}
           loadingLabel={
             countdown.count !== null ? `Empieza en ${countdown.count}…` : 'Capturando 3 segundos…'
@@ -56,8 +48,8 @@ export function ModelInference({ operation, capture, camera, target, lab = false
           <Button
             variant="secondary"
             icon={null}
-            disabled={!operation.model || !capture.frames || busy}
-            onClick={() => operation.predict(capture.frames)}
+            disabled={!operation.model || !capture.frames || !attempt.sameSession || busy}
+            onClick={() => operation.predict(capture.frames, capture.sequence, target)}
           >
             Analizar intento
           </Button>

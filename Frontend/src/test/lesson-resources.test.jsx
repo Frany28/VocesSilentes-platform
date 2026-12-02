@@ -12,7 +12,7 @@ import {
   publishedLetters,
 } from '../features/student/resources/letter-resources.js';
 import { LessonVideo } from '../features/student/resources/LessonVideo.jsx';
-import { demoLetters } from '../features/student/recognition/recognition-support.js';
+import { vowelPracticeLetters } from '../features/student/recognition/recognition-support.js';
 import provenance from '../assets/lsv-manual/provenance.json';
 
 vi.mock('../lib/config.js', async (original) => ({
@@ -53,8 +53,8 @@ test('las 27 fichas VocesSilentes autorizadas llegan a producción con su revisi
   expect(letterResource('CH')).toEqual({ letter: 'CH', status: 'missing' });
 });
 
-test('la lista de letras con reconocimiento coincide con el modelo de demostración publicado', () => {
-  expect(demoModel.labels.filter((label) => label !== 'NONE')).toEqual(demoLetters);
+test('el artefacto histórico de vocales conserva A, E, I, O y U', () => {
+  expect(demoModel.labels.filter((label) => label !== 'NONE')).toEqual(vowelPracticeLetters);
 });
 
 test('un video publicado se asocia a su lección; borradores y lecciones ajenas no se muestran', () => {

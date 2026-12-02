@@ -47,8 +47,10 @@ test.each(['Left', 'Right'])(
         }
       };
       act(() => feed(hand));
-      expect(capture.capture).toHaveBeenCalledWith(operation.predict, expect.any(Number));
+      expect(capture.capture).toHaveBeenCalledWith(expect.any(Function), expect.any(Number));
       expect(operation.predict).not.toHaveBeenCalled();
+      capture.capture.mock.calls[0][0]([], null);
+      expect(operation.predict).toHaveBeenCalledWith([], null, 'A');
     } finally {
       vi.useRealTimers();
     }
@@ -82,7 +84,16 @@ test('detener la cámara cancela la cuenta atrás y no dispara una captura tard�
       useModelAttempt({
         camera,
         capture,
-        operation: { clear: vi.fn(), loading: false },
+        operation: {
+          model: {
+            labels: ['A', 'NONE'],
+            prototypes: [
+              { label: 'A', hand: 'Right' },
+              { label: 'NONE', hand: 'Right' },
+            ],
+          },
+          clear: vi.fn(),
+        },
         target: 'A',
         lab: false,
       }),
@@ -96,4 +107,50 @@ test('detener la cámara cancela la cuenta atrás y no dispara una captura tard�
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('ofrece práctica por observación si el modelo no cubre la mano y vuelve al intento al cambiar', () => {
+  const camera = fakeCamera();
+  const capture = { capture: vi.fn(), clear: vi.fn() };
+  const operation = {
+    model: {
+      labels: ['A', 'NONE'],
+      prototypes: [
+        { hand: 'Right', label: 'A' },
+        { hand: 'Right', label: 'NONE' },
+      ],
+    },
+  };
+  const hook = renderHook(
+    ({ hand }) =>
+      useModelAttempt({ camera: { ...camera, hand }, capture, operation, target: 'A', lab: false }),
+    { initialProps: { hand: 'Left' } },
+  );
+  expect(hook.result.current.handUnsupported).toBe(true);
+  act(() => hook.result.current.manual());
+  expect(hook.result.current.countdown.count).toBeNull();
+  hook.rerender({ hand: 'Right' });
+  expect(hook.result.current.handUnsupported).toBe(false);
+  act(() => hook.result.current.manual());
+  expect(hook.result.current.countdown.count).toBe(3);
+});
+
+test('una sesión nueva no vuelve a mostrar la predicción de la cámara anterior', () => {
+  const camera = fakeCamera();
+  const capture = { sessionId: 'test', frames: [{}] };
+  const operation = { model: { labels: ['A', 'NONE'] }, result: { frames: capture.frames } };
+  const hook = renderHook(
+    ({ sessionId }) =>
+      useModelAttempt({
+        camera: { ...camera, sessionId },
+        capture,
+        operation,
+        target: 'A',
+        lab: false,
+      }),
+    { initialProps: { sessionId: 'test' } },
+  );
+  expect(hook.result.current.shown).toBe(true);
+  hook.rerender({ sessionId: 'next' });
+  expect(hook.result.current.shown).toBe(false);
 });

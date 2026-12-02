@@ -20,6 +20,7 @@ Thumbs.db
 
 # Markdown conservado solo en el equipo local
 *.[mM][dD]
+!/docs/lsv-vowel-recognition.md
 
 # Skills locales de Prisma y sus referencias Markdown
 **/.agents/skills/prisma-*

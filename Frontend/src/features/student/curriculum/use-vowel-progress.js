@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from '../../auth/use-auth.js';
 import { guidedVowelActivities, vowelLetters } from './vowel-lesson.js';
+import { practiceCandidate } from '../recognition/practice-feedback.js';
 
 const VERSION = 1;
 
@@ -123,7 +124,7 @@ export function useVowelProgress(moduleId, lessonId) {
           matches: 0,
           uncertain: 0,
         };
-        const match = result.reason === 'CANDIDATE' && result.label === letter;
+        const match = practiceCandidate(result) === letter;
         return {
           ...current,
           camera: {

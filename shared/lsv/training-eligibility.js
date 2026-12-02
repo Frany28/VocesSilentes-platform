@@ -29,22 +29,29 @@ export function trainableRecording(input, labels) {
 /**
  * Impide que el flujo provisional entrene videos con consentimiento o permiso todavía pendientes.
  * @param {object} sample Muestra provisional validada; su etiqueta sigue sin aprobación lingüística.
- * @returns {void} Sin cambios en la muestra ni en modelos existentes.
+ * @param {{allowOperatorDeclaration?: boolean}} [options] Admite la declaración de permiso guardada por el laboratorio para práctica local.
+ * @returns {number[][]} Características validadas, sin cambios en la muestra ni en modelos existentes.
  * @throws {Error} Participante, consentimiento o permiso de entrenamiento no documentados.
  */
-export function assertExperimentalConsent(sample) {
+export function assertExperimentalConsent(sample, { allowOperatorDeclaration = false } = {}) {
   if (sample.consent !== true || !sample.participantId)
     throw new Error(
       'Documenta participante y consentimiento antes de entrenar, también en modo provisional.',
     );
   if (
     sample.source.type === 'LOCAL_VIDEO' &&
-    (sample.source.authorizationStatus !== 'VERIFIED_FOR_TRAINING' ||
-      !sample.source.authorizationReference ||
-      !sample.source.evidenceReference)
+    (!(
+      typeof sample.source.authorizationReference === 'string' &&
+      sample.source.authorizationReference.trim()
+    ) ||
+      !(
+        (sample.source.authorizationStatus === 'VERIFIED_FOR_TRAINING' &&
+          sample.source.evidenceReference) ||
+        (allowOperatorDeclaration && sample.source.authorizationStatus === 'DECLARED_BY_OPERATOR')
+      ))
   )
     throw new Error(
       'El video necesita permiso documentado para entrenamiento; una etiqueta confirmada no basta.',
     );
-  trainingSequence(sample);
+  return trainingSequence(sample);
 }

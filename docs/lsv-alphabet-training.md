@@ -7,15 +7,165 @@ Consultar [auditoría por letra](lsv-alphabet-audit.md), [fuentes](lsv-alphabet-
 
 ## Estado y alcance
 
+La [auditoría de almacenamiento y uso de la recopilación propia](#recuperar-y-usar-la-recopilación-propia)
+describe la integración vigente y distingue qué archivos históricos se pudieron localizar.
+
 La usuaria confirmó consentimiento y finalidad educativa el 18 de noviembre de 2026. La
 [declaración recibida](lsv-owner-consent-2026-11-18.json) se conserva separada: no se inventaron
 identidades, aprobaciones lingüísticas ni particiones. Los archivos originales siguen intactos.
-Las nueve muestras provisionales disponibles carecen de esa documentación por ejecución; ninguna
+Las nueve muestras provisionales inventariadas carecían de esa documentación por ejecución. Ninguna
 es elegible para el entrenador revisado. No se generó un modelo ampliado ni métricas reales.
 
 El modelo público `vowels-demo-v1` conserva exactamente sus bytes, etiquetas y límites. Sigue
 siendo una demostración sin evaluación independiente ni revisión experta. No se activa ningún
 modelo nuevo para calificar. Autenticación, administración, currículo y progreso no se modifican.
+
+## Recuperar y usar la recopilación propia
+
+La [matriz del 1 de diciembre](lsv-alphabet-audit.md#cobertura-verificada-el-1-de-diciembre-de-2026)
+registra las 27 letras del módulo y el estado de sus datos recuperables. El selector de práctica,
+el recopilador y el entrenador comparten `LSV_LETTERS`. Los grupos de lección conservan el orden
+editorial. Una ficha pendiente de publicación conserva su aviso incluso con un modelo activo.
+
+### Almacenamiento comprobado el 1 de diciembre de 2026
+
+| Lugar | Resultado de la inspección |
+| --- | --- |
+| Laboratorio `/student/practice/model-lab` | `useTrainingSamples` guarda la colección en memoria React. `Guardar muestra en memoria` añade una ejecución al lote. Cerrar o recargar descarta el estado en memoria. Capturar desde video lee MP4/WebM elegidos localmente y conserva puntos. |
+| Descargas | El exportador anterior producía `lsv-samples-<marca-de-tiempo>.json`. El actual produce `lsv-dataset-<UUID>.json`. Se revisaron las ubicaciones configuradas en Windows y los destinos de descarga de Chrome, Edge y Brave accesibles. Las búsquedas por nombres y firmas JSON en Descargas, Escritorio, Documentos, OneDrive y las carpetas locales no recuperaron lotes originales. |
+| Navegador | El recopilador no usa IndexedDB, localStorage ni sessionStorage. El proveedor conserva el modelo activo en memoria por usuario. Los contadores de lecciones que se guardan en el navegador no contienen secuencias. |
+| Vite en desarrollo | `GET /__local-lsv/samples` lee `.local/lsv-experimental/experimental-samples.json`. `GET /__local-lsv/model` lee `.local/lsv-experimental/lsv-experimental-model.json`. Son lecturas de archivos fijos por loopback. Ambos archivos estaban ausentes. |
+| Archivos ignorados | `.local/` y `datos-entrenamiento/` están en `.gitignore`. No estaban `datos-entrenamiento/manifest.json` ni los inventarios `candidate-observations.json`, `prepared-samples.json` y `training-ready.json` de `datos-entrenamiento/preparado/`. Se revisó el checkout incluso para archivos ignorados. |
+| Backend y PostgreSQL | `Backend/src/app.js` registra salud, autenticación, cuenta, aprendizaje, reportes y administración. No hay ruta de captura o entrenamiento LSV ni entidad Prisma de muestras. El almacenamiento S3 configurado sirve fotos de cuenta y evidencias de reportes. Se revisaron nombres de variables y consumidores en código, sin mostrar valores ni conectar a producción. |
+
+El [inventario histórico](lsv-alphabet-audit.md) contó A×2, E×2, I×2, O×1, U×1 y NONE×1,
+todas con mano derecha. Registró otros rótulos de video sin ejecuciones de entrenamiento para las
+22 consonantes, incluida Ñ. Esta vez solo se comprobó la presencia de los nueve prototipos
+normalizados de `Frontend/public/models/lsv-vowels-demo-v1.json`. El modelo contiene características
+derivadas y carece de capturas originales, participantes y particiones. La práctica estudiantil ya
+no lo solicita ni lo utiliza. El material histórico y sus créditos se conservan.
+
+### Exportación e incorporación
+
+1. Si el laboratorio original sigue abierto, busca «Muestras en memoria» y pulsa **Exportar muestras
+   (.json)** antes de recargar o cerrar. Si se exportó anteriormente, busca `lsv-samples-*.json` en
+   las descargas del navegador y equipo original o en la carpeta elegida al guardar. La marca del
+   nombre es `Date.now()` en milisegundos. `.local/lsv-experimental/experimental-samples.json` es una
+   ubicación usada por el piloto, no la carpeta automática de descargas.
+2. Los archivos anteriores usan `{ "version": 1, "samples": [...] }`. Los nuevos usan el [dataset
+   v2](#exportar-y-validar-el-dataset-json). Los dos formatos se pueden importar en «Practicar con
+   muestras propias». Si un lote está pendiente, confirma cada etiqueta observando su ejecución.
+   Los registros con permiso pendiente o identidad desconocida se conservan como colección y
+   quedan fuera del entrenamiento.
+3. `lsv-hand-sequence-*.json` es la exportación alternativa de canales de ambas manos. Su tipo
+   `UNREVIEWED_HAND_SEQUENCE` guarda etiqueta solicitada y puntos sincronizados, pero carece de una
+   etiqueta confirmada. Sirve para revisar la captura. Para el entrenador unimanual, conserva el
+   original y añade una ejecución de una mano al lote usando el recopilador y su confirmación.
+4. En el laboratorio usa **Importar muestras locales (.json)**, **Entrenar con mis muestras** y
+   **Usar este modelo para practicar**. Exporta el lote antes de salir. La activación dura la sesión
+   de la aplicación. El modelo descargado puede reimportarse en otra sesión mediante **Cargar un
+   modelo entrenado**. Se requiere un contexto seguro para el modelo de práctica. También puedes
+   ejecutar desde la raíz:
+
+   ```powershell
+   pnpm lsv:train:collected .local/lote.json --output .local/lsv-collected
+   ```
+
+   Se guardan `lsv-collected-model.json` y `collected-evaluation.json`. Conserva ambos en un
+   directorio privado. Un nuevo lote solo cambia el modelo después de entrenarlo y activarlo.
+
+### Exportar y validar el dataset JSON
+
+En `/student/practice/model-lab`, registra las ejecuciones con **Capturar muestra** y **Guardar
+muestra en memoria**, o importa un lote que ya exista. **Consultar muestras por letra** filtra la
+lista sin cambiar el lote. **Exportar muestras (.json)** guarda el lote completo con un nombre
+`lsv-dataset-<UUID>.json`. Comprueba que el archivo esté en Descargas antes de cerrar la pestaña. La
+descarga es la copia persistente. Al regresar, **Importar muestras locales (.json)** restaura el
+lote. La exportación no registra video ni copia capturas al servidor o al almacenamiento automático
+del navegador.
+
+| Campo | Contenido |
+| --- | --- |
+| `version`, `type`, `datasetId`, `language`, `exportedAt` | Versión `2`, tipo `VOCESSILENTES_LSV_DATASET`, UUID de la exportación, `LSV` y fecha ISO en UTC. Cada exportación tiene su propio identificador. |
+| `technical` | Formato compatible con los puntos de imagen de MediaPipe Hand Landmarker, coordenadas sin reflejo, tiempo en milisegundos y 21 puntos por fotograma de una mano. |
+| `lettersAvailable`, `sampleCount`, `frameCount` | Letras presentes y totales derivados de las secuencias aceptadas. `NONE` es una categoría de fondo y figura en `coverage`. |
+| `samples` | Registros v1 agrupados por etiqueta. Conservan ID, sesión, código seudónimo, mano observada, tipo de captura, consentimiento, procedencia, autorización cuando existe y grupo de entrenamiento, calibración o prueba. Un permiso o participante pendiente conserva su valor original. `LEGACY_UNSPECIFIED` indica un origen anterior sin documentar. |
+| `samples[].frames` | Secuencia original con tiempos estrictamente crecientes dentro de la captura, resolución y 21 puntos finitos `[x, y, z]`. Conserva la lateralidad original y sus puntuaciones cuando fueron registradas. |
+| `coverage` | Una fila por cada una de las 27 letras y `NONE`. Incluye muestras, fotogramas válidos, manos, aptitud individual por grupo y número de ocurrencias de cada problema. Una letra ausente tiene cero muestras y fotogramas. |
+
+El [JSON Schema v2](lsv-dataset-v2.schema.json) describe la estructura. El validador compartido
+comprueba además orden temporal, continuidad de mano, límites de intervalo, recuentos y duplicados.
+Si la estructura de una muestra está dañada, el archivo se rechaza por completo e indica la muestra
+y, cuando corresponde, el fotograma. El lote que ya estaba abierto queda intacto. Una muestra que
+pasa la estructura pero carece de confirmación, consentimiento o permiso se informa como pendiente
+para entrenamiento. La aptitud por muestra no sustituye la comprobación de negativos `NONE` y
+particiones independientes.
+
+Valida y consulta la cobertura desde la raíz del proyecto con `pnpm lsv:coverage` y rutas a los
+archivos. El comando conserva el campo `alphabet` e incluye los detalles del dataset en
+`datasetCoverage`. El entrenador admite el mismo archivo directamente:
+
+```powershell
+pnpm lsv:coverage .local/lote-1.json .local/lote-2.json
+pnpm lsv:train:collected .local/lote-1.json .local/lote-2.json --output .local/lsv-collected
+```
+
+Cada exportación admite hasta 100 ejecuciones y 16 MiB. Para colecciones mayores, conserva varios
+archivos. La CLI combina hasta 3000 muestras y valida las separaciones y los duplicados según el
+flujo de entrenamiento. Para restituir un lote histórico, busca `lsv-samples-*.json` o
+`lsv-dataset-*.json` en el equipo y navegador originales. Si permanecen en una pestaña abierta,
+expórtalos desde allí. La última auditoría de este checkout no encontró capturas recuperables y el
+exportador no genera archivos sin muestras.
+
+### Clasificación y medición
+
+El worker y la CLI comparten `trainCollectedModel`. Aplican los contratos de cámara y video, la
+continuidad geométrica y la confirmación de etiqueta. La confirmación puede hacerla el equipo que
+observó la ejecución. El flujo de práctica admite la declaración de permiso guardada por el propio
+laboratorio junto con su referencia y el consentimiento. El flujo de revisión y evaluación
+existente conserva sus requisitos. La transformación `screen-pose-wrist-v1` se comparte con la
+inferencia de MediaPipe en el navegador.
+
+La comparación DTW utiliza prototipos del grupo de entrenamiento, separados por mano. Cada mano
+requiere al menos una letra y `NONE` que cubra el alcance. Pueden activarse subconjuntos y la otra
+mano sigue disponible cuando tiene datos suficientes. J, Ñ y Z conservan su trayectoria y una
+postura geométricamente congelada queda fuera del entrenamiento y no se propone como candidata
+de esas letras durante el reconocimiento. La interfaz usa la letra solicitada para comparar el
+resultado después de clasificar. La cámara detecta en vivo y la clasificación compara la captura
+completa. Cada intento mostrado como coincidencia exige continuidad de mano, una candidata del
+modelo dentro del radio y margen admitidos y una captura sin avisos de calidad.
+
+La CLI combina hasta 3000 ejecuciones. La selección usa un máximo de tres prototipos reales por
+letra y mano desde entrenamiento. Así se puede calibrar y evaluar un lote mayor sin superar 168
+prototipos durante la práctica. Cada exportación del laboratorio conserva su límite de 100
+ejecuciones. Exporta varios lotes e indícalos juntos en la CLI para entrenar un conjunto mayor.
+
+En **Cobertura de las 27 letras**, el laboratorio muestra el lote en memoria y distingue estados
+sin muestras, con muestras pendientes de entrenamiento, modelo disponible y reconocimiento
+habilitado por mano. El [informe](lsv-alphabet-audit.md#cobertura-verificada-el-1-de-diciembre-de-2026)
+se puede regenerar con `pnpm lsv:coverage <lote.json> --markdown`. El informe descargado del
+entrenamiento propio incluye `alphabet` y la matriz de confusión completa en `evaluation` si hubo
+prueba. La interfaz separa el error del detector de una abstención del clasificador.
+
+La práctica libre y las actividades de letras registran recuentos locales por usuario para las
+coincidencias, candidatas distintas e intentos inciertos analizados. La cámara no persiste video,
+puntos ni distancias. Las evaluaciones académicas y la finalización de lección conservan los
+contratos del backend y los checkpoints anteriores.
+
+La calibración por mano y etiqueta usa el percentil 95 de distancias de un grupo separado por
+persona cuando existe cobertura. En los demás casos el informe identifica el radio heurístico.
+Se conserva el margen de abstención entre clases. Las distancias no son probabilidades. Si existe
+un grupo de prueba con otras personas, el informe incluye matriz con `NONE` y `UNSURE`, precisión,
+recall, F1, falsos positivos y negativos, separación por mano, tiempos y continuidad de los cuadros
+conservados. Una exportación v1 contiene los cuadros aceptados y no permite recuperar un porcentaje
+de pérdidas antes de registrar la ejecución. Sin test independiente, la evaluación queda vacía.
+
+Se verificó con fixtures de software el flujo de importar, entrenar, activar y pasar a la práctica
+en Chromium con MediaPipe real y cámara sintética. Los fixtures comprueban el software, incluidos
+los 27 rótulos y Ñ, el aislamiento de participantes y la cobertura parcial. La evaluación
+lingüística, las métricas por vocal y la estabilidad con cámara física requieren lotes recuperados
+o nuevas ejecuciones consentidas. Para medir toda la matriz hacen falta datos de `NONE`, ambas
+manos y personas distintas en entrenamiento, calibración y prueba.
 
 ## Pipeline conservado y cambios
 
@@ -49,7 +199,7 @@ modelo nuevo para calificar. Autenticación, administración, currículo y progr
 
 ## Contrato documental
 
-El JSON de muestras mantiene `version: 1`, `samples`, IDs seudónimos, partición, consentimiento,
+Cada registro dentro de `samples` mantiene `version: 1`, ID seudónimo, partición, consentimiento,
 revisión y frames originales. Las exportaciones antiguas se pueden inspeccionar; una bandera
 `APPROVED_LSV` sin evidencia ya no basta para entrenar.
 

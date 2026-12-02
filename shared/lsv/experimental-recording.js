@@ -5,6 +5,25 @@ import { recordingHandMetadata } from './handedness.js';
 const code = (value) => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
 
 /**
+ * Conserva la confirmación voluntaria con la misma etiqueta de la ejecución.
+ * @param {object|null} confirmation Confirmación registrada.
+ * @param {string} label Etiqueta elegida para el original.
+ * @returns {object|null} Confirmación validada o ausencia explícita.
+ */
+export function validateLabelConfirmation(confirmation, label) {
+  if (confirmation === null) return null;
+  if (
+    confirmation?.label !== label ||
+    !code(confirmation.reviewerId) ||
+    !Number.isFinite(Date.parse(confirmation.confirmedAt)) ||
+    confirmation.status !== 'MANUALLY_CONFIRMED'
+  )
+    throw new Error('Confirmación manual incompatible con la etiqueta');
+  const { status, reviewerId, confirmedAt } = confirmation;
+  return { status, label, reviewerId, confirmedAt };
+}
+
+/**
  * Valida el contrato provisional separado; nunca inventa consentimiento, identidad ni revisión LSV.
  * @param {object} value Muestra local con documentación real, que puede seguir pendiente.
  * @param {boolean} [confirmed] Exige confirmación manual para entrenar.
@@ -29,10 +48,10 @@ export function validateExperimentalRecording(value, confirmed = false) {
   const frames = validateFrames(value.frames);
   const evaluationPartition = value.evaluationPartition ?? 'train';
   if (
-    !['train', 'test'].includes(evaluationPartition) ||
-    (evaluationPartition === 'test' && (!code(value.participantId) || value.consent !== true))
+    !['train', 'validation', 'test'].includes(evaluationPartition) ||
+    (evaluationPartition !== 'train' && (!code(value.participantId) || value.consent !== true))
   )
-    throw new Error('La prueba independiente requiere participante conocido y consentimiento');
+    throw new Error('La calibración y la prueba requieren participante conocido y consentimiento');
   const source = value.source;
   if (!source || !['CAMERA', 'LOCAL_VIDEO'].includes(source.type))
     throw new Error('Falta la procedencia experimental');
@@ -44,6 +63,9 @@ export function validateExperimentalRecording(value, confirmed = false) {
       !code(source.executionId) ||
       typeof source.origin !== 'string' ||
       typeof source.authorizationStatus !== 'string' ||
+      (source.authorizationReference != null &&
+        typeof source.authorizationReference !== 'string') ||
+      (source.evidenceReference != null && typeof source.evidenceReference !== 'string') ||
       !Number.isFinite(source.startMs) ||
       !Number.isFinite(source.endMs) ||
       source.startMs < 0 ||
@@ -52,15 +74,7 @@ export function validateExperimentalRecording(value, confirmed = false) {
       frames.at(-1).t > source.endMs - source.startMs + 1)
   )
     throw new Error('Procedencia o intervalo experimental inválido');
-  const confirmation = value.labelConfirmation;
-  if (
-    confirmation !== null &&
-    (confirmation?.label !== value.label ||
-      !code(confirmation.reviewerId) ||
-      !Number.isFinite(Date.parse(confirmation.confirmedAt)) ||
-      confirmation.status !== 'MANUALLY_CONFIRMED')
-  )
-    throw new Error('Confirmación manual incompatible con la etiqueta');
+  const confirmation = validateLabelConfirmation(value.labelConfirmation, value.label);
   if (confirmed && !confirmation)
     throw new Error(`Confirma manualmente la etiqueta de ${value.id}`);
   return {
@@ -78,14 +92,7 @@ export function validateExperimentalRecording(value, confirmed = false) {
     reviewerId: null,
     frames,
     ...recordingHandMetadata(value, frames),
-    labelConfirmation: confirmation
-      ? {
-          status: 'MANUALLY_CONFIRMED',
-          label: confirmation.label,
-          reviewerId: confirmation.reviewerId,
-          confirmedAt: confirmation.confirmedAt,
-        }
-      : null,
+    labelConfirmation: confirmation,
     source:
       source.type === 'CAMERA'
         ? { type: 'CAMERA' }

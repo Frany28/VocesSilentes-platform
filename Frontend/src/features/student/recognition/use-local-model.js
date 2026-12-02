@@ -1,34 +1,28 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import { predictSequence } from '../../../../../shared/lsv/classifier.js';
 import { sequenceFeatures } from '../../../../../shared/lsv/sequence.js';
 import { RecognitionModelContext } from './model-context.js';
 import { validateFrames } from '../../../../../shared/lsv/recording.js';
 import { assertModelUsage } from './model-usage.js';
-import { predictHandSequence } from '../../../../../shared/lsv/sequence-inference.js';
 import { captureFeedback } from './capture-feedback.js';
+import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
 
 /**
- * Importa y utiliza el modelo propio entrenado, conservando su condición experimental sin notas académicas.
- * Con autoLoad descarga una vez el modelo de demostración del mismo sitio al abrir la práctica, para
- * que el estudiante no tenga que importar un JSON. No solicita cámara ni envía puntos.
- * @param {{autoLoad?: boolean}} [options] Carga automática del modelo de demostración.
+ * Usa el modelo activado en esta sesión. Los artefactos históricos de demostración quedan fuera de la práctica.
+ * @param {{lab?: boolean}} [options] Permite examinar modelos históricos en el laboratorio.
  * @returns {object} Modelo, error, hipótesis local y lectura deliberada de JSON; no usa servicios externos.
  */
-export function useLocalModel({ autoLoad = false } = {}) {
-  const { model, importModel, demoLoading, demoError, loadDemo, autoLoadDemo } =
-    useContext(RecognitionModelContext);
-  const [result, setResult] = useState(null);
+export function useLocalModel({ lab = false } = {}) {
+  const { model: active, importModel } = useContext(RecognitionModelContext);
+  const model = active?.usage === 'EDUCATIONAL_DEMONSTRATION' && !lab ? null : active;
+  const [analysis, setAnalysis] = useState(null);
+  const result = analysis?.model === model ? (analysis?.result ?? null) : null;
   const [error, setError] = useState('');
-  useEffect(() => {
-    // La descarga (una vez por sesión) es un sistema externo: se inicia en un callback.
-    if (!autoLoad || model) return;
-    queueMicrotask(autoLoadDemo);
-  });
   const load = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     setError('');
-    setResult(null);
+    setAnalysis(null);
     try {
       await importModel(file);
     } catch {
@@ -38,24 +32,31 @@ export function useLocalModel({ autoLoad = false } = {}) {
     }
     event.target.value = '';
   };
-  const predict = (frames, sequence) => {
+  const predict = (frames, sequence, target) => {
     setError('');
-    setResult(null);
+    setAnalysis(null);
     if (!model) {
       setError('Carga el modelo de vocales antes de analizar el intento.');
       return;
     }
     try {
       assertModelUsage(model);
+      const observed = validateFrames(frames);
       const start = performance.now();
-      setResult({
-        ...(sequence
-          ? predictHandSequence(model, sequence)
-          : predictSequence(model, sequenceFeatures(validateFrames(frames)), frames[0].hand)),
-        inferenceMs: performance.now() - start,
-        frames,
-        sequence: sequence ?? null,
-        captureIssue: captureFeedback(sequence),
+      const prediction = predictSequence(model, sequenceFeatures(observed), observed[0].hand);
+      const inferenceMs = performance.now() - start;
+      const feedback = captureFeedback(sequence);
+      const motion =
+        LSV_MOTION_LETTERS.includes(target) || LSV_MOTION_LETTERS.includes(prediction.label);
+      setAnalysis({
+        model,
+        result: {
+          ...prediction,
+          inferenceMs,
+          frames,
+          sequence: sequence ?? null,
+          captureIssue: feedback === 'RAPID_MOVEMENT' && motion ? null : feedback,
+        },
       });
     } catch {
       setError('No se pudo analizar este intento. Repite la captura.');
@@ -65,15 +66,8 @@ export function useLocalModel({ autoLoad = false } = {}) {
     model,
     result,
     error,
-    // Separado de error: un fallo de descarga del modelo no es un fallo del intento.
-    loadError: demoError,
     load,
-    loadDemo: () => {
-      setResult(null);
-      return loadDemo();
-    },
-    loading: demoLoading,
     predict,
-    clear: () => setResult(null),
+    clear: () => setAnalysis(null),
   };
 }

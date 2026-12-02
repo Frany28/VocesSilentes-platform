@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { startCameraSession } from './camera-session.js';
 import { createHandTracker } from '../../../../../shared/lsv/hand-tracker.js';
+import { handGuidance } from './hand-guidance.js';
 
 const messages = {
   NotAllowedError:
     'El permiso de cámara fue denegado. Puedes habilitarlo en tu navegador y reintentar.',
   NotFoundError: 'No encontramos una cámara disponible.',
   NotReadableError: 'La cámara está ocupada o no se puede abrir.',
+  CAMERA_ENDED: 'Se desconectó la cámara. Conéctala y vuelve a activarla.',
 };
 
 /**
@@ -21,6 +23,7 @@ export function useHandCamera(onHand) {
   const listeners = useRef(new Set());
   const [state, setState] = useState('off');
   const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState(null);
   const [detection, setDetection] = useState(null);
   const [sessionId, setSessionId] = useState('');
   const stop = useCallback(() => {
@@ -46,7 +49,9 @@ export function useHandCamera(onHand) {
   const start = async () => {
     if (active.current) return;
     setError('');
+    setErrorCode(null);
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setState('error');
       setError('La cámara necesita HTTPS o localhost y un navegador compatible.');
       return;
     }
@@ -54,16 +59,23 @@ export function useHandCamera(onHand) {
     const id = crypto.randomUUID();
     setSessionId(id);
     const tracker = createHandTracker(id);
+    let referenceHand;
+    let lastVisibleAt = -Infinity;
+    let missingFrames = 0;
     active.current = controller;
-    const failure = (cause) => {
+    const failure = (cause, source) => {
       if (controller.signal.aborted) return;
       controller.abort();
       active.current = null;
       setDetection(null);
       setState('error');
+      setErrorCode(source === 'detector' ? 'DETECTOR_ERROR' : null);
       setError(
-        messages[cause.name] ??
-          'No se pudo iniciar o mantener el análisis de cámara. Vuelve a intentarlo.',
+        source === 'detector'
+          ? 'El detector de manos no pudo funcionar. Vuelve a activar la cámara para reintentarlo.'
+          : (messages[cause.message] ??
+              messages[cause.name] ??
+              'No se pudo iniciar la cámara. Vuelve a intentarlo.'),
       );
       listeners.current.forEach((listener) => listener(null));
     };
@@ -77,9 +89,28 @@ export function useHandCamera(onHand) {
         onFrame: (result, timing) => {
           if (controller.signal.aborted) return;
           const tracking = tracker.update(result, timing);
-          setDetection(tracking);
-          if (tracking.singleHand) onHand?.(tracking.singleHand);
-          listeners.current.forEach((listener) => listener({ ...result, tracking }, timing));
+          const { count, stable, singleHand, width, height } = tracking;
+          const guidance = handGuidance(result);
+          missingFrames = count ? 0 : missingFrames + 1;
+          if (count) lastVisibleAt = timing.time;
+          const momentaryLoss = missingFrames === 1 && timing.time - lastVisibleAt <= 400;
+          if (!momentaryLoss)
+            setDetection((previous) =>
+              previous?.count === count &&
+              previous.stable === stable &&
+              previous.singleHand === singleHand &&
+              previous.width === width &&
+              previous.height === height &&
+              previous.guidance.state === guidance.state
+                ? previous
+                : { count, stable, singleHand, width, height, guidance },
+            );
+          if (singleHand && singleHand !== referenceHand) {
+            referenceHand = singleHand;
+            onHand?.(singleHand);
+          }
+          const frame = { ...result, tracking, guidance, momentaryLoss };
+          listeners.current.forEach((listener) => listener(frame, timing));
         },
       });
     } catch (cause) {
@@ -95,6 +126,7 @@ export function useHandCamera(onHand) {
     canvasRef,
     state,
     error,
+    errorCode,
     hands: detection?.count ?? 0,
     detection,
     hand: detection?.singleHand ?? null,

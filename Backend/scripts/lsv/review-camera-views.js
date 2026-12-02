@@ -22,8 +22,17 @@ export async function reviewCameraViews({ page, browser, results }) {
     assert.equal(await page.evaluate('window.__cameraReview.calls'), 0);
     assert.equal(await page.evaluate('window.__cameraReview.modelRequests'), 0);
     await page.click('Activar cámara');
-    await page.wait('document.body.textContent.includes("Detener cámara")');
-    await page.wait('document.querySelector(".camera-viewport canvas").width>0');
+    await page.wait(
+      '["live", "error"].includes(document.querySelector(".camera-viewport")?.dataset.state)',
+    );
+    const state = await page.evaluate(`({
+      actual: document.querySelector(".camera-viewport").dataset.state,
+      message: document.querySelector('[aria-label="Controles de cámara"] [role="alert"]')?.textContent,
+    })`);
+    assert.equal(state.actual, 'live', state.message);
+    await page.wait(`document.querySelector(".camera-viewport video").videoWidth > 0 &&
+      document.querySelector(".camera-viewport canvas").width ===
+        document.querySelector(".camera-viewport video").videoWidth`);
     for (const theme of ['light', 'dark']) {
       await page.evaluate(`(()=>{if(document.documentElement.dataset.theme!==${JSON.stringify(theme)})
         document.querySelector('button[aria-label="Cambiar a modo ${theme === 'light' ? 'claro' : 'oscuro'}"]').click();})()`);
@@ -34,6 +43,7 @@ export async function reviewCameraViews({ page, browser, results }) {
       results.views.push({ width, theme, realDetector: true, cameraDevice: 'synthetic' });
     }
     assert.ok(await page.evaluate('window.__cameraReview.modelRequests>=1'));
+    assert.equal(await page.evaluate('window.__cameraReview.demoRequests'), 0);
     await page.click('Detener cámara');
     assert.equal(
       await page.evaluate(

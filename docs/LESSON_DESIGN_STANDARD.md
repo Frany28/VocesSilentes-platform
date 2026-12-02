@@ -1,6 +1,6 @@
 # Estándar de diseño de lecciones de VocesSilentes
 
-Versión 1.3 · Actualizado el 1 de diciembre de 2026.
+Versión 1.7 · Actualizado el 1 de diciembre de 2026.
 
 > Fuente oficial para diseñar, desarrollar, modificar, revisar y mantener todas las lecciones
 > educativas de VocesSilentes.
@@ -321,6 +321,35 @@ La lección de vocales usa `VowelCameraJourney`, `VowelSignBridge` y `CameraPrac
 interfaz explica permiso, estado, referencia y resultado. Solo guarda conteos de intentos
 coincidentes o inciertos; no guarda imágenes, landmarks, secuencias, confianza ni una nota. Una
 predicción coincidente es evidencia experimental, no certificación de LSV.
+
+La práctica usa el modelo entrenado o importado y activado deliberadamente en el laboratorio para
+esa sesión. Si falta modelo o cobertura de la letra y mano observadas, la cámara conserva la
+comparación con la ficha y la navegación. El artefacto histórico de demostración no interviene en
+los intentos del estudiante. J, Ñ y Z requieren capturar el movimiento completo de manera explícita
+cuando hay cobertura. Las muestras de entrenamiento se administran en el laboratorio y quedan fuera
+del progreso académico y del almacenamiento de la lección.
+
+La práctica libre permite seleccionar cualquiera de las 27 letras de `LSV_LETTERS`. Conserva los
+accesos visuales a las vocales y la disponibilidad editorial de las fichas. Las actividades de
+letras del módulo usan el mismo coordinador de cámara e inferencia. Ambas superficies guardan solo
+recuentos formativos por letra y usuario local. Distinguen coincidencia, candidata diferente e
+incertidumbre y mantienen la navegación voluntaria. Una secuencia congelada no confirma letras que
+requieren movimiento. El laboratorio muestra la cobertura de las 27 letras por mano, incluidas las
+que carecen de muestras, y diferencia un modelo disponible de uno habilitado en la sesión.
+
+El laboratorio guarda cada lote mediante una descarga explícita del dataset LSV v2, con 21
+puntos por fotograma unimanual, tiempo original, procedencia y cobertura. Permite volver a abrir el
+lote y consultar por letra. El importador y los entrenadores comparten la validación del archivo y
+conservan la compatibilidad con los lotes v1. Una captura pendiente puede figurar en la cobertura
+sin ser apta para entrenar. [Contrato y uso del dataset](lsv-alphabet-training.md#exportar-y-validar-el-dataset-json).
+
+La captura de práctica admite una pérdida interior de un fotograma si se recupera el mismo
+seguimiento estable dentro del intervalo permitido. Usa solo observaciones reales y conserva las
+exigencias de duración y continuidad. El laboratorio mantiene la validación estricta para sus
+muestras. Una captura con un problema de calidad se registra como incierta aunque el modelo
+proponga la vocal solicitada. Si la lateralidad observada carece de cobertura, ofrece práctica por
+observación. El panel de intento anuncia los estados en el espacio integrado y cada sesión presenta
+sus propios resultados. Consulta la [auditoría de reconocimiento de vocales](lsv-vowel-recognition.md).
 
 No agregues cámara por uniformidad. Debe corresponder al objetivo, manejar permiso o ausencia del
 dispositivo y seguir las reglas de privacidad.
