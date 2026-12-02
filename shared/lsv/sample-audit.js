@@ -17,10 +17,11 @@ export function auditTrainingSamples(samples, labels = LSV_LABELS) {
   const rows = labels.map((label) => {
     const own = samples.filter((sample) => sample?.label === label);
     let geometryValid = 0;
+    let geometryValidFrames = 0;
     let evidenceDocumented = 0;
     for (const sample of own) {
       try {
-        validateFrames(sample.frames);
+        geometryValidFrames += validateFrames(sample.frames).length;
         geometryValid += 1;
       } catch {
         /* Un rótulo o una ficha no constituyen una secuencia. */
@@ -44,7 +45,11 @@ export function auditTrainingSamples(samples, labels = LSV_LABELS) {
       label,
       available: own.length,
       geometryValid,
+      geometryValidFrames,
       consentDeclared: own.filter((sample) => sample.consent === true).length,
+      permissionDeclared: own.filter((sample) =>
+        Boolean(sample.reviewEvidence?.permissionReference),
+      ).length,
       approvalDeclared: own.filter((sample) => sample.reviewStatus === 'APPROVED_LSV').length,
       evidenceDocumented,
       eligible: eligible.length,

@@ -10,7 +10,16 @@ import { auditTrainingSamples } from './sample-audit.js';
  * @returns {object[]} Conteos y faltantes por clase, sin estimar precisión.
  */
 export function labelReadiness(samples, criteria = READINESS_CRITERIA, labels = LSV_LABELS) {
-  const audit = auditTrainingSamples(samples, labels);
+  return summarizeTrainingReadiness(auditTrainingSamples(samples, labels), criteria);
+}
+
+/**
+ * Describe los faltantes con el mismo resultado de auditoría usado para los totales del lote.
+ * @param {object} audit Registros y recuentos devueltos por auditTrainingSamples.
+ * @param {object} [criteria] Mínimos técnicos propuestos para la evaluación.
+ * @returns {object[]} Cobertura detallada de las clases auditadas.
+ */
+export function summarizeTrainingReadiness(audit, criteria = READINESS_CRITERIA) {
   return audit.rows.map((row) => {
     const reviewed = audit.accepted.filter((sample) => sample.label === row.label);
     const missing = [];

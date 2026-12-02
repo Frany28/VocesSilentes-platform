@@ -9,6 +9,8 @@ Consultar [auditoría por letra](lsv-alphabet-audit.md), [fuentes](lsv-alphabet-
 
 La [auditoría de almacenamiento y uso de la recopilación propia](#recuperar-y-usar-la-recopilación-propia)
 describe la integración vigente y distingue qué archivos históricos se pudieron localizar.
+El [inventario de fuentes para las vocales](lsv-vowel-source-inventory.md) documenta el piloto
+de A, E, I, O, U y NONE, los permisos por verificar y el plan de captura.
 
 La usuaria confirmó consentimiento y finalidad educativa el 18 de noviembre de 2026. La
 [declaración recibida](lsv-owner-consent-2026-11-18.json) se conserva separada: no se inventaron
@@ -275,6 +277,7 @@ entrenamiento deben proceder de ejecuciones consentidas y revisadas con el proto
 pnpm install --frozen-lockfile
 pnpm lsv:readiness
 pnpm lsv:readiness .local/lote-1.json .local/lote-2.json --json --output .local/auditoria.json
+pnpm lsv:readiness .local/vocales-revisadas.json --labels 'A,E,I,O,U,NONE' --json
 pnpm lsv:train .local/lote-1.json .local/lote-2.json --output .local/alfabeto-experimental
 pnpm lsv:train .local/vocales-revisadas.json --labels A,E,I,O,U,NONE --output .local/vocales-revisadas
 ```
