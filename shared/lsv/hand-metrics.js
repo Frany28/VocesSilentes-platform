@@ -30,6 +30,12 @@ export function evaluateHands(model, test) {
       reason: prediction.reason,
       abstained: prediction.label === null,
       inferenceMs: globalThis.performance.now() - start,
+      observedFrames: sample.frames.length,
+      observedDurationMs: sample.frames.at(-1).t - sample.frames[0].t,
+      maximumObservedGapMs: Math.max(
+        ...sample.frames.slice(1).map((f, i) => f.t - sample.frames[i].t),
+      ),
+      correctedHandFrames: sample.frames.filter((frame) => frame.handednessCorrected).length,
     };
   });
   const byHand = Object.fromEntries(
@@ -55,6 +61,8 @@ export function evaluateHands(model, test) {
             label,
             {
               support,
+              falsePositives: predicted - tp,
+              falseNegatives: support - tp,
               precision: ratio(tp, predicted),
               recall: ratio(tp, support),
               f1: support ? ratio(2 * tp, support + predicted) : null,
@@ -73,6 +81,9 @@ export function evaluateHands(model, test) {
           accuracy: ratio(correct, rows.length),
           abstentions: rows.filter((row) => row.abstained).length,
           uncertain: rows.filter((row) => row.predicted === 'UNSURE').length,
+          noneFalsePositives: rows.filter(
+            (row) => row.expected === 'NONE' && !['NONE', 'UNSURE'].includes(row.predicted),
+          ).length,
           reasons: Object.fromEntries(
             [...new Set(rows.map((row) => row.reason))].map((reason) => [
               reason,

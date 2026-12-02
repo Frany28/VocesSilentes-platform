@@ -21,6 +21,7 @@ function sources({ camera = {}, attempt = {}, operation = {}, capture = {} } = {
     attempt: {
       busy: false,
       live: true,
+      sameSession: true,
       supported: true,
       shown: false,
       countdown: { count: null },
@@ -40,9 +41,9 @@ const shown = (result) =>
 test.each([
   ['off', sources({ camera: { state: 'off' } })],
   ['preparing', sources({ camera: { state: 'loading' } })],
-  ['preparing', sources({ operation: { model: null } })],
+  ['searching', sources({ operation: { model: null } })],
   ['error', sources({ camera: { state: 'error', error: 'Permiso denegado' } })],
-  ['error', sources({ operation: { model: null, loadError: 'sin red' } })],
+  ['observation', sources({ operation: { model: null }, camera: { hands: 1 } })],
   ['searching', sources()],
   ['detected', sources({ camera: { hands: 1 } })],
   ['capturing', sources({ attempt: { busy: true, countdown: { count: 2 } } })],

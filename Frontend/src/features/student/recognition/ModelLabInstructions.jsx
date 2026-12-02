@@ -8,13 +8,13 @@ export function ModelLabInstructions() {
   return (
     <section className="education-card flex flex-col gap-3">
       <h2 className="[font:var(--type-h3)]">Guardar y volver a entrenar</h2>
-      <p>En desarrollo local, exporta las muestras provisionales confirmadas y usa:</p>
+      <p>Exporta las muestras confirmadas y usa este comando desde la raíz del proyecto:</p>
       <code className="model-command">
-        pnpm lsv:train:experimental .local/muestras.json --output .local/lsv-experimental
+        pnpm lsv:train:collected .local/muestras.json --output .local/lsv-collected
       </code>
       <p>
-        Genera lsv-experimental-model.json y experimental-summary.json, sin métricas ni particiones.
-        También puedes entrenar, descargar y activar el modelo directamente aquí.
+        Genera lsv-collected-model.json y collected-evaluation.json. También puedes entrenar,
+        descargar y activar el modelo directamente aquí. La activación dura esta sesión.
       </p>
       <h3>Flujo con revisión y evaluación independiente</h3>
       <p>

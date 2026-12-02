@@ -1,24 +1,32 @@
 import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { alphabetModuleId, alphabetId } from '../learning/alphabet-source.js';
-import { syntheticDataset } from '../../tests/fixtures/lsv-synthetic.js';
+import { syntheticDataset, syntheticRecording } from '../../tests/fixtures/lsv-synthetic.js';
+import { activityOrder } from '../../../Frontend/src/features/student/curriculum/vowel-rounds.js';
+import { waitForAcademic } from '../academic/browser-session.js';
+import { readLabDatasetSamples } from '../../../shared/lsv/lab-dataset.js';
 
 /**
  * Revisa cámara desde una letra, cierre al avanzar, captura sin manos y worker matemático con fixture identificado.
- * @param {{page: object, results: object}} context Navegador sintético y servicios aislados.
+ * @param {{page: object, browser: object, results: object, output: string}} context Navegador sintético y servicios aislados.
  * @returns {Promise<void>} Integración educativa y preparación del modelo; no evalúa señas reales.
  */
-export async function reviewCameraJourney({ page, results }) {
+export async function reviewCameraJourney({ page, browser, results, output }) {
   await page.navigate(`/student/modules/${alphabetModuleId}/lessons/${alphabetId('m1-l02')}`);
-  await page.wait('document.querySelector(".learning-journey")');
-  for (let index = 0; index < 8; index += 1) {
-    if (await page.evaluate('document.body.textContent.includes("Practicar A con cámara")')) break;
-    await page.click('Continuar');
-  }
+  await page.wait('document.querySelector(".vowel-experience[data-position=intro]")');
+  await page.click('Comenzar lección');
+  await page.wait('document.querySelector(".vowel-experience[data-position=microclass]")');
+  await page.click('Continuar');
+  await page.wait('document.querySelector(".vowel-options[data-kind=identify] button")');
+  await page.click(activityOrder('identify')[0]);
   assert.equal(await page.evaluate('window.__cameraReview.calls'), 0);
+  await page.click('Ahora realiza la seña');
   await page.wait('document.querySelector(".manual-reference img")?.naturalWidth>0');
-  assert.ok(await page.evaluate('document.querySelector(".manual-reference img").naturalWidth>0'));
-  await page.click('Practicar A con cámara');
   await page.wait('document.querySelector(".camera-viewport")');
+  await page.evaluate('window.__cameraReview.denyNext=true');
+  await page.click('Activar cámara');
+  await page.wait('document.body.textContent.includes("El permiso de cámara fue denegado")');
   await page.click('Activar cámara');
   await page.wait('document.body.textContent.includes("Detener cámara")');
   assert.equal(
@@ -26,7 +34,13 @@ export async function reviewCameraJourney({ page, results }) {
     0,
   );
   await page.capture('lesson-vowels-camera');
-  await page.click('Continuar');
+  await page.evaluate(`window.__reviewStream.getVideoTracks().forEach(track=>{
+    track.stop();track.dispatchEvent(new Event('ended'));
+  })`);
+  await page.wait('document.body.textContent.includes("Se desconectó la cámara")');
+  await page.click('Activar cámara');
+  await page.wait('document.body.textContent.includes("Detener cámara")');
+  await page.evaluate('document.querySelector(".vowel-bridge-actions button:last-child").click()');
   await page.wait('!document.querySelector(".camera-viewport")');
   assert.equal(
     await page.evaluate(
@@ -38,6 +52,12 @@ export async function reviewCameraJourney({ page, results }) {
   await page.wait('document.querySelector(".camera-viewport")');
   await page.click('Activar cámara');
   await page.wait('document.body.textContent.includes("Detener cámara")');
+  await page.wait('document.body.textContent.includes("Diagnóstico local de cámara")');
+  await page.click('Diagnóstico local de cámara');
+  await page.wait('/Última detección \\d+(?:\\.\\d+)? ms/.test(document.body.textContent)');
+  const detectorSampleMs = await page.evaluate(
+    'Number(document.body.textContent.match(/Última detección (\\d+(?:\\.\\d+)?) ms/)[1])',
+  );
   await page.fill({ 'Código de participante': 'synthetic_browser_test' });
   await page.evaluate('document.querySelector("input[type=checkbox]").click()');
   await page.click('Capturar muestra');
@@ -57,12 +77,88 @@ export async function reviewCameraJourney({ page, results }) {
       tests:event.data.report?.total,error:event.data.error??null});};worker.onerror=reject;
     worker.postMessage({samples:${JSON.stringify(syntheticDataset())}});})`);
   assert.deepEqual(softwareWorker, { status: 'EXPERIMENTAL', tests: 2, error: null });
+  // Fixture matemático de software. No se instala ningún dato de prueba en el sitio.
+  const batchPath = join(output, 'software-only-collected-samples.json');
+  const ownBatch = [
+    ...syntheticDataset(),
+    ...['train', 'validation', 'test'].map((group, index) =>
+      syntheticRecording('Ñ', group, 0.08 + index * 0.002),
+    ),
+  ];
+  await writeFile(batchPath, JSON.stringify({ version: 1, samples: ownBatch }));
+  await page.file('input[accept=".json,application/json"]:not(.model-settings input)', batchPath);
+  await page.wait('document.body.textContent.includes("Muestras en memoria: 9")');
+  await page.fill({ 'Consultar muestras por letra': 'Z' });
+  await page.wait('document.body.textContent.includes("Sin muestras de Z en el lote.")');
+  await browser.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: output });
+  await page.click('Exportar muestras (.json)');
+  await page.wait('/lsv-dataset-[a-f0-9-]+\\.json/.test(document.body.textContent)');
+  const name = await page.evaluate(
+    'document.body.textContent.match(/lsv-dataset-[a-f0-9-]+\\.json/)?.[0]',
+  );
+  const downloadedPath = join(output, name);
+  const exported = await waitForAcademic(async () =>
+    JSON.parse(await readFile(downloadedPath, 'utf8')),
+  );
+  assert.equal(exported.version, 2);
+  assert.equal(readLabDatasetSamples(exported).length, 9);
+  assert.deepEqual(exported.lettersAvailable, ['A', 'Ñ']);
+  assert.equal(exported.coverage.find((row) => row.label === 'Ñ').validFrames, 60);
+  await page.navigate('/student/practice/model-lab');
+  await page.wait('document.body.textContent.includes("Muestras en memoria: 0")');
+  await page.file(
+    'input[accept=".json,application/json"]:not(.model-settings input)',
+    downloadedPath,
+  );
+  await page.wait('document.body.textContent.includes("Muestras en memoria: 9")');
+  await page.click('Cobertura de las 27 letras');
+  await page.wait('document.querySelector(".alphabet-coverage[open] tbody")?.rows.length === 27');
+  assert.equal(await page.evaluate('document.documentElement.scrollWidth<=innerWidth'), true);
+  await page.click('Entrenar con mis muestras');
+  await page.wait('document.body.textContent.includes("Modelo de tus muestras preparado")');
+  await page.click('Usar este modelo para practicar');
+  await page.wait('document.body.textContent.includes("Modelo activo: A, Ñ.")');
+  await page.wait(`[...document.querySelectorAll('.alphabet-coverage tbody tr')]
+    .some(row => row.cells[0].textContent.startsWith('Ñ') && row.textContent.includes('Reconocimiento habilitado'))`);
+  await page.click('Exportar muestras (.json)');
+  await page.click('Probar el modelo entrenado con mi cámara');
+  await page.wait('document.querySelector(".sign-practice .camera-viewport")');
+  assert.equal(
+    await page.evaluate('document.querySelector(".sign-practice select").options.length'),
+    27,
+  );
+  await page.click('Activar cámara');
+  await page.wait('document.body.textContent.includes("Capturar intento")');
+  await page.evaluate(`(()=>{const select=document.querySelector('.sign-practice select');
+    select.value='Ñ';select.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await page.wait('document.querySelector(".camera-target")?.textContent.includes("Ñ")');
+  assert.equal(
+    await page.evaluate('window.__reviewStream.getTracks().every(t=>t.readyState==="ended")'),
+    true,
+  );
+  await page.click('Activar cámara');
+  await page.wait(
+    'document.body.textContent.includes("Pulsa «Capturar intento» y realiza el movimiento completo")',
+  );
+  await page.click('Vocal E');
+  await page.wait(
+    'document.body.textContent.includes("El modelo activo aún no tiene ejemplos de E")',
+  );
+  assert.equal(await page.evaluate('window.__cameraReview.demoRequests'), 0);
   results.journey = {
     lessonCamera: true,
+    recoveredAfterDeniedPermission: true,
+    recoveredAfterDisconnect: true,
     continuedWithoutManualHandSelection: true,
     stoppedOnNavigation: true,
     stoppedWhenHidden: true,
+    detectorTimingMeasuredInLocalLab: true,
+    detectorSampleMs,
     emptyCaptureRejected: true,
     workerSoftwareFixturePassed: true,
+    collectedImportTrainActivateAndPractice: true,
+    fullAlphabetPickerAndCoverage: true,
+    motionLetterUsesManualCapture: true,
+    datasetV2RoundTrip: true,
   };
 }

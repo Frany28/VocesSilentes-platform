@@ -6,9 +6,10 @@ import { captureFeedback } from './capture-feedback.js';
 /**
  * Captura tres segundos de puntos de una mano solo por acción explícita; no graba vídeo ni envía datos.
  * @param {object} camera Detector local y canal de frames.
+ * @param {{allowBriefLoss?: boolean}} [options] Tolera una observación ausente solo en práctica.
  * @returns {object} Intento temporal, error, captura y descarte; cada muestra exige continuidad real.
  */
-export function useSequenceCapture(camera) {
+export function useSequenceCapture(camera, { allowBriefLoss = false } = {}) {
   const active = useRef(null);
   const [pending, setPending] = useState(false);
   const [frames, setFrames] = useState(null);
@@ -68,7 +69,7 @@ export function useSequenceCapture(camera) {
           onFrames?.(captured);
           return;
         }
-        const valid = singleHandFrames(captured);
+        const valid = singleHandFrames(captured, { allowBriefLoss });
         setFrames(valid);
         onFrames?.(valid, captured);
       } catch (failure) {

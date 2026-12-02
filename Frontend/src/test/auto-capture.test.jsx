@@ -1,10 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { ModelInference } from '../features/student/recognition/ModelInference.jsx';
-import { RecognitionModelProvider } from '../features/student/recognition/RecognitionModelProvider.jsx';
 import { useLocalModel } from '../features/student/recognition/use-local-model.js';
 import { useSequenceCapture } from '../features/student/recognition/use-sequence-capture.js';
-import { fakeCamera, samples, serveRelease } from './attempt-fixture.js';
+import { fakeCamera, samples, WithCollectedModel } from './attempt-fixture.js';
 
 // Mano sintética centrada y de buen tamaño (lista para capturar). No es una seña.
 const centered = Array.from({ length: 21 }, (_, index) => ({
@@ -15,7 +14,7 @@ const centered = Array.from({ length: 21 }, (_, index) => ({
 
 function Harness({ camera }) {
   const capture = useSequenceCapture(camera);
-  const operation = useLocalModel({ autoLoad: true });
+  const operation = useLocalModel();
   return <ModelInference operation={operation} capture={capture} camera={camera} target="A" />;
 }
 
@@ -45,11 +44,10 @@ function captureA(camera) {
   vi.advanceTimersByTime(1000);
 }
 
-test('captura sola con la mano quieta, analiza y no repite hasta bajar la mano', async () => {
-  serveRelease();
+test('captura sola con la mano quieta, analiza y no repite hasta bajar la mano', () => {
+  vi.stubGlobal('isSecureContext', true);
   const camera = fakeCamera();
-  render(<Harness camera={camera} />, { wrapper: RecognitionModelProvider });
-  await screen.findByText('Todo listo para practicar.');
+  render(<Harness camera={camera} />, { wrapper: WithCollectedModel });
   expect(screen.getByText(/la captura empieza sola/)).toBeVisible();
   vi.useFakeTimers();
   try {
@@ -71,11 +69,9 @@ test('captura sola con la mano quieta, analiza y no repite hasta bajar la mano',
   }
 });
 
-test('el estudiante practica sin controles de configuración de captura o lateralidad', async () => {
-  serveRelease();
+test('el estudiante practica sin controles de configuración de captura o lateralidad', () => {
   const camera = fakeCamera();
-  render(<Harness camera={camera} />, { wrapper: RecognitionModelProvider });
-  await screen.findByText('Todo listo para practicar.');
+  render(<Harness camera={camera} />, { wrapper: WithCollectedModel });
   expect(screen.queryByRole('checkbox', { name: /Captura automática/ })).toBeNull();
   expect(screen.queryByRole('combobox', { name: /Mano/ })).toBeNull();
   vi.useFakeTimers();

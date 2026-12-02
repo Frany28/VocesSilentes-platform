@@ -78,22 +78,21 @@ export function WorkspaceAttempt({
             Repetir intento
           </Button>
         )}
-        {!showsResult && attempt.live && attempt.supported && operation.model && (
-          <Button
-            variant="secondary"
-            icon={null}
-            loading={attempt.busy}
-            loadingLabel="Capturando…"
-            onClick={attempt.manual}
-          >
-            Capturar ahora
-          </Button>
-        )}
-        {!operation.model && operation.loadError && (
-          <Button variant="secondary" icon={null} onClick={operation.loadDemo}>
-            Reintentar reconocimiento
-          </Button>
-        )}
+        {!showsResult &&
+          attempt.live &&
+          attempt.supported &&
+          !attempt.handUnsupported &&
+          operation.model && (
+            <Button
+              variant="secondary"
+              icon={null}
+              loading={attempt.busy}
+              loadingLabel="Capturando…"
+              onClick={attempt.manual}
+            >
+              Capturar ahora
+            </Button>
+          )}
         {showsResult && onReference && (
           <Button variant="secondary" icon={null} onClick={onReference}>
             Ver referencia

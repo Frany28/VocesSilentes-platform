@@ -18,7 +18,7 @@ test('cámara: activa audio=false por llamada explícita, procesa frames reales 
   fixture.tick(100);
   expect(onFrame).toHaveBeenCalledWith(
     { landmarks: [], handedness: [] },
-    { time: 100, width: 640, height: 480 },
+    { time: 100, width: 640, height: 480, detectionMs: expect.any(Number) },
   );
   controller.abort();
   fixture.tick(200);
@@ -97,8 +97,52 @@ test('un fallo de inferencia detiene cámara y modelo y comunica el error una ve
     onFrame: vi.fn(),
   });
   fixture.tick(100);
-  expect(onError).toHaveBeenCalledTimes(1);
+  expect(onError).toHaveBeenCalledExactlyOnceWith(new Error('fixture interno'), 'detector');
   expect(fixture.track.stop).toHaveBeenCalledTimes(1);
   expect(fixture.engine.close).toHaveBeenCalledTimes(1);
   expect(fixture.pendingFrames.size).toBe(0);
+});
+
+test('una desconexión durante la carga impide entrar en vivo y cierra el motor tardío', async () => {
+  const fixture = cameraFixture();
+  let finish;
+  fixture.createEngine.mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const onState = vi.fn();
+  const onError = vi.fn();
+  const start = startCameraSession({
+    ...fixture,
+    signal: new AbortController().signal,
+    onState,
+    onError,
+    onFrame: vi.fn(),
+  });
+  await waitFor(() => expect(onState).toHaveBeenCalledWith('loading'));
+  fixture.track.dispatchEvent(new Event('ended'));
+  fixture.track.dispatchEvent(new Event('ended'));
+  finish(fixture.engine);
+  await start;
+  expect(onError).toHaveBeenCalledExactlyOnceWith(new Error('CAMERA_ENDED'));
+  expect(onState).not.toHaveBeenCalledWith('live');
+  expect(fixture.engine.close).toHaveBeenCalledTimes(1);
+  expect(fixture.track.stop).toHaveBeenCalledTimes(1);
+  expect(fixture.pendingFrames.size).toBe(0);
+});
+
+test('la cámara procesa como máximo un cuadro nuevo por 100 ms en el escenario simulado', async () => {
+  const fixture = cameraFixture();
+  const controller = new AbortController();
+  await startCameraSession({
+    ...fixture,
+    signal: controller.signal,
+    onState: vi.fn(),
+    onError: vi.fn(),
+    onFrame: vi.fn(),
+  });
+  [100, 100, 116, 180, 201, 321].forEach(fixture.tick);
+  expect(fixture.engine.detect.mock.calls.map(([, time]) => time)).toEqual([100, 201, 321]);
+  controller.abort();
 });

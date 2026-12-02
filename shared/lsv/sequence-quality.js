@@ -1,5 +1,5 @@
 import { LSV_MOTION_LETTERS } from './labels.js';
-import { sequenceFeatures } from './sequence.js';
+import { sequenceFeatures, sequenceHasMotion } from './sequence.js';
 
 /**
  * Comprueba escala por frame, continuidad geométrica y diversidad temporal antes del entrenamiento.
@@ -27,10 +27,7 @@ export function trainingSequence(sample) {
       throw new Error('Salto de muñeca entre frames; revisa continuidad y encuadre.');
   }
   const sequence = sequenceFeatures(sample.frames);
-  if (
-    LSV_MOTION_LETTERS.includes(sample.label) &&
-    sequence.every((frame) => frame.every((value, axis) => value === sequence[0][axis]))
-  )
+  if (LSV_MOTION_LETTERS.includes(sample.label) && !sequenceHasMotion(sequence))
     throw new Error('Una postura congelada no representa una ejecución temporal de J, Ñ o Z.');
   return sequence;
 }

@@ -5,7 +5,7 @@ export const practiceMessages = Object.freeze({
   PARTIAL_HAND: 'Asegúrate de que todos tus dedos estén visibles.',
   RAPID_MOVEMENT: 'Realiza la seña más despacio para observar el movimiento.',
   UNCERTAIN:
-    'No pudimos verificar la seña con claridad. Ajusta la posición de tu mano y vuelve a intentarlo.',
+    'El modelo no pudo distinguir una letra en este intento. Consulta la ficha si está disponible y repite si quieres.',
   REFERENCE_ONLY:
     'Observa la referencia y practica a tu ritmo. Puedes volver a consultarla cuando quieras.',
   INCORRECT:
@@ -34,6 +34,15 @@ export function practiceAdvice(result) {
   if (result.reason === 'SINGLE_HAND_REQUIRED')
     return 'Deja una sola mano visible para formar esta letra.';
   return practiceMessages[practiceOutcome(result)];
+}
+
+/**
+ * Acepta una coincidencia técnica solo después de completar la captura y sus comprobaciones.
+ * @param {object} result Evidencia de captura y salida del clasificador.
+ * @returns {string|null} Letra candidata o ausencia de evidencia suficiente.
+ */
+export function practiceCandidate(result) {
+  return !result.captureIssue && result.reason === 'CANDIDATE' ? (result.label ?? null) : null;
 }
 
 /**

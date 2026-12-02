@@ -36,15 +36,15 @@ test('práctica abre vocales reales sin estados simulados ni permisos automátic
   expect(within(selector).getAllByRole('button')).toHaveLength(5);
   await userEvent.click(within(selector).getByRole('button', { name: 'Practicar vocal E' }));
   expect(await screen.findByRole('img', { name: /referencia de la letra E/ })).toBeVisible();
-  // La fixture no sirve un modelo válido: la carga automática falla y queda el botón de reintento.
-  expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeEnabled();
+  expect(screen.getByText(/Puedes practicar por observación/)).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Preparar un modelo con muestras propias' }),
+  ).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Analizar intento' })).toBeNull();
   expect(media).not.toHaveBeenCalled();
   const urls = fetchMock.mock.calls.map(([url]) => url);
-  expect(
-    urls.every((url) => url.endsWith('/me') || url === '/models/lsv-vowels-demo-v1.json'),
-  ).toBe(true);
-  expect(urls.filter((url) => url.startsWith('/models/'))).toHaveLength(1);
+  expect(urls.every((url) => url.endsWith('/me'))).toBe(true);
+  expect(urls.filter((url) => url.startsWith('/models/'))).toHaveLength(0);
   await userEvent.click(screen.getByRole('link', { name: 'Mi progreso' }));
   expect(await screen.findByText('03 / 05')).toBeVisible();
 });

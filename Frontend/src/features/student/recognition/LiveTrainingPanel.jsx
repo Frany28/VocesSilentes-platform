@@ -4,6 +4,8 @@ import { ManualReference } from './ManualReference.jsx';
 import { TrainingCapture } from './TrainingCapture.jsx';
 import { ModelInference } from './ModelInference.jsx';
 import { useLocalModel } from './use-local-model.js';
+import { CameraDiagnostics } from './CameraDiagnostics.jsx';
+import { isLocalExperiment } from './local-experiment.js';
 
 /**
  * Conserva la captura de cámara existente junto a la nueva importación, compartiendo el mismo lote.
@@ -12,15 +14,20 @@ import { useLocalModel } from './use-local-model.js';
  */
 export function LiveTrainingPanel({ camera, capture, collection }) {
   const [letter, setLetter] = useState('A');
-  const operation = useLocalModel();
+  const operation = useLocalModel({ lab: true });
   return (
     <div className="education-card camera-reference-grid">
       <div className="flex min-w-0 flex-col gap-4">
         <ManualReference letter={letter} compact laboratory />
         <CameraView camera={camera} />
-        {collection.experimental && (
-          <ModelInference operation={operation} capture={capture} camera={camera} lab />
-        )}
+        {isLocalExperiment() && <CameraDiagnostics camera={camera} />}
+        <ModelInference
+          operation={operation}
+          capture={capture}
+          camera={camera}
+          target={letter === 'NONE' ? undefined : letter}
+          lab
+        />
       </div>
       <TrainingCapture
         camera={camera}

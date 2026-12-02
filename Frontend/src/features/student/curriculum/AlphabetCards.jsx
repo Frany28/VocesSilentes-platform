@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { Button } from '../../../components/ui/Button.jsx';
+import { RecognitionModelContext } from '../recognition/model-context.js';
 import { ManualReference } from '../recognition/ManualReference.jsx';
 import { recognitionSupports } from '../recognition/recognition-support.js';
 import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
@@ -11,6 +13,7 @@ import '../recognition/letter-badge.css';
  * @returns {import('react').ReactElement} Comparación visual y práctica opcional.
  */
 export function AlphabetCards({ cards, onPractice }) {
+  const { model } = useContext(RecognitionModelContext) ?? {};
   const pair = cards.length > 1;
   return (
     <section className="journey-copy education-card" aria-labelledby="alphabet-cards">
@@ -25,7 +28,8 @@ export function AlphabetCards({ cards, onPractice }) {
       )}
       <div className="letter-compare">
         {cards.map((card) => {
-          const recognized = recognitionSupports(card.letter);
+          const recognized =
+            model?.usage !== 'EDUCATIONAL_DEMONSTRATION' && recognitionSupports(card.letter, model);
           return (
             <article
               key={card.letter}

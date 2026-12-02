@@ -3,6 +3,8 @@ import { Alert } from '../../../components/ui/Alert.jsx';
 import { useModelTraining } from './use-model-training.js';
 import { HandExperimentControls } from './HandExperimentControls.jsx';
 import { HandExperimentResults } from './HandExperimentResults.jsx';
+import { isLocalExperiment } from './local-experiment.js';
+import { AlphabetCoverageTable } from './AlphabetCoverageTable.jsx';
 
 /**
  * Permite crear el modelo propio en el navegador, con evaluación separada y resultados etiquetados como experimentales.
@@ -11,6 +13,7 @@ import { HandExperimentResults } from './HandExperimentResults.jsx';
  */
 export function ModelTraining({ samples, experimental = false }) {
   const operation = useModelTraining();
+  const report = operation.result?.report;
   return (
     <section
       className="education-card flex flex-col gap-4"
@@ -19,10 +22,12 @@ export function ModelTraining({ samples, experimental = false }) {
       <h2 className="[font:var(--type-h3)]">Entrenar nuestro modelo</h2>
       <p>
         {experimental
-          ? 'Etiquetas confirmadas manualmente, incluida NONE; revisión LSV pendiente. Compara reservando otras personas.'
+          ? 'Confirma las etiquetas de tus ejecuciones e incluye una postura NONE con cada mano que quieras practicar. Reserva otras personas para medir el resultado.'
           : 'Se requieren etiquetas revisadas, incluida NONE, en los tres grupos con personas distintas.'}
       </p>
-      {experimental && <HandExperimentControls samples={samples} operation={operation} />}
+      {experimental && isLocalExperiment() && (
+        <HandExperimentControls samples={samples} operation={operation} />
+      )}
       <div className="camera-actions">
         <Button
           disabled={!samples.length}
@@ -30,7 +35,7 @@ export function ModelTraining({ samples, experimental = false }) {
           loadingLabel="Entrenando en tu dispositivo…"
           onClick={() => operation.train(samples, experimental)}
         >
-          Entrenar modelo experimental
+          {experimental ? 'Entrenar con mis muestras' : 'Entrenar modelo experimental'}
         </Button>
         {operation.pending && (
           <Button variant="secondary" icon={null} onClick={operation.cancel}>
@@ -45,7 +50,15 @@ export function ModelTraining({ samples, experimental = false }) {
       )}
       {operation.result && (
         <>
-          {experimental ? (
+          {report.coverage ? (
+            <Alert tone="info" title="Modelo de tus muestras preparado">
+              {report.samples} ejecuciones de entrenamiento. {report.excluded.length} no cumplen los
+              requisitos técnicos, de consentimiento o de confirmación.{' '}
+              {report.evaluation
+                ? `Prueba separada por persona: ${report.evaluation.total} ejecuciones. Consulta el informe para ver las métricas por letra y mano.`
+                : 'Métricas pendientes de una prueba con otras personas.'}
+            </Alert>
+          ) : experimental ? (
             <Alert tone="info" title="Modelo EXPERIMENTAL local creado">
               {operation.result.report.samples} ejecuciones reales. Sin evaluación independiente.
               Umbrales de abstención heurísticos, sin calibrar. No modifica el progreso académico.
@@ -78,6 +91,7 @@ export function ModelTraining({ samples, experimental = false }) {
           </div>
         </>
       )}
+      <AlphabetCoverageTable samples={samples} training={operation.result} />
     </section>
   );
 }

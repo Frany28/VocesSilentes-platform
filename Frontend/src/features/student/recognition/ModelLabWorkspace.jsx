@@ -22,7 +22,7 @@ import { LocalExperimentAssets } from './LocalExperimentAssets.jsx';
  */
 export function ModelLabWorkspace() {
   const [mode, setMode] = useState('camera');
-  const [experimental, setExperimental] = useState(isLocalExperiment);
+  const [experimental, setExperimental] = useState(true);
   const camera = useHandCamera();
   const capture = useSequenceCapture(camera);
   const collection = useTrainingSamples(experimental);
@@ -33,22 +33,22 @@ export function ModelLabWorkspace() {
   const leave = useDraftLeave(dirty, busy, '/student');
   return (
     <>
-      {isLocalExperiment() && (
-        <Select
-          label="Flujo de entrenamiento"
-          value={experimental ? 'local' : 'reviewed'}
-          disabled={busy || collection.samples.length > 0}
-          onChange={(event) => {
-            camera.stop();
-            capture.clear();
-            setExperimental(event.target.value === 'local');
-          }}
-        >
-          <option value="local">ENTRENAMIENTO EXPERIMENTAL LOCAL</option>
-          <option value="reviewed">Entrenamiento con revisión y evaluación independiente</option>
-        </Select>
+      <Select
+        label="Flujo de entrenamiento"
+        value={experimental ? 'local' : 'reviewed'}
+        disabled={busy || collection.samples.length > 0}
+        onChange={(event) => {
+          camera.stop();
+          capture.clear();
+          setExperimental(event.target.value === 'local');
+        }}
+      >
+        <option value="local">Practicar con muestras propias</option>
+        <option value="reviewed">Entrenamiento con revisión y evaluación independiente</option>
+      </Select>
+      {experimental && isLocalExperiment() && (
+        <LocalExperimentAssets collection={collection} busy={busy} />
       )}
-      {experimental && <LocalExperimentAssets collection={collection} busy={busy} />}
       <TrainingSourceSelector
         mode={mode}
         busy={busy}

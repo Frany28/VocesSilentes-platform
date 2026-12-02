@@ -7,7 +7,7 @@ import { PracticeInstructions } from '../practice/PracticeInstructions.jsx';
 import { SignPracticeWorkspace } from '../practice/SignPracticeWorkspace.jsx';
 
 /**
- * Prioriza la actividad real de vocales; conserva los registros manuales como acciones separadas.
+ * Prioriza la práctica del abecedario; conserva los registros manuales como acciones separadas.
  * @returns {import('react').ReactElement} Acceso a cámara, referencias y lectura, sin resultados simulados.
  */
 export function StudentPractice() {
@@ -16,7 +16,7 @@ export function StudentPractice() {
     <div className="flex flex-col gap-6">
       <StudentPageHeader
         title="Practicar"
-        description="Elige una vocal, observa su referencia y practica con la cámara."
+        description="Elige una letra del abecedario LSV y practica con la cámara."
       />
       <SignPracticeWorkspace />
       <Button variant="secondary" icon={null} onClick={() => setInstructions(true)}>

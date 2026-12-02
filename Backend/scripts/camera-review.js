@@ -26,7 +26,7 @@ const environment = await createAcademicEnvironment({
 });
 let browser;
 const results = {
-  camera: 'Chrome synthetic device; no physical camera',
+  camera: 'Chromium synthetic device; no physical camera',
   detector: 'real MediaPipe 1.1.0',
   views: [],
 };
@@ -45,14 +45,20 @@ try {
   browser = await createAcademicBrowser(output, { fakeCamera: true });
   await browser.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `
-    window.__cameraReview={calls:0,learningWrites:0,modelRequests:0};
+    window.__cameraReview={calls:0,learningWrites:0,modelRequests:0,demoRequests:0};
     const acquire=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia=async options=>{
-      window.__cameraReview.calls++; const stream=await acquire(options); window.__reviewStream=stream;return stream;};
+      window.__cameraReview.calls++;
+      if(window.__cameraReview.denyNext){
+        window.__cameraReview.denyNext=false;
+        throw new DOMException('Permiso simulado','NotAllowedError');
+      }
+      const stream=await acquire(options); window.__reviewStream=stream;return stream;};
     const originalFetch=window.fetch.bind(window);
     window.fetch=(input,options={})=>{
       const path=typeof input==='string'?input:input.url;
       if(path.includes('hand-landmarker'))window.__cameraReview.modelRequests++;
+      if(path.includes('/models/lsv-vowels-demo'))window.__cameraReview.demoRequests++;
       if(path.includes('/learning')&&['POST','PUT','PATCH'].includes(options.method))window.__cameraReview.learningWrites++;
       return originalFetch(input,options);};`,
   });

@@ -14,7 +14,7 @@ export async function reviewExperimentalJourney({ page, browser, output }) {
   assert.equal(await page.evaluate('window.__cameraReview.calls'), 0);
   await page.click('Cargar modelo experimental local');
   await page.wait('document.body.textContent.includes("Modelo local listo")');
-  await page.click('Incorporar nueve muestras confirmadas');
+  await page.click('Incorporar lote local de muestras');
   await page.wait('document.body.textContent.includes("Muestras en memoria: 9")');
   await page.click('Comparar A/B/C y preparar modelo B');
   await page.wait('document.body.textContent.includes("Capturas evaluadas: 0")');
@@ -23,13 +23,13 @@ export async function reviewExperimentalJourney({ page, browser, output }) {
       'document.body.textContent.includes("Falta validación documentada del reflejo")',
     ),
   );
-  await page.click('Entrenar modelo experimental');
-  await page.wait('document.body.textContent.includes("Modelo EXPERIMENTAL local creado")');
+  await page.click('Entrenar con mis muestras');
+  await page.wait('document.body.textContent.includes("Modelo de tus muestras preparado")');
   const downloads = join(output, 'downloads');
   await mkdir(downloads, { recursive: true });
   await browser.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
   await page.click('Descargar modelo');
-  const path = join(downloads, 'lsv-experimental-model.json');
+  const path = join(downloads, 'lsv-collected-model.json');
   await page.wait('document.body.textContent.includes("Etiquetas aprendidas")');
   // CDP informa el fin de descarga de forma asíncrona; el sondeo usa el mismo plazo que el navegador.
   const { waitForAcademic } = await import('../academic/browser-session.js');
@@ -37,9 +37,10 @@ export async function reviewExperimentalJourney({ page, browser, output }) {
     validateModel(JSON.parse(await readFile(path, 'utf8'))),
   );
   assert.equal(exported.trainingMode, 'LOCAL_PROVISIONAL');
-  assert.equal(exported.sampleAudit.length, 9);
+  assert.equal(exported.usage, 'COLLECTED_SESSION_PRACTICE');
+  assert.equal(exported.prototypes.length, 9);
   await page.file('.model-settings input[type=file]', path);
-  await page.wait('document.body.textContent.includes("Reconocimiento experimental listo")');
+  await page.wait('document.body.textContent.includes("Modelo activo:")');
   await page.click('Activar cámara');
   await page.wait('document.body.textContent.includes("Detener cámara")');
   await page.click('Capturar intento');

@@ -5,10 +5,11 @@ export { validateHandSequence } from './hand-sequence-validation.js';
 /**
  * Extrae una secuencia unimanual estable para el modelo existente; nunca elimina una segunda mano.
  * @param {object} input Captura sincronizada validable.
+ * @param {{allowBriefLoss?: boolean}} [options] Solo práctica: admite una ausencia interior acotada.
  * @returns {object[]} Frames compatibles con DTW, con lateralidad cruda y correcciones documentadas.
  * @throws {Error} Dos manos, pérdida, cambio de track o lateralidad inestable.
  */
-export function singleHandFrames(input) {
+export function singleHandFrames(input, { allowBriefLoss = false } = {}) {
   const sequence = validateHandSequence(input);
   if (sequence.frames.some((frame) => frame.count > 1))
     throw new Error('Usa solo una mano para esta práctica');
@@ -16,8 +17,25 @@ export function singleHandFrames(input) {
   const first = sequence.frames.findIndex((frame) => frame.singleHand);
   if (first < 0 || sequence.frames[first].t - sequence.frames[0].t > 400)
     throw new Error('No se detecta claramente la mano; mantén la posición');
+  const observed = sequence.frames.slice(first);
+  const missing = observed.findIndex((frame) => frame.count === 0);
+  const before = observed[missing - 1];
+  const after = observed[missing + 1];
+  // Dos observaciones reales separadas como máximo por el intervalo que ya admite el modelo.
+  // Nunca rellenamos puntos ni saltamos una detección ambigua, una segunda mano o un cambio de mano.
+  if (
+    allowBriefLoss &&
+    missing > 0 &&
+    !observed[missing].ambiguous &&
+    before.singleHand &&
+    before.singleHand === after?.singleHand &&
+    after.t - before.t <= 400 &&
+    !before.hands[before.singleHand].corrected &&
+    !after.hands[after.singleHand].corrected
+  )
+    observed.splice(missing, 1);
   return validateFrames(
-    sequence.frames.slice(first).map((frame) => {
+    observed.map((frame) => {
       const item = frame.hands[frame.singleHand];
       if (!frame.stable || !item)
         throw new Error('Lateralidad inestable o continuidad perdida; repite el intento');

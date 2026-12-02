@@ -4,6 +4,8 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { Alert } from '../../../components/ui/Alert.jsx';
 import { TrainingSampleRow } from './TrainingSampleRow.jsx';
 import { TrainingSampleImport } from './TrainingSampleImport.jsx';
+import { Select } from '../../../components/ui/Select.jsx';
+import { LSV_LABELS } from '../../../../../shared/lsv/labels.js';
 
 /**
  * Conserva revisión declarada por ejecución y exportación de lotes, sin aprobar datos automáticamente.
@@ -12,6 +14,9 @@ import { TrainingSampleImport } from './TrainingSampleImport.jsx';
  */
 export function TrainingSamples({ collection, onPreview, busy }) {
   const [reviewer, setReviewer] = useState('');
+  const [letter, setLetter] = useState('');
+  const { samples, lastExport } = collection;
+  const visible = letter ? samples.filter((sample) => sample.label === letter) : samples;
   return (
     <section
       className="education-card flex min-w-0 flex-col gap-4"
@@ -35,8 +40,23 @@ export function TrainingSamples({ collection, onPreview, busy }) {
         help="Código sin nombres personales."
       />
       <TrainingSampleImport collection={collection} busy={busy} />
+      {samples.length > 0 && (
+        <Select
+          label="Consultar muestras por letra"
+          value={letter}
+          onChange={(event) => setLetter(event.target.value)}
+        >
+          <option value="">Todas las muestras</option>
+          {LSV_LABELS.map((label) => (
+            <option key={label} value={label}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      )}
+      {letter && !visible.length && <p role="status">Sin muestras de {letter} en el lote.</p>}
       <ul className="flex w-full list-none flex-col gap-3 p-0">
-        {collection.samples.map((sample) => (
+        {visible.map((sample) => (
           <TrainingSampleRow
             key={sample.id}
             sample={sample}
@@ -50,6 +70,16 @@ export function TrainingSamples({ collection, onPreview, busy }) {
       <Button disabled={!collection.samples.length || busy} onClick={collection.download}>
         Exportar muestras (.json)
       </Button>
+      <p className="text-muted">
+        La descarga guarda el lote completo en tu dispositivo. Comprueba el archivo antes de cerrar.
+        Puedes volver a importarlo después.
+      </p>
+      {lastExport && (
+        <p role="status">
+          Descarga solicitada para {lastExport.samples}{' '}
+          {lastExport.samples === 1 ? 'muestra' : 'muestras'}. {lastExport.filename}
+        </p>
+      )}
       {collection.error && (
         <Alert tone="error" title="Revisa los datos">
           {collection.error}
@@ -57,7 +87,7 @@ export function TrainingSamples({ collection, onPreview, busy }) {
       )}
       <p className="text-muted">
         {collection.experimental
-          ? 'Flujo local provisional: conserva permisos y consentimiento pendientes del metraje original; exige confirmación.'
+          ? 'El entrenamiento usa etiquetas confirmadas y ejecuciones con consentimiento y permiso documentados.'
           : 'El entrenador exige consentimiento, revisión y personas independientes, sin ejecuciones duplicadas.'}
       </p>
     </section>

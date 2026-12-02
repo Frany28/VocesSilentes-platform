@@ -17,6 +17,8 @@
     "lsv:train": "node Backend/scripts/train-lsv.js",
     "lsv:readiness": "node Backend/scripts/lsv-readiness.js",
     "lsv:train:experimental": "node Backend/scripts/train-lsv-experimental.js",
+    "lsv:train:collected": "node Backend/scripts/train-lsv-experimental.js --collected",
+    "lsv:coverage": "node Backend/scripts/lsv-alphabet-coverage.js",
     "lsv:compare:hands": "node Backend/scripts/compare-lsv-hands.js",
     "lsv:check:external-hands": "node Backend/scripts/check-external-hand-geometry.js",
     "lsv:hands:verify": "node Backend/scripts/review-bilateral-geometry.js",

@@ -1,7 +1,8 @@
 import { Button } from '../../../components/ui/Button.jsx';
 import { AttemptResult } from './AttemptResult.jsx';
-import { ModelStatus } from './ModelStatus.jsx';
 import { practiceMessages } from './practice-feedback.js';
+import { abstentionAdvice } from './recognition-support.js';
+import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
 
 /**
  * Controles y retroalimentación del estudiante; comparte el intento coordinado con el visor.
@@ -10,7 +11,7 @@ import { practiceMessages } from './practice-feedback.js';
  * @returns {import('react').ReactElement} Resultado inmediato y acciones, sin configuración del laboratorio.
  */
 export function StudentAttempt({ attempt, operation, capture, target, onContinue, onReference }) {
-  const { countdown, supported, busy, preparing, live, automatic, manual, shown } = attempt;
+  const { countdown, supported, handUnsupported, busy, live, automatic, manual, shown } = attempt;
   const retry = () => {
     operation.clear();
     capture.clear();
@@ -18,18 +19,27 @@ export function StudentAttempt({ attempt, operation, capture, target, onContinue
   };
   if (!supported)
     return (
-      <p className="attempt-status" data-feedback="REFERENCE_ONLY">
-        {practiceMessages.REFERENCE_ONLY}
-      </p>
+      <div className="student-attempt">
+        <p className="attempt-status" data-feedback="REFERENCE_ONLY">
+          {operation.model
+            ? `El modelo activo aún no tiene ejemplos de ${target}. ${practiceMessages.REFERENCE_ONLY}`
+            : 'Puedes practicar por observación. El reconocimiento necesita un modelo activado desde el laboratorio.'}
+        </p>
+        {onContinue && (
+          <Button variant="secondary" icon={null} onClick={onContinue}>
+            Continuar práctica
+          </Button>
+        )}
+      </div>
     );
-  let message = 'Forma la seña dentro del recuadro: la captura empieza sola.';
+  let message = LSV_MOTION_LETTERS.includes(target)
+    ? 'Pulsa «Capturar intento» y realiza el movimiento completo cuando empiece la captura.'
+    : 'Forma la seña dentro del recuadro: la captura empieza sola.';
   if (shown && live) message = 'Para otro intento, baja la mano y vuelve a formar la seña.';
   else if (!live) message = 'Activa la cámara cuando estés listo para intentarlo.';
   else if (automatic.phase === 'holding')
     message = 'Mano detectada: mantén la seña, la captura empieza sola…';
-  if (live && !operation.model)
-    message = 'El reconocimiento requiere que el modelo de vocales esté disponible.';
-  if (preparing) message = 'Estamos preparando tu práctica…';
+  if (handUnsupported) message = abstentionAdvice('UNSUPPORTED_HAND');
   if (busy)
     message =
       countdown.count !== null
@@ -37,7 +47,6 @@ export function StudentAttempt({ attempt, operation, capture, target, onContinue
         : 'Capturando… realiza la seña dentro del encuadre.';
   return (
     <section className="student-attempt" aria-label="Tu intento">
-      <ModelStatus operation={operation} />
       {shown && (
         <AttemptResult
           result={operation.result}
@@ -51,7 +60,7 @@ export function StudentAttempt({ attempt, operation, capture, target, onContinue
       <p className="attempt-status" data-phase={automatic.phase} role="status">
         {message}
       </p>
-      {!shown && live && (
+      {!shown && live && !handUnsupported && (
         <Button
           variant="secondary"
           icon={null}
@@ -65,7 +74,12 @@ export function StudentAttempt({ attempt, operation, capture, target, onContinue
           Capturar intento
         </Button>
       )}
-      {(capture.error || operation.error) && (
+      {!shown && handUnsupported && onContinue && (
+        <Button variant="secondary" icon={null} onClick={onContinue}>
+          Continuar práctica
+        </Button>
+      )}
+      {attempt.sameSession && live && (capture.error || operation.error) && (
         <div className="practice-retry" role="alert">
           <h3>Inténtalo de nuevo</h3>
           <p>{practiceMessages[capture.feedback] ?? practiceMessages.UNCERTAIN}</p>

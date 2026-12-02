@@ -2,6 +2,7 @@ import { Alert } from '../../../components/ui/Alert.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { abstentionAdvice } from './recognition-support.js';
 import { useCandidateContinuation } from './use-candidate-continuation.js';
+import { practiceAdvice } from './practice-feedback.js';
 
 /**
  * Resultado experimental de un intento. La letra objetivo solo se usa para comparar después de la
@@ -12,7 +13,7 @@ import { useCandidateContinuation } from './use-candidate-continuation.js';
  */
 export function LabAttemptResult({ result, model, target, onRetry, disabled, onContinue }) {
   const continuation = useCandidateContinuation(result, target, onContinue, !disabled);
-  const candidate = Boolean(result.label);
+  const candidate = Boolean(result.label && !result.captureIssue);
   const hand = result.frames?.[0]?.hand;
   let comparison = '';
   if (candidate && target)
@@ -30,14 +31,15 @@ export function LabAttemptResult({ result, model, target, onRetry, disabled, onC
       <Alert tone={candidate ? 'info' : 'warning'} title="Hipótesis experimental">
         {candidate
           ? `El modelo propone: ${result.label}.${comparison}`
-          : `Sin evidencia suficiente. ${abstentionAdvice(result.reason, model)}`}{' '}
+          : `Sin evidencia suficiente. ${result.captureIssue ? practiceAdvice(result) : abstentionAdvice(result.reason)}`}{' '}
         Este resultado no califica ni completa el ejercicio.
-        {model.trainingMode && ' Umbrales sin calibrar; puede abstenerse o confundir letras.'}
+        {model.usage === 'COLLECTED_SESSION_PRACTICE' &&
+          ' Resultado basado en las muestras activadas.'}
       </Alert>
       <p>
         Mano del intento: {hand ? (hand === 'Left' ? 'izquierda' : 'derecha') : 'sin registrar'}.
         {Number.isFinite(result.inferenceMs) && ` Inferencia: ${result.inferenceMs.toFixed(1)} ms.`}{' '}
-        Incertidumbre: {candidate ? 'hipótesis sin calibrar' : 'abstención'}.
+        {candidate ? 'Coincidencia técnica.' : 'Resultado: abstención.'}
       </p>
       <Button variant="secondary" icon={null} disabled={disabled} onClick={onRetry}>
         Repetir intento

@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dataset del laboratorio de VocesSilentes v2",
+  "type": "object",
+  "required": [
+    "version",
+    "type",
+    "datasetId",
+    "language",
+    "exportedAt",
+    "technical",
+    "lettersAvailable",
+    "sampleCount",
+    "frameCount",
+    "coverage",
+    "samples"
+  ],
+  "properties": {
+    "version": { "const": 2 },
+    "type": { "const": "VOCESSILENTES_LSV_DATASET" },
+    "datasetId": { "type": "string", "format": "uuid" },
+    "language": { "const": "LSV" },
+    "exportedAt": { "type": "string", "format": "date-time" },
+    "technical": {
+      "type": "object",
+      "required": [
+        "representation",
+        "coordinateConvention",
+        "timestampUnit",
+        "landmarksPerHand",
+        "handsPerSample"
+      ],
+      "properties": {
+        "representation": { "const": "MEDIAPIPE_HAND_LANDMARKER_IMAGE" },
+        "coordinateConvention": { "const": "MEDIAPIPE_UNMIRRORED" },
+        "timestampUnit": { "const": "ms" },
+        "landmarksPerHand": { "const": 21 },
+        "handsPerSample": { "const": 1 }
+      }
+    },
+    "lettersAvailable": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-ZÑ]$" },
+      "uniqueItems": true,
+      "maxItems": 27
+    },
+    "sampleCount": { "type": "integer", "minimum": 1, "maximum": 100 },
+    "frameCount": { "type": "integer", "minimum": 16, "maximum": 6000 },
+    "coverage": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/coverage" },
+      "minItems": 28,
+      "maxItems": 28
+    },
+    "samples": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sample" },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "$defs": {
+    "label": { "type": "string", "pattern": "^(?:[A-ZÑ]|NONE)$" },
+    "code": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{1,64}$" },
+    "hand": { "enum": ["Left", "Right"] },
+    "partition": { "enum": ["train", "validation", "test"] },
+    "count": { "type": "integer", "minimum": 0 },
+    "coverage": {
+      "type": "object",
+      "required": ["label", "sampleCount", "validFrames", "hands", "eligible", "problems"],
+      "properties": {
+        "label": { "$ref": "#/$defs/label" },
+        "sampleCount": { "$ref": "#/$defs/count" },
+        "validFrames": { "$ref": "#/$defs/count" },
+        "hands": {
+          "type": "object",
+          "required": ["Left", "Right"],
+          "properties": {
+            "Left": { "$ref": "#/$defs/count" },
+            "Right": { "$ref": "#/$defs/count" }
+          }
+        },
+        "eligible": {
+          "type": "object",
+          "required": ["train", "validation", "test"],
+          "properties": {
+            "train": { "$ref": "#/$defs/count" },
+            "validation": { "$ref": "#/$defs/count" },
+            "test": { "$ref": "#/$defs/count" }
+          }
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["message", "count"],
+            "properties": {
+              "message": { "type": "string", "minLength": 1 },
+              "count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "version",
+        "id",
+        "sessionId",
+        "label",
+        "participantId",
+        "observedHand",
+        "dataOrigin",
+        "coordinateConvention",
+        "frames",
+        "reviewStatus",
+        "consent",
+        "partition"
+      ],
+      "properties": {
+        "version": { "const": 1 },
+        "id": { "$ref": "#/$defs/code" },
+        "sessionId": { "$ref": "#/$defs/code" },
+        "label": { "$ref": "#/$defs/label" },
+        "participantId": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }] },
+        "observedHand": { "$ref": "#/$defs/hand" },
+        "dataOrigin": { "enum": ["CAMERA", "LOCAL_VIDEO", "LEGACY_UNSPECIFIED"] },
+        "coordinateConvention": { "const": "MEDIAPIPE_UNMIRRORED" },
+        "consent": { "type": ["boolean", "null"] },
+        "reviewStatus": { "enum": ["PENDING_LSV_REVIEW", "APPROVED_LSV"] },
+        "partition": { "anyOf": [{ "$ref": "#/$defs/partition" }, { "type": "null" }] },
+        "evaluationPartition": { "$ref": "#/$defs/partition" },
+        "source": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["CAMERA", "LOCAL_VIDEO"] },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "executionId": { "$ref": "#/$defs/code" },
+            "origin": { "type": "string" },
+            "authorization": { "type": "string" },
+            "authorized": { "type": "boolean" },
+            "authorizationStatus": { "type": "string" },
+            "authorizationReference": { "type": ["string", "null"] },
+            "evidenceReference": { "type": ["string", "null"] },
+            "startMs": { "type": "number", "minimum": 0 },
+            "endMs": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "frames": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/frame" },
+          "minItems": 16,
+          "maxItems": 60
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["t", "hand", "width", "height", "points"],
+      "properties": {
+        "t": { "type": "number", "minimum": 0 },
+        "hand": { "$ref": "#/$defs/hand" },
+        "width": { "type": "integer", "minimum": 16, "maximum": 4096 },
+        "height": { "type": "integer", "minimum": 16, "maximum": 4096 },
+        "trackId": { "$ref": "#/$defs/code" },
+        "rawHand": { "enum": [null, "Left", "Right"] },
+        "handednessScore": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "handednessCorrected": { "type": ["boolean", "null"] },
+        "points": {
+          "type": "array",
+          "minItems": 21,
+          "maxItems": 21,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": { "type": "number", "minimum": -10, "maximum": 10 }
+          }
+        }
+      }
+    }
+  }
+}

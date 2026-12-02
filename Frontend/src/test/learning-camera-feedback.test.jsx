@@ -21,7 +21,7 @@ test('una coincidencia experimental no declara logro ni avanza sola; navegación
       />,
     );
     expect(screen.getByRole('heading', { name: 'Predicción coincidente' })).toBeVisible();
-    expect(screen.getByText(/modelo experimental propuso la E/)).toBeVisible();
+    expect(screen.getByText(/modelo propuso la E/)).toBeVisible();
     expect(screen.getByText(/no certifica la ejecución/)).toBeVisible();
     expect(screen.queryByText(/logrado|¡Muy bien!|correctamente/)).toBeNull();
     expect(screen.queryByText(/Inferencia:|no califica/i)).toBeNull();
@@ -37,11 +37,12 @@ test('una coincidencia experimental no declara logro ni avanza sola; navegación
 });
 
 test.each([
-  [{ label: 'A', reason: 'CANDIDATE' }, /modelo experimental propuso la A/],
+  [{ label: 'A', reason: 'CANDIDATE' }, /modelo propuso la A/],
   [{ label: 'A', reason: 'CANDIDATE', captureIssue: 'NO_HAND' }, /No podemos ver tu mano/],
   [{ label: null, reason: 'UNSUPPORTED_HAND' }, /La cámara detectó tu mano/],
-  [{ label: null, reason: 'AMBIGUOUS' }, /No pudimos verificar/],
-  [{ label: null, reason: 'OUT_OF_DISTRIBUTION' }, /No pudimos verificar/],
+  [{ label: null, reason: 'AMBIGUOUS' }, /se parece a varias letras/],
+  [{ label: null, reason: 'OUT_OF_DISTRIBUTION' }, /no se parece a los ejemplos del modelo/],
+  [{ label: null, reason: 'MOTION_REQUIRED' }, /Registra el movimiento completo/],
   [{ label: null, reason: 'SINGLE_HAND_REQUIRED' }, /una sola mano visible/],
 ])('otra letra o abstención %j ayuda a repetir sin afirmar un error', (result, advice) => {
   const retry = vi.fn();

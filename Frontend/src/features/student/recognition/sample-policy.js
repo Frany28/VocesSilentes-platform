@@ -1,8 +1,12 @@
 import { validateRecording } from '../../../../../shared/lsv/recording.js';
-import { validateExperimentalRecording } from '../../../../../shared/lsv/experimental-recording.js';
+import { validateCollectedRecording } from '../../../../../shared/lsv/collected-recording.js';
 import { experimentalCandidates } from '../../../../../shared/lsv/experimental-candidates.js';
 import { createSampleRegistry } from '../../../../../shared/lsv/sample-conflicts.js';
 import { validateReviewEvidence } from '../../../../../shared/lsv/review-evidence.js';
+import {
+  DATASET_BATCH_LIMIT,
+  readLabDatasetSamples,
+} from '../../../../../shared/lsv/lab-dataset.js';
 
 /**
  * Selecciona contratos separados para reutilizar la colección sin relajar el entrenador revisado.
@@ -10,15 +14,16 @@ import { validateReviewEvidence } from '../../../../../shared/lsv/review-evidenc
  * @returns {object} Validación, captura, confirmación e importación atómica de muestras.
  */
 export function samplePolicy(experimental) {
-  const validate = experimental ? validateExperimentalRecording : validateRecording;
+  const validate = experimental ? validateCollectedRecording : validateRecording;
   const unique = (samples) => {
-    if (samples.length > 100) throw new Error('Exporta este lote antes de superar 100 muestras');
-    const registry = createSampleRegistry();
+    if (samples.length > DATASET_BATCH_LIMIT)
+      throw new Error(`Exporta este lote antes de superar ${DATASET_BATCH_LIMIT} muestras`);
+    const registry = createSampleRegistry({ rejectReflections: true });
     for (const sample of samples)
       registry.add({
         ...sample,
         participantId: sample.participantId ?? sample.observedSignant ?? 'unknown',
-        partition: experimental ? sample.evaluationPartition : sample.partition,
+        partition: sample.evaluationPartition ?? sample.partition,
       });
     return samples;
   };
@@ -49,7 +54,9 @@ export function samplePolicy(experimental) {
                     origin: metadata.source.origin,
                     startMs: metadata.source.startMs,
                     endMs: metadata.source.endMs,
-                    authorizationStatus: 'DECLARED_BY_OPERATOR',
+                    authorizationStatus: metadata.source.authorized
+                      ? 'DECLARED_BY_OPERATOR'
+                      : 'PENDING',
                     authorizationReference: metadata.source.authorization,
                     evidenceReference: null,
                   }
@@ -81,11 +88,17 @@ export function samplePolicy(experimental) {
             },
       ),
     read: (data) => {
-      if (experimental && data.type === 'QUARANTINE_NOT_TRAINING_DATA')
+      if (experimental && data?.type === 'QUARANTINE_NOT_TRAINING_DATA')
         return experimentalCandidates(data);
-      if (data.version !== 1 || !Array.isArray(data.samples) || !data.samples.length)
-        throw new Error('Se necesita una exportación de muestras del laboratorio');
-      return data.samples.map((sample) => validate(sample));
+      const samples = readLabDatasetSamples(data);
+      if (!samples.length) throw new Error('El archivo no contiene muestras.');
+      return samples.map((sample, index) => {
+        try {
+          return validate(sample);
+        } catch (failure) {
+          throw new Error(`Muestra ${index + 1}: ${failure.message}`, { cause: failure });
+        }
+      });
     },
   };
 }

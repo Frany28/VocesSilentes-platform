@@ -13,7 +13,8 @@ export function useHandGuidance(camera) {
   useEffect(
     () =>
       subscribe((result) => {
-        const next = result ? handGuidance(result) : null;
+        if (result?.momentaryLoss) return;
+        const next = result ? (result.guidance ?? handGuidance(result)) : null;
         setGuidance((current) => (current?.state === next?.state ? current : next));
       }),
     [subscribe],

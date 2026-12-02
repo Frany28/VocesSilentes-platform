@@ -1,5 +1,5 @@
-import { LSV_LABELS } from './labels.js';
-import { sequenceDistance } from './sequence.js';
+import { LSV_LABELS, LSV_MOTION_LETTERS } from './labels.js';
+import { sequenceDistance, sequenceHasMotion } from './sequence.js';
 import { validFeatureSequence } from './feature-sequence.js';
 
 /**
@@ -28,11 +28,18 @@ export function validateModel(model) {
   if (
     model.trainingMode !== undefined &&
     (model.trainingMode !== 'LOCAL_PROVISIONAL' ||
-      !['LOCAL_DEVELOPMENT_ONLY', 'EDUCATIONAL_DEMONSTRATION'].includes(model.usage) ||
+      ![
+        'LOCAL_DEVELOPMENT_ONLY',
+        'EDUCATIONAL_DEMONSTRATION',
+        'COLLECTED_SESSION_PRACTICE',
+      ].includes(model.usage) ||
       model.linguisticValidation !== 'PENDING_LSV_REVIEW' ||
       model.partitions !== null ||
       model.metrics !== null ||
-      model.abstention?.method !== 'UNCALIBRATED_HEURISTIC' ||
+      model.abstention?.method !==
+        (model.usage === 'COLLECTED_SESSION_PRACTICE'
+          ? 'COLLECTED_PER_HAND'
+          : 'UNCALIBRATED_HEURISTIC') ||
       model.abstention.minimumRelativeMargin !== 0.15)
   )
     throw new Error('Metadatos del modelo provisional incompatibles');
@@ -100,5 +107,7 @@ export function predictSequence(model, sequence, hand) {
     competing.distance - best.distance <= Math.max(0.000001, competing.distance * margin)
   )
     return { label: null, distance: best.distance, reason: 'AMBIGUOUS' };
+  if (LSV_MOTION_LETTERS.includes(best.label) && !sequenceHasMotion(sequence))
+    return { label: null, distance: best.distance, reason: 'MOTION_REQUIRED' };
   return { label: best.label, distance: best.distance, reason: 'CANDIDATE' };
 }

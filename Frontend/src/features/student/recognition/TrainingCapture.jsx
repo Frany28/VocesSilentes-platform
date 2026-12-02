@@ -28,7 +28,6 @@ export function TrainingCapture({ camera, capture, collection, letter, onLetter 
     >
       <h2 className="[font:var(--type-h3)]">Recopilar una muestra</h2>
       <TrainingSampleFields
-        experimental={collection.experimental}
         metadata={{ ...metadata, label: letter }}
         disabled={capture.pending}
         onChange={(field, value) => {

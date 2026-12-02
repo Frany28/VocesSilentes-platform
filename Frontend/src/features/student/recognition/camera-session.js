@@ -17,6 +17,7 @@ export async function startCameraSession({
   createEngine = createHandEngine,
 }) {
   let stream;
+  let videoTracks = [];
   let engine;
   let frameId;
   let running = true;
@@ -25,6 +26,8 @@ export async function startCameraSession({
   const release = () => {
     running = false;
     cancelAnimationFrame(frameId);
+    videoTracks.forEach((track) => track.removeEventListener('ended', disconnected));
+    videoTracks = [];
     const owned = stream;
     stream = null;
     if (owned && video.srcObject === owned) {
@@ -38,11 +41,16 @@ export async function startCameraSession({
     task?.close();
   };
   signal.addEventListener('abort', release, { once: true });
-  const fail = (error) => {
+  const fail = (error, source) => {
+    if (!running) return;
     release();
     signal.removeEventListener('abort', release);
-    if (!signal.aborted) onError(error);
+    if (!signal.aborted) {
+      if (source) onError(error, source);
+      else onError(error);
+    }
   };
+  const disconnected = () => fail(new Error('CAMERA_ENDED'));
   try {
     signal.throwIfAborted();
     onState('permission');
@@ -54,21 +62,31 @@ export async function startCameraSession({
       release();
       signal.throwIfAborted();
     }
+    videoTracks = stream.getVideoTracks();
+    videoTracks.forEach((track) => track.addEventListener('ended', disconnected));
+    if (!videoTracks.some((track) => track.readyState === 'live')) {
+      disconnected();
+      return;
+    }
     video.srcObject = stream;
     await video.play();
     if (signal.aborted) {
       release();
       signal.throwIfAborted();
     }
+    if (!running) return;
     onState('loading');
-    engine = await createEngine(signal);
-    if (signal.aborted) {
+    try {
+      engine = await createEngine(signal);
+    } catch (error) {
+      fail(error, 'detector');
+      return;
+    }
+    if (!running || signal.aborted) {
       release();
       signal.throwIfAborted();
+      return;
     }
-    stream
-      .getVideoTracks()
-      .forEach((track) => track.addEventListener('ended', () => fail(new Error('CAMERA_ENDED'))));
     onState('live');
     const tick = (now) => {
       if (!running || signal.aborted) return;
@@ -76,15 +94,23 @@ export async function startCameraSession({
         if (video.readyState >= 2 && video.currentTime !== lastTime && now - lastRun >= 100) {
           lastTime = video.currentTime;
           lastRun = now;
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
+          // Redimensionar borra y reinicia el canvas, incluso si se asigna el mismo tamaño.
+          if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
+          if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
+          const start = performance.now();
           const result = engine.detect(video, now);
+          const detectionMs = performance.now() - start;
           engine.draw(canvas, result);
-          onFrame(result, { time: now, width: video.videoWidth, height: video.videoHeight });
+          onFrame(result, {
+            time: now,
+            width: video.videoWidth,
+            height: video.videoHeight,
+            detectionMs,
+          });
         }
-        frameId = requestAnimationFrame(tick);
+        if (running) frameId = requestAnimationFrame(tick);
       } catch (error) {
-        fail(error);
+        fail(error, 'detector');
       }
     };
     frameId = requestAnimationFrame(tick);

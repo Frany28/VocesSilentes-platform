@@ -35,6 +35,15 @@ export function sequenceFeatures(frames) {
 }
 
 /**
+ * Distingue una secuencia congelada de otra con cambios observables tras normalizar.
+ * @param {number[][]} sequence Características de una captura completa.
+ * @returns {boolean} Hay cambios en la configuración o trayectoria; no valida el gesto.
+ */
+export function sequenceHasMotion(sequence) {
+  return sequence.some((frame) => frame.some((value, axis) => value !== sequence[0][axis]));
+}
+
+/**
  * Compara secuencias mediante Dynamic Time Warping, sin reglas de dedos ni movimientos inventados.
  * @param {number[][]} left Secuencia normalizada.
  * @param {number[][]} right Secuencia normalizada.

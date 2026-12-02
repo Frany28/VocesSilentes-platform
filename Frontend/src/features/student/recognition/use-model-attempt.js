@@ -2,6 +2,8 @@ import { useCaptureCountdown } from './use-capture-countdown.js';
 import { useAutoCapture } from './use-auto-capture.js';
 import { attemptStatus } from './attempt-status.js';
 import { recognitionSupports } from './recognition-support.js';
+import { hasRealHandExamples } from './practice-hand-support.js';
+import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { useEffect } from 'react';
 
 /**
@@ -11,6 +13,7 @@ import { useEffect } from 'react';
  */
 export function useModelAttempt({ operation, capture, camera, target, lab }) {
   const auto = !lab;
+  const handsFree = auto && !LSV_MOTION_LETTERS.includes(target);
   const countdown = useCaptureCountdown();
   const { subscribe } = camera;
   const { cancel } = countdown;
@@ -21,35 +24,48 @@ export function useModelAttempt({ operation, capture, camera, target, lab }) {
       }),
     [subscribe, cancel],
   );
-  const supported = recognitionSupports(target, operation.model);
+  const supported = lab || recognitionSupports(target, operation.model);
   const busy = capture.pending || countdown.count !== null;
-  const preparing = !operation.model && operation.loading;
   const live = camera.state === 'live';
+  const sameSession = !capture.sessionId || capture.sessionId === camera.sessionId;
+  const handUnsupported = Boolean(
+    auto &&
+    operation.model &&
+    camera.hand &&
+    !hasRealHandExamples(operation.model, target, camera.hand),
+  );
   const capturing = (after) => {
     operation.clear();
     capture.clear();
-    capture.capture(operation.model ? operation.predict : undefined, after);
+    capture.capture(
+      operation.model
+        ? (frames, sequence) => operation.predict(frames, sequence, target)
+        : undefined,
+      after,
+    );
   };
   const automatic = useAutoCapture(camera, {
-    enabled: auto && supported && live && !busy && Boolean(operation.model),
+    enabled:
+      handsFree && supported && live && !busy && !handUnsupported && Boolean(operation.model),
     onTrigger: capturing,
   });
   return {
     auto,
     countdown,
     busy,
-    preparing,
     live,
+    sameSession,
     supported,
+    handUnsupported,
     automatic,
     manual: () => {
-      if (!auto || operation.model) countdown.start(() => capturing());
+      if (live && !busy && supported && !handUnsupported && (!auto || operation.model))
+        countdown.start(() => capturing());
     },
-    shown: operation.result && operation.result.frames === capture.frames,
+    shown: sameSession && operation.result && operation.result.frames === capture.frames,
     status: attemptStatus({
       ...countdown,
       ...capture,
-      preparing,
       live,
       auto,
       phase: automatic.phase,

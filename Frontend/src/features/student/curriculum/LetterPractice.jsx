@@ -19,6 +19,7 @@ export function LetterPractice({ cards, onContinue }) {
       <CameraPracticeLoader
         key={letter}
         letter={letter}
+        trackAlphabetProgress
         onContinue={() => {
           const next = cards[cards.findIndex((card) => card.letter === letter) + 1];
           if (next) setLetter(next.letter);

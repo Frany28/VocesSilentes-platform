@@ -11,7 +11,7 @@ import { TrainingSampleReview } from './TrainingSampleReview.jsx';
 export function TrainingSampleRow({ sample, reviewer, collection, onPreview, busy }) {
   const approved = sample.reviewStatus === 'APPROVED_LSV';
   const experimental = collection.experimental;
-  const confirmed = experimental ? Boolean(sample.labelConfirmation) : approved;
+  const confirmed = approved || (experimental && Boolean(sample.labelConfirmation));
   return (
     <li className="training-sample-row flex min-w-0 flex-col gap-3">
       <p>
@@ -22,8 +22,12 @@ export function TrainingSampleRow({ sample, reviewer, collection, onPreview, bus
       </p>
       {experimental && (
         <p>
-          {confirmed ? 'Etiqueta provisional confirmada' : 'Etiqueta por confirmar'}.{' '}
-          Consentimiento: {sample.consent ? 'declarado' : 'documentación pendiente'}.
+          {approved
+            ? 'Etiqueta con revisión LSV registrada'
+            : confirmed
+              ? 'Etiqueta provisional confirmada'
+              : 'Etiqueta por confirmar'}
+          . Consentimiento: {sample.consent ? 'declarado' : 'documentación pendiente'}.
         </p>
       )}
       <p className="text-muted">

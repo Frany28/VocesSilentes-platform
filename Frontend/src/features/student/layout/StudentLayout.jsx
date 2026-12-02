@@ -11,7 +11,7 @@ export function StudentLayout() {
   const { user } = useAuth();
   return (
     <StudentProvider>
-      <RecognitionModelProvider key={user.id}>
+      <RecognitionModelProvider key={user.id} userId={user.id}>
         <StudentShell />
       </RecognitionModelProvider>
     </StudentProvider>

@@ -11,12 +11,14 @@ export function assertIndependentSample(sample, previous) {
 }
 
 import { sequenceFeatures } from './sequence.js';
+import { mirrorFrames } from './handedness.js';
 
 /**
  * Indexa cada huella una sola vez para validar exportaciones grandes sin serializar pares de muestras.
+ * @param {{rejectReflections?: boolean}} [options] Rechaza también copias reflejadas por geometría.
  * @returns {{add: Function}} Registro incremental; add valida antes de modificar el índice.
  */
-export function createSampleRegistry() {
+export function createSampleRegistry({ rejectReflections = false } = {}) {
   const people = new Map();
   const ids = new Set();
   const fingerprints = new Set();
@@ -29,9 +31,17 @@ export function createSampleRegistry() {
     // Igualdad conservadora a 5 decimales después de quitar posición/escala y remuestrear.
     // Detecta copias trasladadas, escaladas o con timestamps cambiados; no afirma identidad biométrica.
     const shape = JSON.stringify(sequenceFeatures(sample.frames));
+    const reflected = rejectReflections
+      ? JSON.stringify(sequenceFeatures(mirrorFrames(sample.frames)))
+      : null;
     if (people.has(person) && people.get(person) !== sample.partition)
       throw new Error('Una persona aparece en más de una partición; conserva su grupo original.');
-    if (ids.has(sample.id.toLowerCase()) || fingerprints.has(fingerprint) || normalized.has(shape))
+    if (
+      ids.has(sample.id.toLowerCase()) ||
+      fingerprints.has(fingerprint) ||
+      normalized.has(shape) ||
+      (reflected !== null && normalized.has(reflected))
+    )
       throw new Error('Hay muestras repetidas o copiadas.');
     const right = sample.source?.type === 'LOCAL_VIDEO' ? sample.source : null;
     const key = right ? `${right.sha256}:${right.executionId.toLowerCase()}` : null;

@@ -15,9 +15,8 @@ export function LocalExperimentAssets({ collection, busy }) {
     <section className="education-card flex flex-col gap-3" aria-label="Experimento local">
       <h2 className="[font:var(--type-h3)]">ENTRENAMIENTO EXPERIMENTAL LOCAL</h2>
       <p>
-        Demostración técnica con etiquetas provisionales. Sin revisión experta LSV ni evaluación
-        independiente. Permisos del metraje original pendientes de evidencia. No califica
-        estudiantes.
+        Importa los artefactos de desarrollo si existen en este equipo. Los permisos, la cobertura y
+        la evaluación se comprueban en cada lote antes de usarlo.
       </p>
       <div className="camera-actions">
         <Button disabled={busy || pending} onClick={() => load('model')}>
@@ -29,7 +28,7 @@ export function LocalExperimentAssets({ collection, busy }) {
           disabled={busy || pending}
           onClick={() => load('samples')}
         >
-          Incorporar nueve muestras confirmadas
+          Incorporar lote local de muestras
         </Button>
       </div>
       {model?.trainingMode && <p role="status">Modelo local listo: {model.labels.join(', ')}.</p>}
