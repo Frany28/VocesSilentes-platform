@@ -10,12 +10,18 @@ import { reviewCameraViews } from './lsv/review-camera-views.js';
 import { reviewCameraJourney } from './lsv/review-camera-journey.js';
 import { reviewStudentHandReference } from './lsv/review-student-hand-reference.js';
 import { reviewVideoImport } from './lsv/review-video-import.js';
+import { reviewTrainingDraft } from './lsv/review-training-draft.js';
 import { join } from 'node:path';
 
 const videoOnly = process.argv.includes('--video');
+const draftOnly = process.argv.includes('--draft');
 const output = fileURLToPath(
   new URL(
-    videoOnly ? '../../.local/video-import-review/' : '../../.local/camera-review/',
+    videoOnly
+      ? '../../.local/video-import-review/'
+      : draftOnly
+        ? '../../.local/training-draft-review/'
+        : '../../.local/camera-review/',
     import.meta.url,
   ),
 );
@@ -66,10 +72,12 @@ try {
   await page.login(email, password);
   const context = { page, browser, results, output };
   if (videoOnly) await reviewVideoImport(context);
+  else if (draftOnly) await reviewTrainingDraft(context);
   else {
     await reviewCameraViews(context);
     await reviewStudentHandReference(context);
     await reviewCameraJourney(context);
+    await reviewTrainingDraft(context);
   }
   assert.deepEqual(browser.errors, []);
   assert.equal(await environment.database.exerciseProgress.count(), 0);
@@ -81,6 +89,7 @@ try {
       views: results.views.length,
       ...results.journey,
       ...results.videoImport,
+      ...results.draft,
       physicalCamera: false,
       gradedSignExercises: 0,
     }),

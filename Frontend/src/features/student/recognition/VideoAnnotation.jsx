@@ -6,10 +6,10 @@ import { useVideoAnnotation } from './use-video-annotation.js';
 
 /**
  * Presenta anotación manual y acción explícita de extracción; no adivina tiempos ni etiquetas.
- * @param {{asset: object, operation: object, duration: number}} props Archivo y procesador locales.
+ * @param {{asset: object, operation: object, duration: number, labels?: readonly string[]}} props Archivo y procesador locales.
  * @returns {import('react').ReactElement} Intervalo, metadatos y autorización declarada.
  */
-export function VideoAnnotation({ asset, operation, duration }) {
+export function VideoAnnotation({ asset, operation, duration, labels }) {
   const annotation = useVideoAnnotation(operation.clear);
   const { metadata, source, range } = annotation;
   return (
@@ -36,6 +36,7 @@ export function VideoAnnotation({ asset, operation, duration }) {
       />
       <TrainingSampleFields
         metadata={metadata}
+        labels={labels}
         disabled={operation.pending}
         onChange={annotation.changeMetadata}
       />

@@ -57,6 +57,16 @@ Códigos de participantes elegibles: 0 en entrenamiento, 0 en calibración y 0 e
 duplicados y rechazos procesados. Exactitud y demás métricas quedan sin medición. No se generó
 un dataset JSON v2 vacío.
 
+### Prototipo histórico compatible
+
+`lsv-vowels-demo-v1.json` pasó `validateModel` con `LSV_DTW_1NN` y `screen-pose-wrist-v1`. Contiene
+nueve prototipos de mano derecha (A×2, E×2, I×2, O×1, U×1 y NONE×1), cada uno con 16 observaciones
+de 66 rasgos normalizados. Se conserva como referencia experimental. Sus vectores no contienen
+los puntos de imagen originales, sus tiempos, las identidades seudónimas ni particiones de prueba.
+El artefacto documenta evaluación independiente ausente y revisión experta pendiente. Queda fuera
+del lote JSON v2 y de la evaluación de un modelo nuevo. Una comparación técnica futura requiere
+usar el mismo conjunto de prueba independiente y reportar la falta de cobertura izquierda del demo.
+
 ```powershell
 # Reproducir el informe sin archivos de entrada
 pnpm lsv:readiness --labels 'A,E,I,O,U,NONE' --json --output .local/auditoria-vocales-nueva.json
@@ -80,8 +90,10 @@ antes de entrenar y conservar el informe fuera de las carpetas públicas.
    de LSV de la UPEL/Instituto Pedagógico de Caracas** y la **Asociación de Sordos de Caracas** son
    vías para buscar colaboración, revisar etiquetas o reclutar participantes voluntarios.
    [Laboratorio de LSV](https://ve.scielo.org/scielo.php?pid=S1010-29142014000300006&script=sci_arttext) · [Asociación de Sordos de Caracas](https://ascpaginaweb2018.wixsite.com/asc2021/curso-de-lsv)
-2. Pedir por escrito términos para conservar el original, extraer puntos con MediaPipe, entrenar y
-   evaluar, y acordar retención y alcance de uso del modelo. Verificar por separado el consentimiento
+2. Registrar la licencia pública aplicable cuando cubra conservar el original, extraer puntos con
+   MediaPipe, entrenar y evaluar. Usar una sola referencia de esa licencia para los registros que
+   cubre. Solicitar autorización por escrito cuando las condiciones falten o queden usos fuera de su
+   alcance. Verificar por separado la documentación de consentimiento
    de las personas signantes para esos usos. Mantener en almacenamiento privado los originales, sus
    hashes, el consentimiento y el mapa entre identidades y códigos. El inventario público usa
    referencias a la evidencia y las exportaciones privadas usan códigos seudónimos.
@@ -100,7 +112,7 @@ antes de entrenar y conservar el informe fuera de las carpetas públicas.
    variación entre participantes de la misma lateralidad. Para `NONE`, grabar posturas o transiciones
    reales de mano visible y obtener una revisión negativa frente a las cinco vocales. `negativeFor`
    debe identificarlas. Reservar la ausencia de mano para comprobar la detección.
-4. En `/student/practice/model-lab`, elegir **Entrenamiento con revisión y evaluación independiente**
+4. En `/student/practice/model-lab`, elegir **Piloto revisado de vocales y NONE**
    antes de importar. Para video, abrir el MP4 o WebM local autorizado, marcar un intervalo real
    de 1,5 a 6 s con una sola ejecución y registrar su código, procedencia y permiso. Para cámara,
    capturar cada mano por separado. Revisar con una persona competente la ejecución original,

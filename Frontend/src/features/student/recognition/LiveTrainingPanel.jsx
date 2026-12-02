@@ -6,6 +6,7 @@ import { ModelInference } from './ModelInference.jsx';
 import { useLocalModel } from './use-local-model.js';
 import { CameraDiagnostics } from './CameraDiagnostics.jsx';
 import { isLocalExperiment } from './local-experiment.js';
+import { DetectionStatus } from './DetectionStatus.jsx';
 
 /**
  * Conserva la captura de cámara existente junto a la nueva importación, compartiendo el mismo lote.
@@ -18,8 +19,15 @@ export function LiveTrainingPanel({ camera, capture, collection }) {
   return (
     <div className="education-card camera-reference-grid">
       <div className="flex min-w-0 flex-col gap-4">
-        <ManualReference letter={letter} compact laboratory />
+        {letter === 'NONE' ? (
+          <p className="text-muted">
+            NONE · postura o transición real revisada con una mano visible.
+          </p>
+        ) : (
+          <ManualReference letter={letter} compact laboratory />
+        )}
         <CameraView camera={camera} />
+        {camera.state === 'live' && <DetectionStatus camera={camera} />}
         {isLocalExperiment() && <CameraDiagnostics camera={camera} />}
         <ModelInference
           operation={operation}

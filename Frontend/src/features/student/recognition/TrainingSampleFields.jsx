@@ -5,7 +5,7 @@ import { LSV_LABELS, LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels
 
 /**
  * Presenta metadatos mínimos de muestras consentidas, sin solicitar nombres ni aprobar etiquetas automáticamente.
- * @param {{metadata: object, disabled: boolean, onChange: Function, labels?: string[]}} props Valores y control.
+ * @param {{metadata: object, disabled: boolean, onChange: Function, labels?: readonly string[]}} props Valores y control.
  * @returns {import('react').ReactElement} Código, partición, etiqueta y consentimiento explícito.
  */
 export function TrainingSampleFields({ metadata, disabled, onChange, labels = LSV_LABELS }) {
@@ -68,8 +68,8 @@ export function TrainingSampleFields({ metadata, disabled, onChange, labels = LS
         estos puntos de manos y entrenar el modelo experimental.
       </Checkbox>
       <p className="text-muted">
-        Cada persona debe pertenecer a un solo grupo. Las muestras quedan en esta página hasta que
-        las exportes.
+        Cada persona debe pertenecer a un solo grupo. Puedes conservar el lote en el navegador o
+        exportarlo como respaldo.
       </p>
     </>
   );

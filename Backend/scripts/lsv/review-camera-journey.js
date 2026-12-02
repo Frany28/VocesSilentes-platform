@@ -7,6 +7,8 @@ import { activityOrder } from '../../../Frontend/src/features/student/curriculum
 import { waitForAcademic } from '../academic/browser-session.js';
 import { readLabDatasetSamples } from '../../../shared/lsv/lab-dataset.js';
 
+const sampleInput = '[aria-label="Muestras recopiladas"] input[accept=".json,application/json"]';
+
 /**
  * Revisa cámara desde una letra, cierre al avanzar, captura sin manos y worker matemático con fixture identificado.
  * @param {{page: object, browser: object, results: object, output: string}} context Navegador sintético y servicios aislados.
@@ -86,7 +88,7 @@ export async function reviewCameraJourney({ page, browser, results, output }) {
     ),
   ];
   await writeFile(batchPath, JSON.stringify({ version: 1, samples: ownBatch }));
-  await page.file('input[accept=".json,application/json"]:not(.model-settings input)', batchPath);
+  await page.file(sampleInput, batchPath);
   await page.wait('document.body.textContent.includes("Muestras en memoria: 9")');
   await page.fill({ 'Consultar muestras por letra': 'Z' });
   await page.wait('document.body.textContent.includes("Sin muestras de Z en el lote.")');
@@ -105,11 +107,10 @@ export async function reviewCameraJourney({ page, browser, results, output }) {
   assert.deepEqual(exported.lettersAvailable, ['A', 'Ñ']);
   assert.equal(exported.coverage.find((row) => row.label === 'Ñ').validFrames, 60);
   await page.navigate('/student/practice/model-lab');
-  await page.wait('document.body.textContent.includes("Muestras en memoria: 0")');
-  await page.file(
-    'input[accept=".json,application/json"]:not(.model-settings input)',
-    downloadedPath,
+  await page.wait(
+    `document.querySelector(${JSON.stringify(`${sampleInput}:enabled`)}) && document.body.textContent.includes("Muestras en memoria: 0")`,
   );
+  await page.file(sampleInput, downloadedPath);
   await page.wait('document.body.textContent.includes("Muestras en memoria: 9")');
   await page.click('Cobertura de las 27 letras');
   await page.wait('document.querySelector(".alphabet-coverage[open] tbody")?.rows.length === 27');

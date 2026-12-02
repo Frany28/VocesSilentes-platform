@@ -21,8 +21,8 @@ export function TrainingEvidenceFields({ label, value, onChange }) {
       <legend>Documentación de esta ejecución</legend>
       <p className="text-muted">
         Registra códigos sin nombres ni rutas privadas. Conserva por separado los documentos que
-        autorizan este uso y la revisión de la ejecución original; un código no certifica
-        competencia LSV.
+        respaldan el consentimiento y la revisión de la ejecución. Si el dataset tiene una licencia
+        que cubre el entrenamiento, usa su referencia como permiso.
       </p>
       {Object.entries(references).map(([field, title]) => (
         <Input

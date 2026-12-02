@@ -29,6 +29,7 @@ export function VideoSampleDraft({ operation, collection }) {
       <SamplePreview key={sample.id} sample={sample} />
       <div className="camera-actions">
         <Button
+          disabled={collection.draft?.loading || collection.draft?.pending}
           onClick={() => {
             if (collection.add(sample, sample.frames, sample.sessionId)) operation.clear();
           }}

@@ -8,7 +8,8 @@ import { useId, useState } from 'react';
 export function SamplePreview({ sample }) {
   const [position, setPosition] = useState(0);
   const id = useId();
-  const frame = sample.frames[position];
+  const observed = Math.min(position, sample.frames.length - 1);
+  const frame = sample.frames[observed];
   return (
     <div className="sample-preview flex min-w-0 flex-col gap-2">
       <svg
@@ -21,14 +22,14 @@ export function SamplePreview({ sample }) {
         ))}
       </svg>
       <label htmlFor={id}>
-        Observación {position + 1} de {sample.frames.length}
+        Observación {observed + 1} de {sample.frames.length}
       </label>
       <input
         id={id}
         type="range"
         min="0"
         max={sample.frames.length - 1}
-        value={position}
+        value={observed}
         onChange={(event) => setPosition(Number(event.target.value))}
       />
       <p className="text-muted">

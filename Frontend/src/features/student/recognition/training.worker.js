@@ -25,7 +25,7 @@ self.onmessage = async ({ data }) => {
       self.postMessage(trainExperimentalModel(data.samples));
       return;
     }
-    const dataset = prepareTrainingData(data.samples);
+    const dataset = prepareTrainingData(data.samples, data.labels);
     const digest = await crypto.subtle.digest(
       'SHA-256',
       new TextEncoder().encode(JSON.stringify(data.samples)),
@@ -33,7 +33,8 @@ self.onmessage = async ({ data }) => {
     dataset.sources = [
       [...new Uint8Array(digest)].map((value) => value.toString(16).padStart(2, '0')).join(''),
     ];
-    const labels = [...new Set(dataset.records.map((sample) => sample.label))].sort();
+    const labels =
+      data.labels ?? [...new Set(dataset.records.map((sample) => sample.label))].sort();
     const result = trainLsvModel(dataset, labels);
     self.postMessage(result);
   } catch (error) {

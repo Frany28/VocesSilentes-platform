@@ -7,7 +7,7 @@ export const DATA_PARTITIONS = ['train', 'validation', 'test'];
 /**
  * Cuenta ejecuciones revisadas y pendientes por etiqueta, grupo y persona; no estima precisión del modelo.
  * @param {object[]} samples Muestras validadas, sin contar frames como ejecuciones.
- * @param {string[]} [selectedLabels] Alcance explícito; por defecto 27 letras y NONE.
+ * @param {readonly string[]} [selectedLabels] Alcance explícito; por defecto 27 letras y NONE.
  * @returns {object} Cobertura estructural, documentación faltante y conflictos; no valida un modelo.
  */
 export function trainingCoverage(samples, selectedLabels = LSV_LABELS) {
@@ -22,6 +22,12 @@ export function trainingCoverage(samples, selectedLabels = LSV_LABELS) {
       const reviewed = matches.filter((sample) => eligible.has(sample.id));
       return {
         partition,
+        byHand: Object.fromEntries(
+          ['Left', 'Right'].map((hand) => [
+            hand,
+            matches.filter((sample) => sample.frames?.[0]?.hand === hand).length,
+          ]),
+        ),
         reviewed: reviewed.length,
         pending: matches.length - reviewed.length,
         participants: new Set(reviewed.map((sample) => sample.participantId.toLowerCase())).size,

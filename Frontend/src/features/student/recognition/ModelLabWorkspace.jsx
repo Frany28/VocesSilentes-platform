@@ -15,35 +15,50 @@ import { ModelTraining } from './ModelTraining.jsx';
 import { Select } from '../../../components/ui/Select.jsx';
 import { isLocalExperiment } from './local-experiment.js';
 import { LocalExperimentAssets } from './LocalExperimentAssets.jsx';
+import { useAuth } from '../../auth/use-auth.js';
+import { PILOT_LABELS } from '../../../../../shared/lsv/coverage.js';
 
 /**
  * Coordina importación y cámara con un lote local común y guardas de pérdida, sin progreso académico.
  * @returns {import('react').ReactElement} Laboratorio USER con captura, revisión, cobertura y entrenamiento.
  */
 export function ModelLabWorkspace() {
+  const { user } = useAuth();
+  const [flow, setFlow] = useState('local');
+  const draftKey = JSON.stringify([user.id, flow]);
+  return <ModelLabSession key={draftKey} flow={flow} onFlow={setFlow} draftKey={draftKey} />;
+}
+
+function ModelLabSession({ flow, onFlow, draftKey }) {
   const [mode, setMode] = useState('camera');
-  const [experimental, setExperimental] = useState(true);
+  const experimental = flow === 'local';
+  const labels = flow === 'vowels' ? PILOT_LABELS : undefined;
   const camera = useHandCamera();
   const capture = useSequenceCapture(camera);
-  const collection = useTrainingSamples(experimental);
+  const collection = useTrainingSamples(experimental, { draftKey, labels });
   const files = useLocalVideos();
   const operation = useVideoProcessing();
-  const busy = capture.pending || operation.pending || files.pending;
-  const dirty = collection.dirty || Boolean(operation.preview);
+  const busy =
+    capture.pending ||
+    operation.pending ||
+    files.pending ||
+    collection.draft.loading ||
+    collection.draft.pending;
+  const dirty = collection.dirty || Boolean(operation.preview || capture.frames);
   const leave = useDraftLeave(dirty, busy, '/student');
   return (
     <>
       <Select
         label="Flujo de entrenamiento"
-        value={experimental ? 'local' : 'reviewed'}
-        disabled={busy || collection.samples.length > 0}
+        value={flow}
+        disabled={busy}
         onChange={(event) => {
-          camera.stop();
-          capture.clear();
-          setExperimental(event.target.value === 'local');
+          const next = event.target.value;
+          leave.requestLeave(() => onFlow(next));
         }}
       >
         <option value="local">Practicar con muestras propias</option>
+        <option value="vowels">Piloto revisado de vocales y NONE</option>
         <option value="reviewed">Entrenamiento con revisión y evaluación independiente</option>
       </Select>
       {experimental && isLocalExperiment() && (
@@ -76,20 +91,16 @@ export function ModelLabWorkspace() {
           }
         }}
       />
-      {!experimental && <TrainingCoverage samples={collection.samples} />}
-      <ModelTraining
-        key={String(experimental)}
-        samples={collection.samples}
-        experimental={experimental}
-      />
+      {!experimental && <TrainingCoverage samples={collection.samples} labels={labels} />}
+      <ModelTraining samples={collection.samples} experimental={experimental} labels={labels} />
       {leave.confirm && (
         <ConfirmationDialog
-          title="¿Salir sin exportar las muestras?"
-          confirm="Salir sin exportar"
+          title="¿Salir del lote sin guardar los cambios?"
+          confirm="Salir del lote"
           onConfirm={leave.proceed}
           onCancel={leave.cancel}
         >
-          Las muestras o extracciones que siguen en memoria se perderán al salir.
+          Los cambios que siguen solo en memoria se pierden al salir.
         </ConfirmationDialog>
       )}
     </>

@@ -1,6 +1,6 @@
 # Estándar de diseño de lecciones de VocesSilentes
 
-Versión 1.9 · Actualizado el 1 de diciembre de 2026.
+Versión 1.10 · Actualizado el 2 de diciembre de 2026.
 
 > Fuente oficial para diseñar, desarrollar, modificar, revisar y mantener todas las lecciones
 > educativas de VocesSilentes.
@@ -351,6 +351,13 @@ En el laboratorio, el flujo revisado muestra las 27 letras y `NONE` en una tabla
 encabezados por clase y grupo, recuentos por mano y faltantes de evaluación. La preparación
 del lote describe cobertura documental. La disponibilidad de reconocimiento se determina con
 el modelo activo de la sesión.
+
+El flujo **Piloto revisado de vocales y NONE** usa la misma captura e importación y limita la
+selección, cobertura y entrenamiento a seis clases. El borrador puede guardarse por decisión
+explícita en IndexedDB, separado por cuenta y flujo. El laboratorio confirma el guardado tras
+la transacción, protege los cambios en memoria y permite vaciar la copia mediante confirmación.
+El respaldo portátil sigue siendo la descarga JSON v2. Los puntos y metadatos se mantienen en el
+navegador sin grabar video. [Primera captura y recuperación](lsv-alphabet-training.md#primera-captura-y-respaldo-del-piloto).
 
 La captura de práctica admite una pérdida interior de un fotograma si se recupera el mismo
 seguimiento estable dentro del intervalo permitido. Usa solo observaciones reales y conserva las

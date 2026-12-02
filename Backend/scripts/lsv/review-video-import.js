@@ -10,7 +10,8 @@ import { reviewVideoLayout } from './review-video-layout.js';
 export async function reviewVideoImport(context) {
   const { page, results, output } = context;
   await page.navigate('/student/practice/model-lab');
-  await page.wait('document.querySelector(".camera-viewport")');
+  await page.wait(`[...document.querySelectorAll('select:enabled')].some(
+    node => node.labels?.[0]?.textContent === 'Flujo de entrenamiento')`);
   await page.evaluate(`(() => {
     const flow = [...document.querySelectorAll('select')]
       .find(node => node.labels?.[0]?.textContent === 'Flujo de entrenamiento');
@@ -28,6 +29,9 @@ export async function reviewVideoImport(context) {
     28,
   );
   const path = await createVideoFixture(page, output);
+  await page.wait(
+    '[...document.querySelectorAll("button:enabled")].some(node => node.textContent.trim() === "Importar video local")',
+  );
   await page.click('Importar video local');
   assert.equal(await page.evaluate('window.__cameraReview.calls'), 0);
   await page.file('input[type=file]', path);

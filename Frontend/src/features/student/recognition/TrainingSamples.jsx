@@ -6,6 +6,7 @@ import { TrainingSampleRow } from './TrainingSampleRow.jsx';
 import { TrainingSampleImport } from './TrainingSampleImport.jsx';
 import { Select } from '../../../components/ui/Select.jsx';
 import { LSV_LABELS } from '../../../../../shared/lsv/labels.js';
+import { TrainingDraftControls } from './TrainingDraftControls.jsx';
 
 /**
  * Conserva revisión declarada por ejecución y exportación de lotes, sin aprobar datos automáticamente.
@@ -16,19 +17,26 @@ export function TrainingSamples({ collection, onPreview, busy }) {
   const [reviewer, setReviewer] = useState('');
   const [letter, setLetter] = useState('');
   const { samples, lastExport } = collection;
+  const pending = samples.filter((sample) => sample.reviewStatus !== 'APPROVED_LSV').length;
+  const saved = collection.draft?.copy?.samples === samples;
   const visible = letter ? samples.filter((sample) => sample.label === letter) : samples;
   return (
     <section
       className="education-card flex min-w-0 flex-col gap-4"
       aria-label="Muestras recopiladas"
     >
-      <h2 className="[font:var(--type-h3)]">Muestras en memoria: {collection.samples.length}</h2>
+      <h2 className="[font:var(--type-h3)]">
+        {saved ? 'Muestras guardadas' : 'Muestras en memoria'}: {samples.length}
+      </h2>
+      <p role="status">Pendientes de revisión LSV: {pending}.</p>
       <p className="text-muted">
         {collection.experimental
           ? 'Confirma provisionalmente la etiqueta tras observar la ejecución. No es revisión experta LSV.'
-          : 'Confirma revisión LSV solo si una persona competente observó la ejecución original.'}{' '}
-        Exporta antes de cerrar.
+          : 'Confirma revisión LSV solo si una persona competente observó la ejecución original.'}
       </p>
+      {collection.draft?.configured && (
+        <TrainingDraftControls collection={collection} busy={busy} />
+      )}
       <Input
         label={
           collection.experimental
@@ -47,7 +55,7 @@ export function TrainingSamples({ collection, onPreview, busy }) {
           onChange={(event) => setLetter(event.target.value)}
         >
           <option value="">Todas las muestras</option>
-          {LSV_LABELS.map((label) => (
+          {(collection.labels ?? LSV_LABELS).map((label) => (
             <option key={label} value={label}>
               {label}
             </option>

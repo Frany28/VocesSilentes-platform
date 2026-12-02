@@ -12,27 +12,32 @@ const status = {
 
 /**
  * Explica cobertura de ejecuciones independientes, sin convertir frames o muestras pendientes en suficiencia.
- * @param {{samples: object[]}} props Lote validado en memoria.
+ * @param {{samples: object[], labels?: readonly string[]}} props Lote y alcance opcional del piloto.
  * @returns {import('react').ReactElement} Faltantes de 27 letras y NONE, sin convertirlos en un modelo disponible.
  */
-export function TrainingCoverage({ samples }) {
+export function TrainingCoverage({ samples, labels }) {
   const caption = useId();
-  const coverage = useMemo(() => trainingCoverage(samples), [samples]);
-  const readiness = useMemo(() => labelReadiness(samples), [samples]);
+  const coverage = useMemo(() => trainingCoverage(samples, labels), [samples, labels]);
+  const readiness = useMemo(() => labelReadiness(samples, undefined, labels), [samples, labels]);
   const ready = readiness.filter((row) => row.status === 'READY_FOR_EVALUATION').length;
+  const pending = samples.filter((sample) => sample.reviewStatus !== 'APPROVED_LSV').length;
+  const title = labels
+    ? 'Cobertura del piloto de vocales y NONE'
+    : 'Cobertura de las 27 letras y NONE';
   return (
     <section
       className="education-card flex min-w-0 flex-col gap-4"
-      aria-label="Cobertura del abecedario y NONE"
+      aria-label={labels ? title : 'Cobertura del abecedario y NONE'}
     >
-      <h2 className="[font:var(--type-h3)]">Cobertura de las 27 letras y NONE</h2>
+      <h2 className="[font:var(--type-h3)]">{title}</h2>
       <p role="status">
-        Clases listas para evaluar con los mínimos del protocolo: {ready} de {readiness.length}.
+        {samples.length} disponibles · {samples.length - coverage.rejected} elegibles · {pending}{' '}
+        pendientes de revisión · {coverage.rejected - pending} rechazadas por el auditor.
       </p>
       <p className="text-muted">
-        Solo este lote en memoria. Se cuentan ejecuciones con consentimiento, documentación y
-        revisión LSV, con personas separadas. La cobertura no demuestra precisión ni valida el
-        modelo.
+        Clases listas para evaluar con los mínimos del protocolo: {ready} de {readiness.length}.
+        {labels && ' Meta inicial del piloto en varios lotes: 264 ejecuciones de 10 personas.'} Los
+        conteos corresponden al lote abierto.
       </p>
       <div
         className="alphabet-coverage-scroll"
@@ -61,12 +66,16 @@ export function TrainingCoverage({ samples }) {
               return (
                 <tr key={label}>
                   <th scope="row">{label}</th>
-                  {groups.map(({ partition, participants, pending }) => (
+                  {groups.map(({ partition, participants, pending, byHand }) => (
                     <td key={partition}>
-                      <div>Izquierda {row.byHand.Left[partition].samples}</div>
-                      <div>Derecha {row.byHand.Right[partition].samples}</div>
                       <div>
-                        {participants} personas · {pending} pendientes
+                        Izquierda {row.byHand.Left[partition].samples} de {byHand.Left} elegibles
+                      </div>
+                      <div>
+                        Derecha {row.byHand.Right[partition].samples} de {byHand.Right} elegibles
+                      </div>
+                      <div>
+                        {participants} personas · {pending} por validar
                       </div>
                     </td>
                   ))}

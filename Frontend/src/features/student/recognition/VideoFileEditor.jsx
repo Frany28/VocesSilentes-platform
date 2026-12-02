@@ -37,7 +37,12 @@ export function VideoFileEditor({ files, operation, collection }) {
         )}
         <VideoSampleDraft operation={operation} collection={collection} />
       </div>
-      <VideoAnnotation asset={files.asset} duration={duration} operation={operation} />
+      <VideoAnnotation
+        asset={files.asset}
+        duration={duration}
+        operation={operation}
+        labels={collection.labels}
+      />
     </div>
   );
 }

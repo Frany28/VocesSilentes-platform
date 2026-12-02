@@ -78,14 +78,14 @@ test('CLI v2: idéntico modelo e informe al invertir lotes, originales y salidas
     );
     const inputs = batches.map((_, index) => join(directory, `batch-${index}.json`));
     await Promise.all(inputs.map((input, index) => writeFile(input, batches[index])));
-    const run = (paths, output) =>
+    const run = (paths, output, labels = 'A,NONE') =>
       spawnSync(
         process.execPath,
         [
           fileURLToPath(new URL('../scripts/train-lsv.js', import.meta.url)),
           ...paths,
           '--labels',
-          'A,NONE',
+          labels,
           '--output',
           output,
         ],
@@ -111,6 +111,12 @@ test('CLI v2: idéntico modelo e informe al invertir lotes, originales y salidas
     const publish = run(inputs, publicOutput);
     assert.equal(publish.status, 1);
     assert.match(publish.stderr, /fuera de Frontend\/public/);
+
+    const pilotOutput = join(directory, 'pilot');
+    const pilot = run(inputs, pilotOutput, 'A,E,I,O,U,NONE');
+    assert.equal(pilot.status, 1);
+    assert.match(pilot.stderr, /Faltan muestras revisadas de E en train/);
+    await assert.rejects(readFile(join(pilotOutput, 'lsv-model.json')), { code: 'ENOENT' });
 
     const invalid = join(directory, 'invalid.json');
     await writeFile(invalid, '{');

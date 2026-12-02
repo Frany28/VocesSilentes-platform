@@ -39,9 +39,9 @@ editorial. Una ficha pendiente de publicación conserva su aviso incluso con un 
 
 | Lugar | Resultado de la inspección |
 | --- | --- |
-| Laboratorio `/student/practice/model-lab` | `useTrainingSamples` guarda la colección en memoria React. `Guardar muestra en memoria` añade una ejecución al lote. Cerrar o recargar descarta el estado en memoria. Capturar desde video lee MP4/WebM elegidos localmente y conserva puntos. |
+| Laboratorio `/student/practice/model-lab` | El laboratorio original conservaba el lote en memoria. La versión actual permite activar una copia del lote en IndexedDB por cuenta y flujo. El importador sigue leyendo archivos MP4/WebM elegidos localmente. |
 | Descargas | El exportador anterior producía `lsv-samples-<marca-de-tiempo>.json`. El actual produce `lsv-dataset-<UUID>.json`. Se revisaron las ubicaciones configuradas en Windows y los destinos de descarga de Chrome, Edge y Brave accesibles. Las búsquedas por nombres y firmas JSON en Descargas, Escritorio, Documentos, OneDrive y las carpetas locales no recuperaron lotes originales. |
-| Navegador | El recopilador no usa IndexedDB, localStorage ni sessionStorage. El proveedor conserva el modelo activo en memoria por usuario. Los contadores de lecciones que se guardan en el navegador no contienen secuencias. |
+| Navegador | Las versiones anteriores al guardado opcional no dejan un lote recuperable en almacenamiento del navegador. El proveedor mantiene el modelo activo en memoria por usuario. Los contadores de las lecciones no contienen secuencias. |
 | Vite en desarrollo | `GET /__local-lsv/samples` lee `.local/lsv-experimental/experimental-samples.json`. `GET /__local-lsv/model` lee `.local/lsv-experimental/lsv-experimental-model.json`. Son lecturas de archivos fijos por loopback. Ambos archivos estaban ausentes. |
 | Archivos ignorados | `.local/` y `datos-entrenamiento/` están en `.gitignore`. No estaban `datos-entrenamiento/manifest.json` ni los inventarios `candidate-observations.json`, `prepared-samples.json` y `training-ready.json` de `datos-entrenamiento/preparado/`. Se revisó el checkout incluso para archivos ignorados. |
 | Backend y PostgreSQL | `Backend/src/app.js` registra salud, autenticación, cuenta, aprendizaje, reportes y administración. No hay ruta de captura o entrenamiento LSV ni entidad Prisma de muestras. El almacenamiento S3 configurado sirve fotos de cuenta y evidencias de reportes. Se revisaron nombres de variables y consumidores en código, sin mostrar valores ni conectar a producción. |
@@ -52,6 +52,29 @@ todas con mano derecha. Registró otros rótulos de video sin ejecuciones de ent
 normalizados de `Frontend/public/models/lsv-vowels-demo-v1.json`. El modelo contiene características
 derivadas y carece de capturas originales, participantes y particiones. La práctica estudiantil ya
 no lo solicita ni lo utiliza. El material histórico y sus créditos se conservan.
+
+### Primera captura y respaldo del piloto
+
+1. Entra al laboratorio y elige **Piloto revisado de vocales y NONE** en **Flujo de entrenamiento**.
+2. Pulsa **Guardar lote en este navegador** si quieres recuperar el lote al volver. La copia pertenece
+   al mismo dominio, perfil de navegador, cuenta y flujo. IndexedDB guarda el lote activo con sus
+   puntos y metadatos. No guarda videos, credenciales ni documentos de autorización. Quien tenga
+   acceso al perfil del navegador podría acceder a sus datos, así que limita esta opción a un perfil
+   bajo tu control.
+3. Elige una vocal, la mano real, un código seudónimo estable y el grupo de la persona. Marca el
+   consentimiento solo cuando esté documentado. Activa la cámara, forma la seña y pulsa
+   **Capturar muestra**. Inspecciona los 21 puntos por fotograma, la duración y la mano observada.
+4. Pulsa **Guardar muestra en el lote**. Sigue pendiente de revisión hasta que una persona competente
+   revise la ejecución original y registres las referencias. Para `NONE`, documenta una postura real
+   con mano visible que sea negativa frente a las cinco vocales.
+5. Espera a ver **Lote guardado en este navegador** antes de recargar o cerrar. Vuelve a elegir el
+   mismo flujo para abrirlo. Si otra pestaña modificó la copia, exporta el lote en memoria antes de
+   recargar para recuperar la versión guardada.
+6. Descarga **Exportar muestras (.json)** y comprueba el archivo antes de vaciar el lote. Cambiar de
+   navegador, borrar datos del sitio o perder el perfil elimina el acceso a IndexedDB. Reabre la copia
+   con **Importar muestras locales (.json)** en el mismo flujo. El importador admite v1 y v2 y rechaza
+   duplicados. Divide la recopilación en lotes de hasta 100 muestras. Para entrenar con todos juntos,
+   pasa las rutas de varios lotes al mismo comando de auditoría y entrenamiento.
 
 ### Exportación e incorporación
 
@@ -279,7 +302,7 @@ pnpm lsv:readiness
 pnpm lsv:readiness .local/lote-1.json .local/lote-2.json --json --output .local/auditoria.json
 pnpm lsv:readiness .local/vocales-revisadas.json --labels 'A,E,I,O,U,NONE' --json
 pnpm lsv:train .local/lote-1.json .local/lote-2.json --output .local/alfabeto-experimental
-pnpm lsv:train .local/vocales-revisadas.json --labels A,E,I,O,U,NONE --output .local/vocales-revisadas
+pnpm lsv:train .local/vocales-revisadas.json --labels 'A,E,I,O,U,NONE' --output .local/vocales-revisadas
 ```
 
 Sin archivos, la auditoría informa ausencia de datos. Pasar las rutas de los lotes reales de forma

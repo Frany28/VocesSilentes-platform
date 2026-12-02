@@ -3,6 +3,18 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { Alert } from '../../../components/ui/Alert.jsx';
 import { TrainingSampleFields } from './TrainingSampleFields.jsx';
 import { SequenceCaptureExport } from './SequenceCaptureExport.jsx';
+import { SamplePreview } from './SamplePreview.jsx';
+import { trainingSequence } from '../../../../../shared/lsv/sequence-quality.js';
+
+function captureIssue(frames, label) {
+  if (!frames) return null;
+  try {
+    trainingSequence({ frames, label });
+    return null;
+  } catch (error) {
+    return error.message;
+  }
+}
 
 /**
  * Solicita etiqueta, código consistente por persona y consentimiento antes de recopilar puntos para entrenar.
@@ -21,6 +33,8 @@ export function TrainingCapture({ camera, capture, collection, letter, onLetter 
   const consented = consent && /^[a-z0-9_-]{1,64}$/.test(participantId);
   const ready = camera.state === 'live' && consented;
   const matchingHand = requestedHand === 'AUTO' || capture.frames?.[0]?.hand === requestedHand;
+  const issue = captureIssue(capture.frames, letter);
+  const saving = collection.draft?.loading || collection.draft?.pending;
   return (
     <section
       className="flex min-w-0 flex-col gap-4"
@@ -29,6 +43,7 @@ export function TrainingCapture({ camera, capture, collection, letter, onLetter 
       <h2 className="[font:var(--type-h3)]">Recopilar una muestra</h2>
       <TrainingSampleFields
         metadata={{ ...metadata, label: letter }}
+        labels={collection.labels}
         disabled={capture.pending}
         onChange={(field, value) => {
           clear();
@@ -53,13 +68,22 @@ export function TrainingCapture({ camera, capture, collection, letter, onLetter 
         <Button
           variant="secondary"
           icon={null}
-          disabled={!ready || !capture.frames || !matchingHand || capture.pending}
+          disabled={
+            !ready ||
+            !capture.frames ||
+            !matchingHand ||
+            capture.pending ||
+            saving ||
+            Boolean(issue)
+          }
           onClick={() => {
             if (collection.add({ ...metadata, label: letter }, capture.frames, capture.sessionId))
               clear();
           }}
         >
-          Guardar muestra en memoria
+          {collection.draft?.copy?.samples
+            ? 'Guardar muestra en el lote'
+            : 'Guardar muestra en memoria'}
         </Button>
         <Button
           variant="secondary"
@@ -76,10 +100,23 @@ export function TrainingCapture({ camera, capture, collection, letter, onLetter 
         ready={consented}
       />
       {capture.frames && (
-        <p role="status">
-          Muestra lista: {capture.frames.length} frames, etiqueta {letter}, mano{' '}
-          {capture.frames[0].hand === 'Left' ? 'izquierda' : 'derecha'}. Grabación auténtica.
-        </p>
+        <>
+          <p role="status">
+            {letter} · mano {capture.frames[0].hand === 'Left' ? 'izquierda' : 'derecha'} ·{' '}
+            {capture.frames.length} fotogramas ·{' '}
+            {((capture.frames.at(-1).t - capture.frames[0].t) / 1000).toLocaleString('es', {
+              maximumFractionDigits: 2,
+            })}{' '}
+            s.
+            {issue
+              ? ` Revisa la calidad: ${issue}`
+              : ' Comprobación técnica superada. Pendiente de revisión LSV.'}
+          </p>
+          <details>
+            <summary>Inspeccionar puntos de la captura</summary>
+            <SamplePreview sample={{ frames: capture.frames }} />
+          </details>
+        </>
       )}
       {capture.frames && !matchingHand && (
         <p role="status">

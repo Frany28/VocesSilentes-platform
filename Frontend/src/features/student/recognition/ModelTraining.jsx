@@ -8,10 +8,10 @@ import { AlphabetCoverageTable } from './AlphabetCoverageTable.jsx';
 
 /**
  * Permite crear el modelo propio en el navegador, con evaluación separada y resultados etiquetados como experimentales.
- * @param {{samples: object[], experimental?: boolean}} props Muestras y flujo explícito.
+ * @param {{samples: object[], experimental?: boolean, labels?: readonly string[]}} props Muestras y alcance del piloto.
  * @returns {import('react').ReactElement} Entrenamiento real, artefactos y métricas; no crea muestras ni pesos simulados.
  */
-export function ModelTraining({ samples, experimental = false }) {
+export function ModelTraining({ samples, experimental = false, labels }) {
   const operation = useModelTraining();
   const report = operation.result?.report;
   return (
@@ -33,7 +33,7 @@ export function ModelTraining({ samples, experimental = false }) {
           disabled={!samples.length}
           loading={operation.pending}
           loadingLabel="Entrenando en tu dispositivo…"
-          onClick={() => operation.train(samples, experimental)}
+          onClick={() => operation.train(samples, experimental, labels ? { labels } : undefined)}
         >
           {experimental ? 'Entrenar con mis muestras' : 'Entrenar modelo experimental'}
         </Button>
@@ -91,7 +91,7 @@ export function ModelTraining({ samples, experimental = false }) {
           </div>
         </>
       )}
-      <AlphabetCoverageTable samples={samples} training={operation.result} />
+      {!labels && <AlphabetCoverageTable samples={samples} training={operation.result} />}
     </section>
   );
 }
