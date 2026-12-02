@@ -40,7 +40,7 @@ export function TrainingCoverage({ samples }) {
         tabIndex={0}
         aria-labelledby={caption}
       >
-        <table>
+        <table className="min-w-[38rem]">
           <caption id={caption} className="sr-only">
             Ejecuciones revisadas por mano y grupo
           </caption>

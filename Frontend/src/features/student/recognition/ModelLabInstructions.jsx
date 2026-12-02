@@ -18,7 +18,8 @@ export function ModelLabInstructions() {
       </p>
       <h3>Flujo con revisión y evaluación independiente</h3>
       <p>
-        Guarda los archivos exportados en una carpeta local y ejecuta desde la raíz del proyecto:
+        Guarda los archivos exportados en una carpeta local. Para cada ejecución, elige un
+        directorio de salida nuevo. Ejecuta desde la raíz del proyecto:
       </p>
       <code className="model-command">
         pnpm lsv:train .local/muestras.json --output .local/modelo-lsv
@@ -30,9 +31,9 @@ export function ModelLabInstructions() {
       </p>
       <p>
         Antes de entrenar, documenta consentimiento y permiso para este uso, fuente/variante y
-        revisión LSV por ejecución. Separa participantes entre los tres grupos. Revisa cobertura con
-        pnpm lsv:readiness .local/muestras.json. NONE debe ser negativo para todas las letras
-        elegidas.
+        revisión LSV por ejecución. Separa participantes, videos y sesiones de cámara entre los tres
+        grupos. Revisa cobertura con pnpm lsv:readiness .local/muestras.json. Para cada mano
+        entrenada, reúne muestras NONE revisadas frente a todas las letras elegidas.
       </p>
       <Link
         className="education-back inline-flex min-h-11 items-center"
