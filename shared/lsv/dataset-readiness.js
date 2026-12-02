@@ -14,6 +14,7 @@ export function labelReadiness(samples, criteria = READINESS_CRITERIA, labels = 
   return audit.rows.map((row) => {
     const reviewed = audit.accepted.filter((sample) => sample.label === row.label);
     const missing = [];
+    const byHand = Object.fromEntries(criteria.hands.map((hand) => [hand, {}]));
     for (const [partition, required] of Object.entries(criteria.participants)) {
       const group = reviewed.filter((sample) => sample.partition === partition);
       const counts = new Map();
@@ -26,9 +27,15 @@ export function labelReadiness(samples, criteria = READINESS_CRITERIA, labels = 
         missing.push(
           `${partition}: ${people}/${required} personas con ${criteria.samplesPerParticipant}+ muestras`,
         );
-      for (const hand of criteria.hands)
-        if (!group.some((sample) => sample.hand === hand))
-          missing.push(`${partition}: sin ejemplos con mano ${hand}`);
+      for (const hand of criteria.hands) {
+        const matches = group.filter((sample) => sample.hand === hand);
+        byHand[hand][partition] = {
+          samples: matches.length,
+          participants: new Set(matches.map((sample) => sample.participantId)).size,
+          validFrames: matches.reduce((count, sample) => count + sample.frames.length, 0),
+        };
+        if (!matches.length) missing.push(`${partition}: sin ejemplos con mano ${hand}`);
+      }
       if (partition === 'test' && group.length < criteria.minTestSamples)
         missing.push(`test: ${group.length}/${criteria.minTestSamples} ejecuciones revisadas`);
     }
@@ -37,6 +44,7 @@ export function labelReadiness(samples, criteria = READINESS_CRITERIA, labels = 
       missing.push('El lote contiene muestras pendientes, inválidas o en conflicto');
     return {
       ...row,
+      byHand,
       reviewed: reviewed.length,
       motion: criteria.motionLetters.includes(row.label),
       status: !reviewed.length

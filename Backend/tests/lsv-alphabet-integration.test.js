@@ -7,6 +7,7 @@ import { predictSequence } from '../../shared/lsv/classifier.js';
 import { LSV_LABELS, LSV_LETTERS, LSV_MOTION_LETTERS } from '../../shared/lsv/labels.js';
 import { sequenceFeatures } from '../../shared/lsv/sequence.js';
 import { syntheticRecording } from './fixtures/lsv-synthetic.js';
+import { trainLsvModel } from '../../shared/lsv/train.js';
 
 test('el inventario de las lecciones y las tarjetas coincide con el recopilador y la matriz', () => {
   const content = JSON.parse(
@@ -65,4 +66,37 @@ test('una secuencia congelada se abstiene aunque su candidata sea una letra con 
     assert.equal(prediction.label, null);
     assert.equal(prediction.reason, 'MOTION_REQUIRED');
   }
+});
+
+test('el entrenador revisado evalúa las 28 clases, ambas manos y los tipos de captura', () => {
+  const records = ['train', 'validation', 'test'].flatMap((partition, group) =>
+    ['Left', 'Right'].flatMap((hand, side) =>
+      LSV_LABELS.map((label, index) => {
+        const record = syntheticRecording(
+          label,
+          partition,
+          index * 0.001 + side * 0.04 + group * 0.0001,
+        );
+        return {
+          ...record,
+          id: `${record.id}-${hand}`,
+          frames: record.frames.map((frame) => ({ ...frame, hand })),
+        };
+      }),
+    ),
+  );
+  const { model, report } = trainLsvModel({ records, sources: [] }, LSV_LABELS);
+  assert.deepEqual(model.labels, LSV_LABELS);
+  assert.equal(model.prototypes.length, 56);
+  assert.equal(model.academicGrading, false);
+  assert.equal(report.total, 56);
+  assert.equal(report.byHand.Left.total, 28);
+  assert.equal(report.byHand.Right.total, 28);
+  assert.equal(report.byCaptureType.dynamic.total, 6);
+  assert.equal(report.byCaptureType.static.total, 48);
+  assert.equal(report.byCaptureType.background.total, 2);
+  const enye = report.observations.find((row) => row.expected === 'Ñ');
+  assert.equal(enye.observedDurationMs, 1900);
+  assert.equal(enye.observedFrames, 20);
+  assert.equal(report.dataReadiness[14].byHand.Left.test.samples, 1);
 });

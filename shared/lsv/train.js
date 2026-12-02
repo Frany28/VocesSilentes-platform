@@ -4,6 +4,26 @@ import { prepareTrainingData } from './training-data.js';
 import { selectPrototypes, calibrationRadii } from './train-prototypes.js';
 import { evaluateLsvModel } from './model-evaluation.js';
 import { labelReadiness, publicationCandidates } from './readiness.js';
+import { DATA_PARTITIONS } from './coverage.js';
+
+const hands = ['Left', 'Right'];
+
+function assertEvaluableHands(records, labels) {
+  for (const hand of hands) {
+    const byHand = records.filter((sample) => sample.hand === hand);
+    for (const label of labels) {
+      if (!byHand.some((sample) => sample.label === label && sample.partition === 'train'))
+        continue;
+      for (const partition of DATA_PARTITIONS) {
+        const group = byHand.filter((sample) => sample.partition === partition);
+        if (!group.some((sample) => sample.label === label))
+          throw new Error(`Faltan muestras revisadas de ${label} (${hand}) en ${partition}`);
+        if (!group.some((sample) => sample.label === 'NONE'))
+          throw new Error(`Falta NONE (${hand}) en ${partition} para distinguir ${label}`);
+      }
+    }
+  }
+}
 
 /**
  * Entrena el DTW existente con train, calibra con validation y mide test separado por participante.
@@ -25,11 +45,12 @@ export function trainLsvModel(dataset, labels) {
   const prepared = prepareTrainingData(dataset.records, labels);
   const records = prepared.records.filter((sample) => labels.includes(sample.label));
   for (const label of labels)
-    for (const partition of ['train', 'validation', 'test'])
+    for (const partition of DATA_PARTITIONS)
       if (!records.some((sample) => sample.label === label && sample.partition === partition))
         throw new Error(`Faltan muestras revisadas de ${label} en ${partition}`);
+  assertEvaluableHands(records, labels);
   const prototypes = labels.flatMap((label) =>
-    ['Left', 'Right'].flatMap((hand) =>
+    hands.flatMap((hand) =>
       selectPrototypes(
         records.filter(
           (sample) =>
@@ -51,7 +72,7 @@ export function trainLsvModel(dataset, labels) {
     sources: dataset.sources,
     prototypeSelection: 'TRAIN_ONLY_FARTHEST_FIRST_3_PER_HAND',
     partitions: Object.fromEntries(
-      ['train', 'validation', 'test'].map((partition) => [
+      DATA_PARTITIONS.map((partition) => [
         partition,
         {
           samples: records.filter((sample) => sample.partition === partition).length,
@@ -70,7 +91,7 @@ export function trainLsvModel(dataset, labels) {
     partitions: model.partitions,
     dataReadiness: labelReadiness(records, undefined, labels),
     protocol: {
-      split: 'PARTICIPANT_HOLDOUT',
+      split: 'PARTICIPANT_AND_RECORDING_HOLDOUT',
       calibration: 'VALIDATION_ONLY_P95_NEAREST_RANK_PER_LABEL_HAND',
       featureVersion: model.featureVersion,
       prototypeSelection: model.prototypeSelection,

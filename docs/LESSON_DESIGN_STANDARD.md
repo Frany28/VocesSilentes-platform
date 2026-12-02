@@ -1,6 +1,6 @@
 # Estándar de diseño de lecciones de VocesSilentes
 
-Versión 1.8 · Actualizado el 1 de diciembre de 2026.
+Versión 1.9 · Actualizado el 1 de diciembre de 2026.
 
 > Fuente oficial para diseñar, desarrollar, modificar, revisar y mantener todas las lecciones
 > educativas de VocesSilentes.
@@ -346,6 +346,11 @@ puntos por fotograma unimanual, tiempo original, procedencia y cobertura. Permit
 lote y consultar por letra. El importador y los entrenadores comparten la validación del archivo y
 conservan la compatibilidad con los lotes v1. Una captura pendiente puede figurar en la cobertura
 sin ser apta para entrenar. [Contrato y uso del dataset](lsv-alphabet-training.md#exportar-y-validar-el-dataset-json).
+
+En el laboratorio, el flujo revisado muestra las 27 letras y `NONE` en una tabla accesible con
+encabezados por clase y grupo, recuentos por mano y faltantes de evaluación. La preparación
+del lote describe cobertura documental. La disponibilidad de reconocimiento se determina con
+el modelo activo de la sesión.
 
 La captura de práctica admite una pérdida interior de un fotograma si se recupera el mismo
 seguimiento estable dentro del intervalo permitido. Usa solo observaciones reales y conserva las

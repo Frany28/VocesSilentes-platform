@@ -12,7 +12,7 @@ import { createSampleRegistry } from './sample-conflicts.js';
  */
 export function auditTrainingSamples(samples, labels = LSV_LABELS) {
   const accepted = [];
-  const registry = createSampleRegistry();
+  const registry = createSampleRegistry({ rejectReflections: true, isolateRecordings: true });
   const errors = {};
   const rows = labels.map((label) => {
     const own = samples.filter((sample) => sample?.label === label);

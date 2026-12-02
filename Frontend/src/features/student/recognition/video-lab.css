@@ -53,27 +53,10 @@
     min-height: 44px;
     padding: 10px 0;
   }
-  .training-coverage-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-  .training-coverage-grid article {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  @media (width >= 768px) {
-    .training-coverage-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
   @media (width >= 1200px) {
     .video-editor-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
-    }
-    .training-coverage-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 }
