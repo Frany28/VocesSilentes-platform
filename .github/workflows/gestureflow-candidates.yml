@@ -28,6 +28,9 @@ jobs:
         run: |
           mkdir -p .local
           cp docs/lsv-gestureflow-negatives.md .local/LEEME-REVISION-LSV.md
+          curl --fail --location --silent --show-error --max-time 30 \
+            https://raw.githubusercontent.com/Laidwin/GestureFlow/0a0a53849deb0ca83cbe8327b21f67207ebfe3c5/LICENSE \
+            --output .local/LICENSE-GESTUREFLOW-MIT.txt
       - name: Store quarantine dataset as research artifact
         uses: actions/upload-artifact@v4
         with:
