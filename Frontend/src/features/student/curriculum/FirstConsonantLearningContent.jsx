@@ -48,7 +48,7 @@ export function FirstConsonantObserve({ lesson }) {
       id="consonant-observe-title"
       eyebrow="ETAPA 2 · DESCUBRE"
       title={sections[0]?.heading ?? 'Cinco consonantes nuevas'}
-      body={studentLessonCopy(sections[0]?.body)}
+      body="Conoce B, C, D, F y G mediante sus fichas visuales. Estudia una letra cada vez y observa sus diferencias antes de responder."
       visual={
         <div className="consonant-observe-preview" aria-label="Ejemplo de referencia visual">
           <ManualReference letter="B" compact educational />
