@@ -1,0 +1,33 @@
+.student-reports-page{display:grid;gap:24px;min-width:0}
+.student-reports-intro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;min-height:175px;padding:clamp(20px,3vw,36px);border:1px solid var(--border-subtle);border-radius:var(--radius-2xl);background:linear-gradient(125deg,var(--surface-accent),var(--surface));box-shadow:var(--shadow-soft)}
+.student-reports-intro>div{display:grid;gap:12px;max-width:68ch}
+.student-reports-eyebrow{color:var(--action-primary);font:var(--type-label);font-weight:700;letter-spacing:.08em}
+.student-reports-intro h2{font:750 clamp(26px,3vw,38px)/1.15 var(--font-brand)}
+.student-reports-intro p:last-child{color:var(--text-secondary);line-height:1.6}
+.student-reports-new{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:46px;padding:11px 18px;border-radius:var(--radius-lg);background:var(--action-primary);color:var(--action-text);font:var(--type-button);text-decoration:none}
+.student-reports-list{display:grid;gap:20px;min-width:0;padding:clamp(18px,2.7vw,30px);border:1px solid var(--border-subtle);border-radius:var(--radius-2xl);background:var(--surface);box-shadow:var(--shadow-soft)}
+.student-reports-tools{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:14px;padding-bottom:15px;border-bottom:1px solid var(--border-subtle)}
+.student-reports-tools label{display:grid;gap:8px;flex:1 1 210px;max-width:320px;font:var(--type-label)}
+.student-reports-tools select{width:100%;min-height:44px;padding:9px 14px;border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:var(--surface-neutral);color:var(--content)}
+.student-reports-tools button,.student-reports-feedback button,.student-reports-pagination button{min-height:44px;padding:10px 16px;border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:var(--surface-accent);color:var(--action-primary);font:var(--type-button);cursor:pointer}
+.student-reports-tools button:disabled,.student-reports-pagination button:disabled{opacity:.55;cursor:not-allowed}
+.student-reports-cards{display:grid;gap:14px}
+.student-report-card{display:grid;gap:16px;padding:clamp(18px,2vw,26px);border:1px solid var(--border-subtle);border-left:4px solid var(--action-primary);border-radius:var(--radius-xl);background:var(--surface-neutral)}
+.student-report-card[data-status='RESOLVED']{border-left-color:var(--status-success)}
+.student-report-card[data-status='IN_REVIEW']{border-left-color:var(--action-primary)}
+.student-report-card[data-status='PENDING']{border-left-color:var(--status-warning)}
+.student-report-card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.student-report-reference{max-width:100%;color:var(--text-secondary);font:var(--type-label);overflow-wrap:anywhere}
+.student-report-badge{display:inline-flex;align-items:center;min-height:28px;padding:5px 12px;border-radius:var(--radius-full);background:var(--surface-accent);color:var(--action-primary);font:var(--type-label);font-weight:700}
+.student-report-card[data-status='RESOLVED'] .student-report-badge{background:var(--status-success-bg);color:var(--status-success)}
+.student-report-card[data-status='PENDING'] .student-report-badge{background:var(--status-warning-bg);color:var(--status-warning)}
+.student-report-card h3{font:700 clamp(18px,2vw,24px)/1.3 var(--font-brand);overflow-wrap:anywhere}
+.student-report-message{color:var(--text-secondary);line-height:1.65}
+.student-report-dates{display:flex;flex-wrap:wrap;gap:14px;padding-top:13px;border-top:1px solid var(--border-subtle)}
+.student-report-dates div{display:grid;flex:1 1 170px;gap:5px;min-width:0}
+.student-report-dates dt{color:var(--text-secondary);font:var(--type-label)}
+.student-report-dates dd{color:var(--content);font:var(--type-secondary);font-variant-numeric:tabular-nums}
+.student-reports-pagination{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-top:12px;border-top:1px solid var(--border-subtle)}
+.student-reports-feedback{display:grid;justify-items:start;gap:12px;padding:22px;border-radius:var(--radius-xl);background:var(--surface-neutral);color:var(--text-secondary)}
+.student-reports-page :is(a,button,select):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(width < 550px){.student-reports-new,.student-reports-tools button{width:100%}.student-reports-tools label{max-width:none}.student-reports-pagination{justify-content:center}}
