@@ -27,6 +27,32 @@ test('Práctica importa una postura revisada y se abstiene al cambiar a una letr
   expect(hook.result.current.result).toMatchObject({ reason: 'UNSUPPORTED_HAND', label: null });
 });
 
+test('el laboratorio conserva la inferencia libre y comprueba cobertura para la letra y mano del intento', async () => {
+  const records = syntheticDataset();
+  const { model } = trainLsvModel({ records, sources: [] }, ['A', 'NONE'], 'static');
+  const hook = renderHook(() => useLocalModel({ lab: true }), {
+    wrapper: RecognitionModelProvider,
+  });
+  await load(hook, model);
+  const frames = records[0].frames;
+  act(() => hook.result.current.predict(frames, null, 'P'));
+  expect(hook.result.current.result).toMatchObject({ reason: 'UNSUPPORTED_HAND', label: null });
+  act(() =>
+    hook.result.current.predict(
+      frames.map((f) => ({ ...f, hand: 'Left' })),
+      null,
+      'A',
+    ),
+  );
+  expect(hook.result.current.result).toMatchObject({
+    reason: 'UNSUPPORTED_HAND',
+    hand: 'Left',
+    label: null,
+  });
+  act(() => hook.result.current.predict(frames));
+  expect(hook.result.current.result).toMatchObject({ reason: 'CANDIDATE', label: 'A' });
+});
+
 test('un artefacto importado en el laboratorio no activa la demostración de práctica', async () => {
   const request = vi.fn();
   vi.stubGlobal('fetch', request);

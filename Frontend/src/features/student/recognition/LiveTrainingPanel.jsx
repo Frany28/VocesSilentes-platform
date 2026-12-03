@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CameraView } from './CameraView.jsx';
-import { ManualReference } from './ManualReference.jsx';
+import { TrainingLetterReference } from './TrainingLetterReference.jsx';
+import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { TrainingCapture } from './TrainingCapture.jsx';
 import { ModelInference } from './ModelInference.jsx';
 import { useLocalModel } from './use-local-model.js';
@@ -19,15 +20,11 @@ export function LiveTrainingPanel({ camera, capture, collection }) {
   return (
     <div className="education-card camera-reference-grid">
       <div className="flex min-w-0 flex-col gap-4">
-        {letter === 'NONE' ? (
-          <p className="text-muted">
-            NONE · postura o transición real revisada con una mano visible.
-          </p>
-        ) : (
-          <ManualReference letter={letter} compact laboratory />
-        )}
+        <TrainingLetterReference letter={letter} />
         <CameraView camera={camera} />
-        {camera.state === 'live' && <DetectionStatus camera={camera} />}
+        {camera.state === 'live' && (
+          <DetectionStatus camera={camera} motion={LSV_MOTION_LETTERS.includes(letter)} />
+        )}
         {isLocalExperiment() && <CameraDiagnostics camera={camera} />}
         <ModelInference
           operation={operation}

@@ -16,6 +16,8 @@ test('importa una consonante temporal como pendiente y no la aprueba por tener g
   const select = screen.getByLabelText('Etiqueta de la muestra');
   expect([...select.options].map((option) => option.value)).toEqual(LSV_LABELS);
   await userEvent.selectOptions(select, 'Ñ');
+  expect(screen.getByRole('img', { name: /referencia de la letra Ñ/ })).toBeVisible();
+  expect(screen.queryByRole('img', { name: /referencia de la letra A/ })).toBeNull();
   expect(screen.getByText(/Registra la ejecución temporal completa/)).toHaveTextContent('Ñ');
   extract.mockResolvedValue({ frames: syntheticVideoRecording().frames, decodedFrames: 20 });
   await userEvent.click(screen.getByRole('button', { name: 'Extraer muestra del intervalo' }));

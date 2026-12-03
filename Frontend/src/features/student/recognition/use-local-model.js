@@ -54,7 +54,7 @@ export function useLocalModel({ lab = false } = {}) {
       const start = performance.now();
       const hand = observed[0].hand;
       const prediction =
-        !lab && !hasRealHandExamples(model, target, hand)
+        (!lab || target) && !hasRealHandExamples(model, target, hand)
           ? { label: null, reason: 'UNSUPPORTED_HAND' }
           : predictSequence(model, sequenceFeatures(observed), hand);
       const inferenceMs = performance.now() - start;

@@ -1,5 +1,6 @@
 ﻿import { Button } from '../../../components/ui/Button.jsx';
 import { TrainingSampleFields } from './TrainingSampleFields.jsx';
+import { TrainingLetterReference } from './TrainingLetterReference.jsx';
 import { VideoSourceFields } from './VideoSourceFields.jsx';
 import { VideoIntervalFields } from './VideoIntervalFields.jsx';
 import { useVideoAnnotation } from './use-video-annotation.js';
@@ -40,6 +41,7 @@ export function VideoAnnotation({ asset, operation, duration, labels }) {
         disabled={operation.pending}
         onChange={annotation.changeMetadata}
       />
+      <TrainingLetterReference letter={metadata.label} />
       <VideoSourceFields
         source={source}
         disabled={operation.pending}

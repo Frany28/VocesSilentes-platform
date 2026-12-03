@@ -344,6 +344,11 @@ incertidumbre y mantienen la navegación voluntaria. Una secuencia congelada no 
 requieren movimiento. El laboratorio muestra la cobertura de las 27 letras por mano, incluidas las
 que carecen de muestras, y diferencia un modelo disponible de uno habilitado en la sesión.
 
+En captura y anotación de video, el laboratorio utiliza la ficha publicada de la etiqueta elegida
+y describe la orientación del dibujo original. Un desplegable recoge las diferencias observadas
+con la lámina de Mérida. Para J, Ñ y Z se solicita una ejecución completa. La lateralidad del
+intento procede de los fotogramas capturados. [Inventario de las 27 referencias](lsv-manuales-abecedario.md).
+
 El laboratorio guarda cada lote mediante una descarga explícita del dataset LSV v2, con 21
 puntos por fotograma unimanual, tiempo original, procedencia y cobertura. Permite volver a abrir el
 lote y consultar por letra. El importador y los entrenadores comparten la validación del archivo y

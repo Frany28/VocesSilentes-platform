@@ -72,7 +72,7 @@ test('el progreso no completa con detección ni abstención y el actual se anunc
 test('el laboratorio conserva el resultado experimental y el tiempo real de inferencia', () => {
   render(
     <LabAttemptResult
-      result={{ label: 'E', frames: [{ hand: 'Right' }], inferenceMs: 4.2 }}
+      result={{ reason: 'CANDIDATE', label: 'E', frames: [{ hand: 'Right' }], inferenceMs: 4.2 }}
       target="E"
       model={{}}
       onRetry={vi.fn()}
@@ -80,5 +80,6 @@ test('el laboratorio conserva el resultado experimental y el tiempo real de infe
     />,
   );
   expect(screen.getByText('Hipótesis experimental')).toBeVisible();
+  expect(screen.getByText(/Coincidencia experimental\./)).toBeVisible();
   expect(screen.getByText(/Inferencia: 4.2 ms/)).toBeVisible();
 });
