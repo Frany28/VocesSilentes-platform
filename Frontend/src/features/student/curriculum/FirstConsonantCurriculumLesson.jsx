@@ -8,7 +8,7 @@ import {
   FirstConsonantObserve,
   FirstConsonantWelcome,
 } from './FirstConsonantLearningContent.jsx';
-import { firstConsonantSteps } from './first-consonants.js';
+import { firstConsonantSteps, firstConsonants } from './first-consonants.js';
 import { useLessonJourney } from './use-lesson-journey.js';
 import './curriculum.css';
 import './first-consonants.css';
@@ -35,6 +35,7 @@ export function FirstConsonantCurriculumLesson({
   onContinue,
   nextTitle,
   initialStep,
+  letters = firstConsonants,
 }) {
   const steps = firstConsonantSteps(lesson);
   const mappedInitial = initialStep === 'resources' ? 'explore' : initialStep;
@@ -78,10 +79,10 @@ export function FirstConsonantCurriculumLesson({
       ) : (
         <>
           <div className="journey-stage" data-step={step.type} key={step.id}>
-            {step.type === 'consonant-intro' && <FirstConsonantWelcome lesson={lesson} />}
-            {step.type === 'consonant-observe' && <FirstConsonantObserve lesson={lesson} />}
-            {step.type === 'consonant-explore' && <FirstConsonantExplore lesson={lesson} />}
-            {step.type === 'consonant-compare' && <FirstConsonantCompare lesson={lesson} />}
+            {step.type === 'consonant-intro' && <FirstConsonantWelcome lesson={lesson} letters={letters} />}
+            {step.type === 'consonant-observe' && <FirstConsonantObserve lesson={lesson} letters={letters} />}
+            {step.type === 'consonant-explore' && <FirstConsonantExplore lesson={lesson} letters={letters} />}
+            {step.type === 'consonant-compare' && <FirstConsonantCompare lesson={lesson} letters={letters} />}
           </div>
           <JourneyControls
             onBack={journey.back}
