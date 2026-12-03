@@ -1,5 +1,6 @@
 import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { attemptFailure, practiceResult } from './practice-feedback.js';
+import { vowelPracticeLetters } from './recognition-support.js';
 
 // Orden visible del recorrido de un intento; los estados de resultado comparten el último hito.
 export const cameraMilestones = Object.freeze([
@@ -84,13 +85,19 @@ export function cameraStage({ camera, attempt, operation, capture, target }) {
   if (alignment && !alignment.ready)
     return stage('aligning', 'Ajusta el encuadre', alignment.message);
   if (!operation.model || !attempt.supported)
-    return stage(
-      'observation',
-      'Mano detectada · practica por observación',
-      operation.model
-        ? `El reconocimiento de ${target} todavía no está disponible. Consulta la referencia.`
-        : 'El reconocimiento todavía no está disponible. Consulta la referencia.',
-    );
+    return vowelPracticeLetters.includes(target) && !operation.model
+      ? stage(
+          'preparing',
+          operation.demoError ? 'No se pudo preparar el reconocimiento' : 'Preparando reconocimiento',
+          operation.demoError
+            ? 'Vuelve a intentar cargar el reconocimiento de esta vocal.'
+            : 'La cámara está lista. Estamos preparando el reconocimiento de esta vocal.',
+        )
+      : stage(
+          'observation',
+          'Reconocimiento no disponible para esta letra',
+          'Puedes observar la referencia. Esta letra aún no tiene un modelo compatible.',
+        );
   return stage(
     'detected',
     'Mano detectada',
