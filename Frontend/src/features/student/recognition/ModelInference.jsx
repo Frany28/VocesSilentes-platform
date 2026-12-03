@@ -30,6 +30,10 @@ export function ModelInference({ operation, capture, camera, target, lab = false
   return (
     <section className="flex flex-col gap-4" aria-label="Modelo propio de LSV">
       <ModelStatus operation={operation} />
+      <p className="text-muted">
+        Usa estos controles para probar el modelo del laboratorio. Las muestras para entrenamiento
+        se guardan en «Recopilar una muestra».
+      </p>
       <p className="attempt-status" role="status">
         {status}
       </p>

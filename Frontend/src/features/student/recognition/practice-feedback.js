@@ -1,3 +1,5 @@
+import { abstentionAdvice, vowelPracticeLetters } from './recognition-support.js';
+
 // Mensajes confirmados reservados para una revisión competente del intento.
 // Ninguna predicción del clasificador experimental habilita CORRECT o INCORRECT.
 export const practiceMessages = Object.freeze({
@@ -43,6 +45,65 @@ export function practiceAdvice(result) {
  */
 export function practiceCandidate(result) {
   return !result.captureIssue && result.reason === 'CANDIDATE' ? (result.label ?? null) : null;
+}
+
+/**
+ * Presenta la misma evidencia en las dos composiciones educativas.
+ * @param {object} result Evidencia de captura o salida del clasificador.
+ * @param {string} [target] Letra de la práctica.
+ * @returns {{id: string, title: string, guidance: string, detail?: string, label?: string}} Mensaje.
+ */
+export function practiceResult(result, target) {
+  const label = practiceCandidate(result);
+  const vowel = vowelPracticeLetters.includes(target);
+  const kind = vowel ? 'vocal' : 'letra';
+  if (label && label === target)
+    return {
+      id: 'match',
+      label,
+      title: 'Coincidencia experimental',
+      guidance: `¡Muy bien! El modelo reconoció una coincidencia con la ${kind} ${target}.`,
+      detail: 'Resultado experimental; no constituye una validación lingüística definitiva.',
+    };
+  if (label) {
+    const candidate = vowelPracticeLetters.includes(label) && vowel ? 'vocal' : 'letra';
+    return {
+      id: 'different',
+      label,
+      title: target ? `Otra ${candidate} detectada` : 'Candidata experimental',
+      guidance: target
+        ? `El modelo identificó una posible ${candidate} distinta (${label}). Observa la referencia de la ${target} e inténtalo nuevamente.`
+        : `El modelo propuso la ${label} como candidata experimental.`,
+    };
+  }
+  const hand = { Left: 'izquierda', Right: 'derecha' }[result.hand];
+  const detail = result.captureIssue
+    ? practiceAdvice(result)
+    : result.reason === 'UNSUPPORTED_HAND'
+      ? `El modelo no tiene cobertura${target ? ` para ${target}` : ''} con ${hand ? `la mano ${hand}` : 'la mano detectada'}.`
+      : result.reason === 'CAPTURE_ERROR'
+        ? 'La captura no reunió una secuencia suficiente. Mantén una mano completa en el encuadre.'
+        : result.reason === 'ANALYSIS_ERROR'
+          ? 'No se pudo analizar la captura.'
+          : abstentionAdvice(result.reason);
+  return {
+    id: 'uncertain',
+    title: 'Resultado incierto',
+    guidance: `No pudimos reconocer la ${kind} en este intento. Ajusta la mano y vuelve a probar.`,
+    detail,
+  };
+}
+
+/**
+ * Distingue un problema de captura de un error al ejecutar el modelo.
+ * @param {object} capture Captura y evidencia disponible.
+ * @param {object} operation Operación de inferencia.
+ * @returns {object|null} Resultado de fallo para el intento actual, si existe.
+ */
+export function attemptFailure(capture, operation) {
+  if (operation.error) return { reason: 'ANALYSIS_ERROR' };
+  if (capture.error) return { reason: 'CAPTURE_ERROR', captureIssue: capture.feedback };
+  return null;
 }
 
 /**

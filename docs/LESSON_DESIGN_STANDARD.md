@@ -1,6 +1,6 @@
 # Estándar de diseño de lecciones de VocesSilentes
 
-Versión 1.10 · Actualizado el 2 de diciembre de 2026.
+Versión 1.11 · Actualizado el 2 de diciembre de 2026.
 
 > Fuente oficial para diseñar, desarrollar, modificar, revisar y mantener todas las lecciones
 > educativas de VocesSilentes.
@@ -322,12 +322,15 @@ interfaz explica permiso, estado, referencia y resultado. Solo guarda conteos de
 coincidentes o inciertos; no guarda imágenes, landmarks, secuencias, confianza ni una nota. Una
 predicción coincidente es evidencia experimental, no certificación de LSV.
 
-La práctica usa el modelo entrenado o importado y activado deliberadamente en el laboratorio para
-esa sesión. Si falta modelo o cobertura de la letra y mano observadas, la cámara conserva la
-comparación con la ficha y la navegación. El artefacto histórico de demostración no interviene en
-los intentos del estudiante. J, Ñ y Z requieren capturar el movimiento completo de manera explícita
-cuando hay cobertura. Las muestras de entrenamiento se administran en el laboratorio y quedan fuera
-del progreso académico y del almacenamiento de la lección.
+La práctica da prioridad al modelo propio activado en el laboratorio para esa sesión. En su ausencia,
+el estudiante puede activar la demostración publicada desde una vocal en Práctica o en la lección.
+La demostración cubre A, E, I, O y U con la mano derecha y carece de evaluación independiente.
+**Analizar mi seña** inicia la cuenta atrás, la captura y la clasificación local. **Intentar nuevamente**
+limpia el resultado e inicia otra captura. La demostración usa intentos explícitos. La captura
+automática de poses estáticas sigue disponible con el modelo propio. J, Ñ y Z requieren capturar el
+movimiento completo de manera explícita cuando hay cobertura. Sin modelo o si falta cobertura,
+siguen disponibles la ficha y la navegación. Las muestras de entrenamiento se administran en el
+laboratorio y quedan fuera del progreso académico y del almacenamiento de la lección.
 
 La práctica libre presenta las 27 letras de `LSV_LETTERS` en un selector visual navegable con
 teclado. Cada opción indica si el modelo activo permite reconocimiento experimental o si se
@@ -363,9 +366,10 @@ La captura de práctica admite una pérdida interior de un fotograma si se recup
 seguimiento estable dentro del intervalo permitido. Usa solo observaciones reales y conserva las
 exigencias de duración y continuidad. El laboratorio mantiene la validación estricta para sus
 muestras. Una captura con un problema de calidad se registra como incierta aunque el modelo
-proponga la vocal solicitada. Si la lateralidad observada carece de cobertura, ofrece práctica por
-observación. El panel de intento anuncia los estados en el espacio integrado y cada sesión presenta
-sus propios resultados. Consulta la [auditoría de reconocimiento de vocales](lsv-vowel-recognition.md).
+proponga la vocal solicitada. La cobertura por mano se comprueba con la lateralidad de los cuadros
+capturados. El panel de intento anuncia la coincidencia, la candidata diferente o la incertidumbre
+en el espacio integrado. Cada sesión de cámara presenta sus propios resultados. Consulta la
+[auditoría de reconocimiento de vocales](lsv-vowel-recognition.md).
 
 No agregues cámara por uniformidad. Debe corresponder al objetivo, manejar permiso o ausencia del
 dispositivo y seguir las reglas de privacidad.

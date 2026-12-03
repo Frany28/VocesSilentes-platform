@@ -165,8 +165,7 @@
   --stage-tone: var(--status-info);
 }
 .workspace-attempt[data-stage='detected'] .workspace-stage,
-.workspace-attempt[data-stage='capturing'] .workspace-stage,
-.workspace-attempt[data-stage='analyzing'] .workspace-stage {
+.workspace-attempt[data-stage='capturing'] .workspace-stage {
   --stage-tone: var(--action-primary);
 }
 .workspace-attempt[data-stage='match'] .workspace-stage {

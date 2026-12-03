@@ -7,6 +7,7 @@ import { RecognitionModelProvider } from '../features/student/recognition/Recogn
 import { cameraFixture } from './camera-fixture.js';
 import { LSV_LETTERS } from '../../../shared/lsv/labels.js';
 import { letterResource } from '../features/student/resources/letter-resources.js';
+import demoModel from '../../public/models/lsv-vowels-demo-v1.json';
 
 const factory = vi.hoisted(() => vi.fn());
 vi.mock('../features/student/recognition/hand-engine.js', () => ({ createHandEngine: factory }));
@@ -48,7 +49,7 @@ test('práctica muestra las 27 fichas autorizadas y reutiliza la cámara de la l
   expect(reference).toHaveAttribute('src', letterResource('Ñ').url);
   expect(within(picker).getByRole('radio', { name: 'Letra Ñ' })).toBeChecked();
   expect(screen.queryByRole('img', { name: /referencia de la letra A/ })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Capturar ahora' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Analizar mi seña' })).toBeNull();
   expect(fixture.getUserMedia).not.toHaveBeenCalled();
   expect(
     transport.mock.calls.every(([url, options]) => url.startsWith('/models/') && !options?.method),
@@ -64,6 +65,28 @@ test('cambiar la vocal detiene el vídeo anterior y exige activar de nuevo la c�
   expect(fixture.engine.close).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Activar cámara' })).toBeEnabled();
   expect(fixture.getUserMedia).toHaveBeenCalledTimes(1);
+});
+
+test('E puede cargar la demo de forma explícita tras un fallo, sin pedir cámara ni habilitar consonantes', async () => {
+  const { fixture, transport } = setup();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('radio', { name: 'Letra E' }));
+  expect(screen.getByRole('radio', { name: 'Letra E' })).toHaveAccessibleDescription('Observación');
+  expect(transport).not.toHaveBeenCalled();
+  await user.click(await screen.findByRole('button', { name: 'Cargar modelo de demostración' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar el modelo');
+  transport.mockResolvedValueOnce(Response.json(demoModel));
+  await user.click(screen.getByRole('button', { name: 'Cargar modelo de demostración' }));
+  expect(await screen.findByText(/mano derecha · sin evaluación independiente/)).toBeVisible();
+  expect(screen.getByRole('radio', { name: 'Letra E' })).toHaveAccessibleDescription(
+    'Experimental',
+  );
+  expect(screen.getByRole('radio', { name: 'Letra B' })).toHaveAccessibleDescription('Observación');
+  expect(fixture.getUserMedia).not.toHaveBeenCalled();
+  expect(transport).toHaveBeenLastCalledWith('/models/lsv-vowels-demo-v1.json', {
+    credentials: 'omit',
+    signal: expect.any(AbortSignal),
+  });
 });
 
 test('el detector adapta la referencia sin selector ni otra solicitud de cámara', async () => {

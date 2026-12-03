@@ -22,14 +22,18 @@ test('con modelo propio activo, la cuenta atrás, captura y análisis se complet
   const camera = fakeCamera();
   render(<Harness camera={camera} target="A" />, { wrapper: WithCollectedModel });
   await attempt(camera, 'Right');
-  expect(screen.getByRole('heading', { name: 'Predicción coincidente' })).toBeVisible();
-  expect(screen.getByText(/Esta coincidencia no certifica la ejecución/)).toBeVisible();
-  expect(screen.queryByText('¡Muy bien!')).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Coincidencia experimental' })).toBeVisible();
+  expect(screen.getByText(/no constituye una validación lingüística definitiva/)).toBeVisible();
   expect(screen.queryByText(/no califica|frames reales|Inferencia:/i)).toBeNull();
-  expect(screen.getByRole('button', { name: 'Repetir intento' })).toBeEnabled();
-  fireEvent.click(screen.getByRole('button', { name: 'Repetir intento' }));
-  expect(screen.queryByText('¡Muy bien!')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Capturar intento' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Intentar nuevamente' })).toBeEnabled();
+  vi.useFakeTimers();
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'Intentar nuevamente' }));
+    expect(screen.queryByRole('heading', { name: 'Coincidencia experimental' })).toBeNull();
+    expect(screen.getByText('Prepárate: la captura empieza en 3…')).toBeVisible();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test('sin cobertura izquierda permite repetir sin culpar al alumno ni pedir cambiar de mano', async () => {
@@ -37,8 +41,8 @@ test('sin cobertura izquierda permite repetir sin culpar al alumno ni pedir camb
   const camera = fakeCamera();
   render(<Harness camera={camera} target="A" />, { wrapper: WithCollectedModel });
   await attempt(camera, 'Left');
-  expect(screen.getByRole('heading', { name: 'Vamos paso a paso' })).toBeVisible();
-  expect(screen.getByText(/el modelo no puede reconocer letras con esa mano/)).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Resultado incierto' })).toBeVisible();
+  expect(screen.getByText(/no tiene cobertura para A con la mano izquierda/)).toBeVisible();
   expect(screen.queryByText(/entrenamiento|muestras|prototipos|mano derecha/i)).toBeNull();
   expect(screen.queryByText(/El modelo propone/)).toBeNull();
 });
@@ -48,7 +52,7 @@ test('una letra sin clasificación no descarga el modelo ni ofrece análisis', (
   vi.stubGlobal('fetch', request);
   render(<Harness camera={fakeCamera()} target="B" />, { wrapper: WithCollectedModel });
   expect(screen.getByText(/Observa la referencia y practica a tu ritmo/)).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Capturar intento' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Analizar mi seña' })).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });
 
@@ -56,8 +60,8 @@ test('una hipótesis distinta no demuestra que el alumno se equivocó', () => {
   render(
     <AttemptResult result={{ label: 'A', reason: 'CANDIDATE' }} target="E" onRetry={() => {}} />,
   );
-  expect(screen.getByRole('heading', { name: 'El modelo propuso otra vocal' })).toBeVisible();
-  expect(screen.getByText(/Estás practicando la E/)).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Otra vocal detectada' })).toBeVisible();
+  expect(screen.getByText(/Observa la referencia de la E/)).toBeVisible();
   expect(screen.queryByText(/correct/i)).toBeNull();
 });
 
@@ -68,9 +72,9 @@ test('cambiar de letra ajusta la captura según cobertura sin volver a importar 
   const view = render(<Harness key="A" camera={camera} target="A" />, {
     wrapper: WithCollectedModel,
   });
-  expect(screen.getByRole('button', { name: 'Capturar intento' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Analizar mi seña' })).toBeEnabled();
   view.rerender(<Harness key="E" camera={camera} target="E" />);
   expect(screen.getByText(/El modelo activo aún no tiene ejemplos de E/)).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Capturar intento' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Analizar mi seña' })).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });

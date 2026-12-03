@@ -20,10 +20,10 @@ test('una coincidencia experimental no declara logro ni avanza sola; navegación
         onReference={reference}
       />,
     );
-    expect(screen.getByRole('heading', { name: 'Predicción coincidente' })).toBeVisible();
-    expect(screen.getByText(/modelo propuso la E/)).toBeVisible();
-    expect(screen.getByText(/no certifica la ejecución/)).toBeVisible();
-    expect(screen.queryByText(/logrado|¡Muy bien!|correctamente/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Coincidencia experimental' })).toBeVisible();
+    expect(screen.getByText(/modelo reconoció una coincidencia con la vocal E/)).toBeVisible();
+    expect(screen.getByText(/no constituye una validación lingüística definitiva/)).toBeVisible();
+    expect(screen.queryByText(/logrado|correctamente/)).toBeNull();
     expect(screen.queryByText(/Inferencia:|no califica/i)).toBeNull();
     act(() => vi.advanceTimersByTime(5000));
     expect(next).not.toHaveBeenCalled();
@@ -37,9 +37,9 @@ test('una coincidencia experimental no declara logro ni avanza sola; navegación
 });
 
 test.each([
-  [{ label: 'A', reason: 'CANDIDATE' }, /modelo propuso la A/],
+  [{ label: 'A', reason: 'CANDIDATE' }, /posible vocal distinta \(A\)/],
   [{ label: 'A', reason: 'CANDIDATE', captureIssue: 'NO_HAND' }, /No podemos ver tu mano/],
-  [{ label: null, reason: 'UNSUPPORTED_HAND' }, /La cámara detectó tu mano/],
+  [{ label: null, reason: 'UNSUPPORTED_HAND' }, /no tiene cobertura para E con la mano detectada/],
   [{ label: null, reason: 'AMBIGUOUS' }, /se parece a varias letras/],
   [{ label: null, reason: 'OUT_OF_DISTRIBUTION' }, /no se parece a los ejemplos del modelo/],
   [{ label: null, reason: 'MOTION_REQUIRED' }, /Registra el movimiento completo/],
@@ -52,7 +52,7 @@ test.each([
     screen.queryByText(/entrenamiento|prototipo|muestras|dataset|incorrect|dedos/i),
   ).toBeNull();
   expect(screen.queryByText('¡Muy bien!')).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Repetir intento' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Intentar nuevamente' }));
   expect(retry).toHaveBeenCalledTimes(1);
 });
 

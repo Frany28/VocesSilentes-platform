@@ -3,6 +3,7 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { cameraMilestones, cameraStage } from './camera-stage.js';
 import { CameraControls } from './CameraControls.jsx';
 import { DetectionStatus } from './DetectionStatus.jsx';
+import { PracticeDemoControl } from './PracticeDemoControl.jsx';
 import './workspace-attempt.css';
 
 const resultStages = new Set(['match', 'different', 'uncertain']);
@@ -33,11 +34,6 @@ export function WorkspaceAttempt({
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     panel.current?.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'instant' : 'smooth' });
   }, [showsResult]);
-  const retry = () => {
-    operation.clear();
-    capture.clear();
-    attempt.automatic.rearm();
-  };
   return (
     <section
       ref={panel}
@@ -69,33 +65,23 @@ export function WorkspaceAttempt({
           <div>
             <h3>{current.title}</h3>
             <p>{current.guidance}</p>
+            {current.detail && <p>{current.detail}</p>}
           </div>
         </div>
       </div>
-      {camera.state === 'live' && (camera.hands === 2 || current.id === 'observation') && (
-        <DetectionStatus camera={camera} />
-      )}
+      {camera.state === 'live' && <DetectionStatus camera={camera} announce={false} />}
+      <PracticeDemoControl operation={operation} target={target} />
       <div className="workspace-actions">
-        {showsResult && (
-          <Button icon={null} disabled={!attempt.live || attempt.busy} onClick={retry}>
-            Repetir intento
+        {attempt.live && attempt.supported && operation.model && (
+          <Button
+            icon={null}
+            loading={attempt.busy}
+            loadingLabel="Capturando para analizar…"
+            onClick={attempt.manual}
+          >
+            {showsResult ? 'Intentar nuevamente' : 'Analizar mi seña'}
           </Button>
         )}
-        {!showsResult &&
-          attempt.live &&
-          attempt.supported &&
-          !attempt.handUnsupported &&
-          operation.model && (
-            <Button
-              variant="secondary"
-              icon={null}
-              loading={attempt.busy}
-              loadingLabel="Capturando…"
-              onClick={attempt.manual}
-            >
-              Capturar ahora
-            </Button>
-          )}
         {showsResult && onReference && (
           <Button variant="secondary" icon={null} onClick={onReference}>
             Ver referencia

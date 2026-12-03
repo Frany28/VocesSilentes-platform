@@ -50,8 +50,9 @@ El [inventario histórico](lsv-alphabet-audit.md) contó A×2, E×2, I×2, O×1,
 todas con mano derecha. Registró otros rótulos de video sin ejecuciones de entrenamiento para las
 22 consonantes, incluida Ñ. Esta vez solo se comprobó la presencia de los nueve prototipos
 normalizados de `Frontend/public/models/lsv-vowels-demo-v1.json`. El modelo contiene características
-derivadas y carece de capturas originales, participantes y particiones. La práctica estudiantil ya
-no lo solicita ni lo utiliza. El material histórico y sus créditos se conservan.
+derivadas y carece de capturas originales, participantes y particiones. El estudiante puede
+activarlo explícitamente para practicar las vocales con la mano derecha. Sus hipótesis no se usan
+para calificar ni convierten el artefacto en un dataset. El material histórico y sus créditos se conservan.
 
 ### Primera captura y respaldo del piloto
 

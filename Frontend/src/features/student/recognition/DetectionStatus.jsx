@@ -3,10 +3,10 @@ import { practiceMessages } from './practice-feedback.js';
 
 /**
  * Muestra detección observable sin exponer cobertura ni atribuir aciertos a la detección.
- * @param {{camera: object, expectedHands?: number}} props Estado y modalidad.
+ * @param {{camera: object, expectedHands?: number, announce?: boolean}} props Estado y modalidad.
  * @returns {import('react').ReactElement} Detección visible e indicaciones de encuadre.
  */
-export function DetectionStatus({ camera, expectedHands = 1 }) {
+export function DetectionStatus({ camera, expectedHands = 1, announce = true }) {
   const detection = camera.detection;
   const count = camera.state === 'live' ? (detection?.count ?? camera.hands) : 0;
   let message = 'Activa la cámara cuando estés listo.';
@@ -25,7 +25,7 @@ export function DetectionStatus({ camera, expectedHands = 1 }) {
     <div className="flex min-w-0 flex-col gap-3">
       <p
         className="detection-status"
-        role="status"
+        role={announce ? 'status' : undefined}
         data-hands={count}
         data-hand={detection?.singleHand ?? undefined}
         data-stable={Boolean(detection?.stable)}

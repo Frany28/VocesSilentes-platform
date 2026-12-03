@@ -13,7 +13,7 @@ const CameraExercise = lazy(() =>
 export function CameraPracticeLoader(props) {
   return (
     <Suspense fallback={<DataFeedback kind="loading" />}>
-      <CameraExercise {...props} />
+      <CameraExercise key={props.letter} {...props} />
     </Suspense>
   );
 }

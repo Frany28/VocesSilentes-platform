@@ -6,15 +6,24 @@ import { validateFrames } from '../../../../../shared/lsv/recording.js';
 import { assertModelUsage } from './model-usage.js';
 import { captureFeedback } from './capture-feedback.js';
 import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
+import { practiceModel } from './recognition-support.js';
+import { hasRealHandExamples } from './practice-hand-support.js';
 
 /**
- * Usa el modelo activado en esta sesión. Los artefactos históricos de demostración quedan fuera de la práctica.
+ * Usa el modelo propio de la sesión o la demostración activada explícitamente para práctica.
  * @param {{lab?: boolean}} [options] Permite examinar modelos históricos en el laboratorio.
  * @returns {object} Modelo, error, hipótesis local y lectura deliberada de JSON; no usa servicios externos.
  */
 export function useLocalModel({ lab = false } = {}) {
-  const { model: active, importModel } = useContext(RecognitionModelContext);
-  const model = active?.usage === 'EDUCATIONAL_DEMONSTRATION' && !lab ? null : active;
+  const {
+    model: active,
+    importModel,
+    demo,
+    loadDemo,
+    demoLoading,
+    demoError,
+  } = useContext(RecognitionModelContext);
+  const model = lab ? active : practiceModel(active, demo);
   const [analysis, setAnalysis] = useState(null);
   const result = analysis?.model === model ? (analysis?.result ?? null) : null;
   const [error, setError] = useState('');
@@ -43,7 +52,11 @@ export function useLocalModel({ lab = false } = {}) {
       assertModelUsage(model);
       const observed = validateFrames(frames);
       const start = performance.now();
-      const prediction = predictSequence(model, sequenceFeatures(observed), observed[0].hand);
+      const hand = observed[0].hand;
+      const prediction =
+        !lab && !hasRealHandExamples(model, target, hand)
+          ? { label: null, reason: 'UNSUPPORTED_HAND' }
+          : predictSequence(model, sequenceFeatures(observed), hand);
       const inferenceMs = performance.now() - start;
       const feedback = captureFeedback(sequence);
       const motion =
@@ -52,6 +65,7 @@ export function useLocalModel({ lab = false } = {}) {
         model,
         result: {
           ...prediction,
+          hand,
           inferenceMs,
           frames,
           sequence: sequence ?? null,
@@ -64,10 +78,16 @@ export function useLocalModel({ lab = false } = {}) {
   };
   return {
     model,
+    loadDemo,
+    demoLoading,
+    demoError,
     result,
     error,
     load,
     predict,
-    clear: () => setAnalysis(null),
+    clear: () => {
+      setAnalysis(null);
+      setError('');
+    },
   };
 }

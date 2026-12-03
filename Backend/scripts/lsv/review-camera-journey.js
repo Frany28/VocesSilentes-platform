@@ -9,6 +9,34 @@ import { readLabDatasetSamples } from '../../../shared/lsv/lab-dataset.js';
 
 const sampleInput = '[aria-label="Muestras recopiladas"] input[accept=".json,application/json"]';
 
+async function reviewPublishedVowelAttempt(page) {
+  await page.navigate('/student/practice');
+  await page.wait('document.querySelector(\'.sign-practice-option[data-letter="E"] input\')');
+  await page.evaluate(
+    'document.querySelector(\'.sign-practice-option[data-letter="E"] input\').click()',
+  );
+  await page.wait('document.querySelector(".camera-target")?.textContent.includes("E")');
+  await page.wait('document.querySelector(".manual-reference img")?.naturalWidth > 0');
+  assert.equal(await page.evaluate('window.__cameraReview.demoRequests'), 0);
+  await page.click('Cargar modelo de demostración');
+  await page.wait('document.body.textContent.includes("Modelo de demostración · vocales")');
+  assert.equal(await page.evaluate('window.__cameraReview.demoRequests'), 1);
+  assert.equal(await page.evaluate('window.__cameraReview.calls'), 0);
+  await page.click('Activar cámara');
+  await page.wait('document.querySelector(\'.detection-status[data-hands="0"]\')');
+  await page.click('Analizar mi seña');
+  await page.wait('document.querySelector(\'.workspace-attempt[data-stage="capturing"]\')');
+  await page.wait('document.querySelector(\'.workspace-attempt[data-stage="uncertain"]\')');
+  await page.click('Intentar nuevamente');
+  await page.wait('document.querySelector(\'.workspace-attempt[data-stage="capturing"]\')');
+  assert.equal(
+    await page.evaluate('document.body.textContent.includes("Resultado incierto")'),
+    false,
+  );
+  await page.click('Detener cámara');
+  assert.equal(await page.evaluate('window.__cameraReview.learningWrites'), 0);
+}
+
 /**
  * Revisa cámara desde una letra, cierre al avanzar, captura sin manos y worker matemático con fixture identificado.
  * @param {{page: object, browser: object, results: object, output: string}} context Navegador sintético y servicios aislados.
@@ -134,7 +162,7 @@ export async function reviewCameraJourney({ page, browser, results, output }) {
     ['A', 'Ñ'],
   );
   await page.click('Activar cámara');
-  await page.wait('document.body.textContent.includes("Capturar ahora")');
+  await page.wait('document.body.textContent.includes("Analizar mi seña")');
   await page.evaluate(
     `document.querySelector('.sign-practice-option[data-letter="Ñ"] input').click()`,
   );
@@ -144,13 +172,17 @@ export async function reviewCameraJourney({ page, browser, results, output }) {
     true,
   );
   await page.click('Activar cámara');
-  await page.wait('document.body.textContent.includes("Capturar ahora")');
+  await page.wait('document.body.textContent.includes("Analizar mi seña")');
   await page.evaluate(
     `document.querySelector('.sign-practice-option[data-letter="E"] input').click()`,
   );
   await page.wait('document.body.textContent.includes("Letra E · Práctica por observación")');
-  assert.equal(await page.evaluate('document.body.textContent.includes("Capturar ahora")'), false);
+  assert.equal(
+    await page.evaluate('document.body.textContent.includes("Analizar mi seña")'),
+    false,
+  );
   assert.equal(await page.evaluate('window.__cameraReview.demoRequests'), 0);
+  await reviewPublishedVowelAttempt(page);
   results.journey = {
     lessonCamera: true,
     recoveredAfterDeniedPermission: true,
@@ -166,5 +198,6 @@ export async function reviewCameraJourney({ page, browser, results, output }) {
     fullAlphabetPickerAndCoverage: true,
     motionLetterUsesManualCapture: true,
     datasetV2RoundTrip: true,
+    publishedVowelDemoExplicitAndRetry: true,
   };
 }

@@ -7,10 +7,11 @@ const hands = ['Left', 'Right'];
  * @param {object|null} model Modelo de práctica, si existe.
  * @param {string|undefined} letter Letra solicitada o cualquier clase si no hay objetivo.
  * @param {string} hand Lateralidad observada.
+ * @param {{allowDemo?: boolean}} [options] Incluye la demo solo en la práctica que la activó.
  * @returns {boolean} Cobertura operativa, independiente de la exactitud.
  */
-export function hasAlphabetExamples(model, letter, hand) {
-  if (!model || model.usage === 'EDUCATIONAL_DEMONSTRATION') return false;
+export function hasAlphabetExamples(model, letter, hand, { allowDemo = false } = {}) {
+  if (!model || (model.usage === 'EDUCATIONAL_DEMONSTRATION' && !allowDemo)) return false;
   const examples =
     model.augmentation || model.augmentedAudit?.length
       ? (model.sampleAudit ?? []).filter((sample) => sample.sampleKind === 'REAL')

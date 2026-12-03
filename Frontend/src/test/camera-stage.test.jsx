@@ -25,7 +25,6 @@ function sources({ camera = {}, attempt = {}, operation = {}, capture = {} } = {
       supported: true,
       shown: false,
       countdown: { count: null },
-      automatic: { rearm: vi.fn() },
       manual: vi.fn(),
       ...attempt,
     },
@@ -47,7 +46,6 @@ test.each([
   ['searching', sources()],
   ['detected', sources({ camera: { hands: 1 } })],
   ['capturing', sources({ attempt: { busy: true, countdown: { count: 2 } } })],
-  ['analyzing', sources({ capture: { frames: [{}] } })],
   ['match', shown({ reason: 'CANDIDATE', label: 'E' })],
   ['different', shown({ reason: 'CANDIDATE', label: 'A' })],
   ['uncertain', shown({ reason: 'AMBIGUOUS', label: null })],
@@ -59,14 +57,15 @@ test.each([
 
 test('una coincidencia se presenta como salida experimental, no como certificación', () => {
   const stage = cameraStage(shown({ reason: 'CANDIDATE', label: 'E' }));
-  expect(stage.title).toBe('Predicción coincidente');
-  expect(stage.guidance).toMatch(/no certifica/);
+  expect(stage.title).toBe('Coincidencia experimental');
+  expect(stage.guidance).toMatch(/coincidencia con la vocal E/);
+  expect(stage.detail).toMatch(/no constituye una validación lingüística definitiva/);
   const issue = cameraStage(
     shown({ reason: 'CANDIDATE', label: 'E', captureIssue: 'RAPID_MOVEMENT' }),
   );
-  expect(issue.title).toBe('Captura insuficiente');
+  expect(issue.title).toBe('Resultado incierto');
   expect(cameraStage(shown({ reason: 'OUT_OF_DISTRIBUTION' })).guidance).toMatch(
-    /no tiene evidencia suficiente/,
+    /No pudimos reconocer la vocal/,
   );
 });
 
@@ -75,13 +74,11 @@ test('el panel muestra estado, etapa actual y acciones de repetición junto a la
   const input = shown({ reason: 'CANDIDATE', label: 'A' });
   const reference = vi.fn();
   render(<WorkspaceAttempt {...input} onReference={reference} />);
-  expect(screen.getByRole('status')).toHaveTextContent('El modelo propuso la A');
-  expect(screen.getByRole('status')).toHaveTextContent('Practicas la E');
+  expect(screen.getByRole('status')).toHaveTextContent('Otra vocal detectada');
+  expect(screen.getByRole('status')).toHaveTextContent('Observa la referencia de la E');
   expect(screen.getByText('Resultado')).toHaveAttribute('aria-current', 'step');
-  await user.click(screen.getByRole('button', { name: 'Repetir intento' }));
-  expect(input.operation.clear).toHaveBeenCalled();
-  expect(input.capture.clear).toHaveBeenCalled();
-  expect(input.attempt.automatic.rearm).toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Intentar nuevamente' }));
+  expect(input.attempt.manual).toHaveBeenCalledTimes(1);
   await user.click(screen.getByRole('button', { name: 'Ver referencia' }));
   expect(reference).toHaveBeenCalled();
 });
@@ -90,8 +87,8 @@ test('sin mano visible orienta el encuadre y ofrece capturar manualmente', () =>
   render(<WorkspaceAttempt {...sources()} />);
   expect(screen.getByRole('status')).toHaveTextContent('Buscando tu mano');
   expect(screen.getByText('Mano')).toHaveAttribute('aria-current', 'step');
-  expect(screen.getByRole('button', { name: 'Capturar ahora' })).toBeEnabled();
-  expect(screen.queryByRole('button', { name: 'Repetir intento' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Analizar mi seña' })).toBeEnabled();
+  expect(screen.queryByRole('button', { name: 'Intentar nuevamente' })).toBeNull();
 });
 
 test('con la cámara apagada el panel ofrece activarla junto al estado', async () => {

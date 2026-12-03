@@ -14,8 +14,8 @@ export function VowelLearningStep({ step, onContinue }) {
     return (
       <div className="education-card flex min-w-0 flex-col gap-4">
         <p className="text-muted">
-          Pon en práctica la vocal {step.letter}. Espera a que se detecte una mano, captura tres
-          segundos y analiza el intento. Puedes repetir o continuar sin usar cámara.
+          Pon en práctica la vocal {step.letter}. Forma la seña y pulsa «Analizar mi seña» cuando
+          detecte tu mano. Puedes repetir o continuar sin usar cámara.
         </p>
         <CameraPracticeLoader letter={step.letter} onContinue={onContinue} />
       </div>

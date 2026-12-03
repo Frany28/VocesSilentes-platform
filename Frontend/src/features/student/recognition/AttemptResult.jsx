@@ -1,6 +1,5 @@
 import { Button } from '../../../components/ui/Button.jsx';
-import { practiceAdvice, practiceCandidate, practiceOutcome } from './practice-feedback.js';
-import { abstentionAdvice, vowelPracticeLetters } from './recognition-support.js';
+import { practiceOutcome, practiceResult } from './practice-feedback.js';
 import { useEffect, useRef } from 'react';
 import './practice-result.css';
 
@@ -18,15 +17,7 @@ export function AttemptResult({
   disabled = false,
   onContinue,
 }) {
-  const candidate = practiceCandidate(result);
-  const matches = candidate && candidate === target;
-  const kind =
-    vowelPracticeLetters.includes(target) && vowelPracticeLetters.includes(candidate)
-      ? 'vocal'
-      : 'letra';
-  const otherVowel = target
-    ? ` Estás practicando la ${target}. Consulta la ficha si está disponible y vuelve a intentarlo.`
-    : '';
+  const feedback = practiceResult(result, target);
   const panel = useRef(null);
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -36,35 +27,20 @@ export function AttemptResult({
     <section
       ref={panel}
       className="practice-result"
-      data-outcome={candidate ? 'candidate' : 'retry'}
+      data-outcome={feedback.label ? 'candidate' : 'retry'}
       data-feedback={practiceOutcome(result)}
       aria-label="Resultado de tu práctica"
     >
       <div className="practice-result-message" role="status" aria-live="polite" aria-atomic="true">
         <div className="practice-result-heading">
-          <h3>
-            {matches
-              ? 'Predicción coincidente'
-              : candidate
-                ? `El modelo propuso otra ${kind}`
-                : 'Vamos paso a paso'}
-          </h3>
+          <h3>{feedback.title}</h3>
         </div>
-        <p>
-          {matches
-            ? `El modelo propuso la ${candidate}, igual a la ${kind} solicitada. Esta coincidencia no certifica la ejecución.`
-            : candidate
-              ? `El modelo propuso la ${candidate}.${otherVowel}`
-              : result.reason === 'UNSUPPORTED_HAND' && !result.captureIssue
-                ? 'La cámara detectó tu mano, pero el modelo no puede reconocer letras con esa mano.'
-                : result.captureIssue
-                  ? practiceAdvice(result)
-                  : abstentionAdvice(result.reason)}
-        </p>
+        <p>{feedback.guidance}</p>
+        {feedback.detail && <p>{feedback.detail}</p>}
       </div>
       <div className="practice-result-actions">
         <Button variant="secondary" icon={null} disabled={disabled} onClick={onRetry}>
-          Repetir intento
+          Intentar nuevamente
         </Button>
         {onReference && (
           <Button variant="secondary" icon={null} onClick={onReference}>

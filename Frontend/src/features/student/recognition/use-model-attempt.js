@@ -13,7 +13,10 @@ import { useEffect } from 'react';
  */
 export function useModelAttempt({ operation, capture, camera, target, lab }) {
   const auto = !lab;
-  const handsFree = auto && !LSV_MOTION_LETTERS.includes(target);
+  const handsFree =
+    auto &&
+    operation.model?.usage !== 'EDUCATIONAL_DEMONSTRATION' &&
+    !LSV_MOTION_LETTERS.includes(target);
   const countdown = useCaptureCountdown();
   const { subscribe } = camera;
   const { cancel } = countdown;
@@ -34,9 +37,12 @@ export function useModelAttempt({ operation, capture, camera, target, lab }) {
     camera.hand &&
     !hasRealHandExamples(operation.model, target, camera.hand),
   );
-  const capturing = (after) => {
+  const clear = () => {
     operation.clear();
     capture.clear();
+  };
+  const capturing = (after) => {
+    clear();
     capture.capture(
       operation.model
         ? (frames, sequence) => operation.predict(frames, sequence, target)
@@ -51,18 +57,27 @@ export function useModelAttempt({ operation, capture, camera, target, lab }) {
   });
   return {
     auto,
+    handsFree,
     countdown,
     busy,
     live,
     sameSession,
     supported,
+    hand: camera.hand,
     handUnsupported,
     automatic,
     manual: () => {
-      if (live && !busy && supported && !handUnsupported && (!auto || operation.model))
-        countdown.start(() => capturing());
+      if (!live || busy || !supported || (auto && !operation.model)) return;
+      clear();
+      if (handsFree) automatic.pauseUntilReposition();
+      countdown.start(() => capturing());
     },
-    shown: sameSession && operation.result && operation.result.frames === capture.frames,
+    shown:
+      live &&
+      !busy &&
+      sameSession &&
+      operation.result &&
+      operation.result.frames === capture.frames,
     status: attemptStatus({
       ...countdown,
       ...capture,

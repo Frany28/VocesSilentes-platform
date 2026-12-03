@@ -1,7 +1,17 @@
-/**
- * Vocales del recorrido educativo, independientes de la cobertura del modelo activo.
- */
+import { hasRealHandExamples } from './practice-hand-support.js';
+
+/** Vocales del recorrido educativo, independientes de la cobertura del modelo activo. */
 export const vowelPracticeLetters = Object.freeze(['A', 'E', 'I', 'O', 'U']);
+
+/**
+ * El modelo propio tiene prioridad. La demo se habilita desde el panel de práctica.
+ * @param {object|null} active Modelo activado en el laboratorio.
+ * @param {object|null} demo Demostración activada para practicar.
+ * @returns {object|null} Modelo del intento en la práctica actual.
+ */
+export function practiceModel(active, demo) {
+  return active && active.usage !== 'EDUCATIONAL_DEMONSTRATION' ? active : (demo ?? null);
+}
 
 /**
  * Indica si existe clasificación experimental para una letra objetivo.
@@ -44,4 +54,3 @@ export function abstentionAdvice(reason) {
     }[reason] ?? 'El modelo no tiene suficiente evidencia para este intento. Repite la captura.'
   );
 }
-import { hasRealHandExamples } from './practice-hand-support.js';

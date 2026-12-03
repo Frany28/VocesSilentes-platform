@@ -4,6 +4,12 @@ Esta revisión parte de `542ad0d`. Mejora la continuidad de la captura de práct
 de la cámara y la coherencia de la retroalimentación. La validación lingüística de A, E, I, O y U
 sigue pendiente de una evaluación con personas y muestras LSV revisadas.
 
+La demostración publicada se puede activar desde el panel de una vocal. Antes de activarla, la
+detección de manos puede funcionar sin modelo de letras. El botón **Analizar mi seña** inicia la
+captura y el intento queda visible como coincidencia experimental, candidata diferente o resultado
+incierto. La cobertura se comprueba con la mano observada durante la captura. E tiene dos
+prototipos derechos en el artefacto y cero izquierdos. Los pesos y umbrales se conservan.
+
 ## Arquitectura y línea base
 
 | Capa                  | Componentes auditados                                                                                                                               | Comportamiento                                                                                                                                                                               |

@@ -12,7 +12,7 @@ const REST_MS = 600; // mano fuera de posición para preparar otro intento
  * @param {{state: string, subscribe: Function}} camera Controlador de useHandCamera.
  * @param {{enabled: boolean, onTrigger: Function}} options Si puede disparar y acción automática,
  * que recibe la marca de tiempo del frame que la dispara.
- * @returns {{phase: 'waiting'|'holding'|'rest', rearm: Function}} Fase para mostrar y rearme manual.
+ * @returns {{phase: 'waiting'|'holding'|'rest', pauseUntilReposition: Function}} Fase y pausa tras una captura manual.
  */
 export function useAutoCapture(camera, { enabled, onTrigger }) {
   const [phase, setPhase] = useState('waiting');
@@ -69,10 +69,11 @@ export function useAutoCapture(camera, { enabled, onTrigger }) {
       trigger.current(now);
     });
   }, [enabled, subscribe]);
-  const rearm = () => {
-    armed.current = true;
+  const pauseUntilReposition = () => {
+    armed.current = false;
+    since.current = null;
     away.current = null;
-    setPhase('waiting');
+    setPhase('rest');
   };
-  return { phase, rearm };
+  return { phase, pauseUntilReposition };
 }

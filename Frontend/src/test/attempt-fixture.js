@@ -47,7 +47,7 @@ export function fakeCamera() {
 export async function attempt(camera, hand) {
   vi.useFakeTimers();
   try {
-    fireEvent.click(screen.getByRole('button', { name: 'Capturar intento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Analizar mi seña' }));
     expect(screen.getByText('Prepárate: la captura empieza en 3…')).toBeVisible();
     act(() => vi.advanceTimersByTime(3000));
     expect(screen.getByText('Capturando… realiza la seña dentro del encuadre.')).toBeVisible();

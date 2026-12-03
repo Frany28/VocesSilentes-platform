@@ -6,7 +6,7 @@ import { CameraPracticeLoader } from '../recognition/CameraPracticeLoader.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { LSV_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { letterResource } from '../resources/letter-resources.js';
-import { recognitionSupports } from '../recognition/recognition-support.js';
+import { practiceModel, recognitionSupports } from '../recognition/recognition-support.js';
 import { vowelGuides } from '../curriculum/vowel-lesson.js';
 import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 import { PracticeLetterPicker } from './PracticeLetterPicker.jsx';
@@ -20,7 +20,7 @@ import './sign-practice.css';
  * @returns {import('react').ReactElement} Selector de imágenes y práctica local; cámara solo por acción explícita.
  */
 export function SignPracticeWorkspace() {
-  const { referenceHand, model } = useContext(RecognitionModelContext);
+  const { referenceHand, model, demo } = useContext(RecognitionModelContext);
   const student = useContext(StudentContext);
   const [letter, setLetter] = useState(LSV_LETTERS[0]);
   const [completed, setCompleted] = useState([]);
@@ -36,7 +36,7 @@ export function SignPracticeWorkspace() {
       ? studentLessonCopy(hint)
       : 'Fíjate en la orientación de la mano y en la posición de los dedos en la ficha.');
   const resource = letterResource(letter);
-  const canRecognize = (value) => recognitionSupports(value, model);
+  const canRecognize = (value) => recognitionSupports(value, practiceModel(model, demo));
   const selectLetter = (value) => {
     setLetter(value);
     setFinished(false);

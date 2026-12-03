@@ -109,10 +109,11 @@ test('detener la cámara cancela la cuenta atrás y no dispara una captura tard�
   }
 });
 
-test('ofrece práctica por observación si el modelo no cubre la mano y vuelve al intento al cambiar', () => {
+test('detecta la falta de cobertura de la mano antes del análisis explícito', () => {
   const camera = fakeCamera();
   const capture = { capture: vi.fn(), clear: vi.fn() };
   const operation = {
+    clear: vi.fn(),
     model: {
       labels: ['A', 'NONE'],
       prototypes: [
@@ -127,8 +128,6 @@ test('ofrece práctica por observación si el modelo no cubre la mano y vuelve a
     { initialProps: { hand: 'Left' } },
   );
   expect(hook.result.current.handUnsupported).toBe(true);
-  act(() => hook.result.current.manual());
-  expect(hook.result.current.countdown.count).toBeNull();
   hook.rerender({ hand: 'Right' });
   expect(hook.result.current.handUnsupported).toBe(false);
   act(() => hook.result.current.manual());
