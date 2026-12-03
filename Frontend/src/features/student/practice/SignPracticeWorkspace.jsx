@@ -3,6 +3,8 @@ import { RecognitionModelContext } from '../recognition/model-context.js';
 import { StudentContext } from '../data/student-context.js';
 import { Link } from 'react-router';
 import { CameraPracticeLoader } from '../recognition/CameraPracticeLoader.jsx';
+import { ConsonantPilotPractice, pilotConsonants } from '../recognition/ConsonantPilotPractice.jsx';
+import { ConsonantPilotSetup } from '../recognition/ConsonantPilotSetup.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { LSV_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { letterResource } from '../resources/letter-resources.js';
@@ -25,6 +27,7 @@ export function SignPracticeWorkspace() {
   const [letter, setLetter] = useState(LSV_LETTERS[0]);
   const [completed, setCompleted] = useState([]);
   const [finished, setFinished] = useState(false);
+  const [pilotModel, setPilotModel] = useState(null);
   const guide = vowelGuides.find((item) => item.letter === letter);
   const lesson = student?.snapshot?.modules
     ?.flatMap((module) => module.lessons ?? [])
@@ -36,7 +39,9 @@ export function SignPracticeWorkspace() {
       ? studentLessonCopy(hint)
       : 'Fíjate en la orientación de la mano y en la posición de los dedos en la ficha.');
   const resource = letterResource(letter);
-  const canRecognize = (value) => recognitionSupports(value, practiceModel(model, demo));
+  const canRecognize = (value) =>
+    (Boolean(pilotModel) && pilotConsonants.includes(value)) ||
+    recognitionSupports(value, practiceModel(model, demo));
   const selectLetter = (value) => {
     setLetter(value);
     setFinished(false);
@@ -62,6 +67,7 @@ export function SignPracticeWorkspace() {
         · {completed.length} {completed.length === 1 ? 'letra recorrida' : 'letras recorridas'} en
         esta visita
       </p>
+      <ConsonantPilotSetup model={pilotModel} onModel={setPilotModel} />
       {finished ? (
         <section className="practice-result" aria-label="Fin de la práctica">
           <h3>Terminaste este recorrido de práctica.</h3>
@@ -70,6 +76,13 @@ export function SignPracticeWorkspace() {
             Practicar otra vez
           </Button>
         </section>
+      ) : pilotModel && pilotConsonants.includes(letter) ? (
+        <ConsonantPilotPractice
+          key={letter}
+          letter={letter}
+          model={pilotModel}
+          onContinue={next}
+        />
       ) : (
         <CameraPracticeLoader
           key={letter}
