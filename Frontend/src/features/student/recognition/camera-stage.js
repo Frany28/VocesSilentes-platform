@@ -88,16 +88,14 @@ export function cameraStage({ camera, attempt, operation, capture, target }) {
       'observation',
       'Mano detectada · practica por observación',
       operation.model
-        ? `El modelo activo aún no tiene ejemplos de ${target}. Compara tu mano con la ficha.`
-        : 'No hay un modelo activo. Puedes comparar tu mano con la ficha.',
+        ? `El reconocimiento de ${target} todavía no está disponible. Consulta la referencia.`
+        : 'El reconocimiento todavía no está disponible. Consulta la referencia.',
     );
   return stage(
     'detected',
     'Mano detectada',
     motion
-      ? 'Pulsa «Analizar mi seña» para registrar el movimiento completo.'
-      : attempt.handsFree
-        ? 'Pulsa «Analizar mi seña» o mantén la seña quieta para la captura automática.'
-        : 'Forma la seña y pulsa «Analizar mi seña».',
+      ? 'Mantén la mano en el recuadro. Cuando empiece la captura automática, realiza el movimiento completo.'
+      : 'Mantén la seña en el recuadro: la cámara iniciará el análisis automáticamente.',
   );
 }
