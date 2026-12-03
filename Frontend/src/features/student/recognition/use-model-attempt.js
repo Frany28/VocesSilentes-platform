@@ -27,19 +27,18 @@ export function useModelAttempt({ operation, capture, camera, target, lab }) {
   const supported = lab || recognitionSupports(target, operation.model);
   const busy = capture.pending || countdown.count !== null;
   const live = camera.state === 'live';
-  // Al activarse la cámara, prepara automáticamente el reconocedor de vocales
-  // si aún no hay un modelo propio. No abre la cámara sin permiso del usuario.
+  // Prepara las vocales al abrir la actividad, sin depender de encender la cámara.
+  // El permiso de cámara sigue requiriendo una acción explícita.
   useEffect(() => {
     if (
       auto &&
-      live &&
       vowelPracticeLetters.includes(target) &&
       !operation.model &&
       !operation.demoLoading &&
       !operation.demoError
     )
       operation.loadDemo?.();
-  }, [auto, live, target, operation.model, operation.demoLoading, operation.demoError, operation.loadDemo]);
+  }, [auto, target, operation.model, operation.demoLoading, operation.demoError, operation.loadDemo]);
   const sameSession = !capture.sessionId || capture.sessionId === camera.sessionId;
   const handUnsupported = Boolean(
     auto &&
