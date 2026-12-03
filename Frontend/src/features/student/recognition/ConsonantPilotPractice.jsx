@@ -168,4 +168,3 @@ export function ConsonantPilotPractice({ letter, model, onContinue, onReferenceH
     </section>
   );
 }
-

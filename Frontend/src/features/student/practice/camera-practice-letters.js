@@ -1,5 +1,9 @@
 import { LSV_LETTERS } from '../../../../../shared/lsv/labels.js';
-import { vowelPracticeLetters, recognitionSupports, practiceModel } from '../recognition/recognition-support.js';
+import {
+  vowelPracticeLetters,
+  recognitionSupports,
+  practiceModel,
+} from '../recognition/recognition-support.js';
 import { pilotConsonants } from '../recognition/pilot-consonant-letters.js';
 
 /**

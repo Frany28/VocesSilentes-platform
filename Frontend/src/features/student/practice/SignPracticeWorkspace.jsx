@@ -55,8 +55,8 @@ export function SignPracticeWorkspace() {
     <section className="sign-practice education-card" aria-label="Área de práctica de señas">
       <p className="sign-practice-availability" role="note">
         Aquí aparecen únicamente las letras que se pueden practicar con reconocimiento por cámara.
-        Las vocales están disponibles; para activar las consonantes estáticas, carga el modelo piloto
-        de consonantes más abajo.
+        Las vocales están disponibles; para activar las consonantes estáticas, carga el modelo
+        piloto de consonantes más abajo.
       </p>
       <PracticeLetterPicker
         letters={availableLetters}
@@ -66,10 +66,8 @@ export function SignPracticeWorkspace() {
         onSelect={selectLetter}
       />
       <p className="text-muted" role="status">
-        Letra {letter} ·{' '}
-        Reconocimiento con cámara disponible{' '}
-        · {completed.length} {completed.length === 1 ? 'letra recorrida' : 'letras recorridas'} en
-        esta visita
+        Letra {letter} · Reconocimiento con cámara disponible · {completed.length}{' '}
+        {completed.length === 1 ? 'letra recorrida' : 'letras recorridas'} en esta visita
       </p>
       <ConsonantPilotSetup model={pilotModel} onModel={setPilotModel} />
       {finished ? (

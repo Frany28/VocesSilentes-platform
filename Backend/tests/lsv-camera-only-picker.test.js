@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cameraPracticeLetters, nextCameraLetter } from '../../Frontend/src/features/student/practice/camera-practice-letters.js';
+import {
+  cameraPracticeLetters,
+  nextCameraLetter,
+} from '../../Frontend/src/features/student/practice/camera-practice-letters.js';
 import { pilotConsonants } from '../../Frontend/src/features/student/recognition/pilot-consonant-letters.js';
 
 test('sin modelo de consonantes solo se muestran las cinco vocales para cámara', () => {
@@ -10,7 +13,10 @@ test('sin modelo de consonantes solo se muestran las cinco vocales para cámara'
 test('al cargar el piloto se muestran vocales y 19 consonantes estáticas; no J, Ñ ni Z', () => {
   const letters = cameraPracticeLetters({ pilotModel: { loaded: true } });
   assert.equal(letters.length, 24);
-  assert.deepEqual(letters.filter((letter) => pilotConsonants.includes(letter)), pilotConsonants);
+  assert.deepEqual(
+    letters.filter((letter) => pilotConsonants.includes(letter)),
+    pilotConsonants,
+  );
   assert.equal(letters.includes('J'), false);
   assert.equal(letters.includes('Ñ'), false);
   assert.equal(letters.includes('Z'), false);
