@@ -8,6 +8,7 @@ enum ReportCategory {
 
 enum ReportStatus {
   PENDING
+  IN_REVIEW
   RESOLVED
 
   @@schema("vocessilentes")
