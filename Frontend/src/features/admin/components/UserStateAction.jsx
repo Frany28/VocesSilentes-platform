@@ -19,7 +19,7 @@ export function UserStateAction({ user, onSaved }) {
         density="compact"
         variant="secondary"
         icon={null}
-        className="admin-danger"
+        className={user.isActive ? "admin-danger" : ""}
         onClick={() => setConfirm(true)}
       >
         {user.isActive ? 'Desactivar cuenta' : 'Reactivar cuenta'}
