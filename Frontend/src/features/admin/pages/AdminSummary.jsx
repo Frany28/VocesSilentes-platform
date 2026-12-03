@@ -3,6 +3,8 @@ import { AdminHeading } from '../components/AdminHeading.jsx';
 import { AdminFeedback } from '../components/AdminFeedback.jsx';
 import { MetricsFilters } from '../metrics/MetricsFilters.jsx';
 import { MetricsDashboard } from '../metrics/MetricsDashboard.jsx';
+import { AdminSummaryHighlights } from '../metrics/AdminSummaryHighlights.jsx';
+import '../styles/admin-summary-dashboard.css';
 
 /**
  * Extiende el dashboard existente con indicadores del backend y filtros cancelables.
@@ -18,11 +20,11 @@ export function AdminSummary() {
       timeZone: 'America/Caracas',
     }).format(new Date(list.data.generatedAt));
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-summary-dashboard">
       <AdminHeading title="Tu comunidad, en perspectiva">
         Indicadores de administración y aprendizaje basados en registros de la plataforma.
       </AdminHeading>
-      <section className="admin-hero">
+      <section className="admin-hero admin-summary-hero">
         <h2>Más cuidado. Menos barreras.</h2>
         <p>
           {updated
@@ -37,7 +39,10 @@ export function AdminSummary() {
       </section>
       <MetricsFilters apply={list.apply} refresh={list.retry} loading={list.status === 'loading'} />
       {list.status === 'ready' ? (
-        <MetricsDashboard data={list.data} />
+        <>
+          <AdminSummaryHighlights data={list.data} />
+          <MetricsDashboard data={list.data} />
+        </>
       ) : (
         <AdminFeedback status={list.status} noun="métricas" error={list.error} retry={list.retry} />
       )}
