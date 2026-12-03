@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - .github/workflows/verify-first-consonants-once.yml
+      - Frontend/src/features/student/curriculum/first-consonants.js
 
 permissions:
   contents: write
