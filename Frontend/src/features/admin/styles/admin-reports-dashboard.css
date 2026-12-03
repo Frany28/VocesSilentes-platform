@@ -63,7 +63,7 @@
 }
 .admin-reports-overview-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 .admin-reports-stat {
@@ -99,6 +99,10 @@
 .admin-reports-stat[data-type='pending'] .admin-reports-stat-icon {
   background: var(--status-warning-bg);
   color: var(--status-warning);
+}
+.admin-reports-stat[data-type='review'] .admin-reports-stat-icon {
+  background: var(--surface-accent);
+  color: var(--action-primary);
 }
 .admin-reports-stat[data-type='resolved'] .admin-reports-stat-icon {
   background: var(--status-success-bg);
