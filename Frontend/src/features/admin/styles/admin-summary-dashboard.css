@@ -1,0 +1,253 @@
+/* Resumen administrativo — estilo coherente con las vistas de aprendizaje. */
+.admin-summary-dashboard {
+  --admin-summary-motion: 180ms ease;
+}
+.admin-shell .admin-summary-dashboard .admin-summary-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-height: 160px;
+  padding: clamp(24px, 3vw, 38px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--action-primary) 16%, transparent), transparent 38%),
+    linear-gradient(125deg, var(--surface-secondary), var(--surface-accent));
+  box-shadow: var(--shadow-soft);
+}
+.admin-summary-hero::after {
+  position: absolute;
+  z-index: -1;
+  top: -86px;
+  right: -56px;
+  width: 270px;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--action-primary) 22%, transparent);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+.admin-shell .admin-summary-dashboard .admin-summary-hero h2 {
+  font: 750 clamp(26px, 3vw, 36px)/1.15 var(--font-brand);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.admin-summary-dashboard .admin-summary-hero p {
+  max-width: 70ch;
+}
+.admin-summary-dashboard .admin-metrics-controls {
+  gap: 12px;
+  padding: clamp(16px, 2vw, 24px);
+  box-shadow: var(--shadow-soft);
+}
+.admin-summary-dashboard .admin-metrics-filter {
+  gap: 12px;
+}
+.admin-summary-dashboard .admin-metrics-controls > .admin-muted {
+  padding-inline: 4px;
+  line-height: 1.6;
+}
+.admin-summary-highlights {
+  display: grid;
+  gap: 18px;
+}
+.admin-summary-section-title {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.admin-summary-section-title > div {
+  display: grid;
+  gap: 7px;
+}
+.admin-summary-eyebrow {
+  color: var(--action-primary);
+  font: var(--type-label);
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.admin-summary-section-title h2 {
+  font: 750 clamp(23px, 2.4vw, 30px)/1.2 var(--font-brand);
+  letter-spacing: -.02em;
+}
+.admin-summary-live-caption {
+  color: var(--text-secondary);
+  font: var(--type-label);
+}
+.admin-summary-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin-summary-highlight {
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  min-height: 175px;
+  padding: clamp(16px, 1.8vw, 24px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, var(--surface), var(--surface-accent));
+  box-shadow: var(--shadow-soft);
+  animation: admin-summary-enter 420ms ease-out both;
+  animation-delay: calc(var(--admin-card-index) * 55ms);
+  transition: transform var(--admin-summary-motion), border-color var(--admin-summary-motion);
+}
+.admin-summary-highlight-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.admin-summary-highlight-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--action-primary);
+  font-size: 24px;
+}
+.admin-summary-highlight-detail {
+  color: var(--text-secondary);
+  font: var(--type-label);
+  text-align: end;
+}
+.admin-summary-highlight > strong {
+  color: var(--action-primary);
+  font: 800 clamp(31px, 3.2vw, 46px)/1 var(--font-brand);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.admin-summary-highlight h3 {
+  font: var(--type-subtitle);
+}
+.admin-summary-shortcuts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.admin-summary-shortcuts a {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--action-primary);
+  font: var(--type-button);
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--admin-summary-motion), border-color var(--admin-summary-motion);
+}
+.admin-summary-dashboard .admin-metric-group {
+  gap: 18px;
+}
+.admin-summary-dashboard .admin-metric-group > h2 {
+  font: 750 clamp(21px, 2.3vw, 27px)/1.2 var(--font-brand);
+}
+.admin-summary-dashboard .admin-metric-group .admin-metrics {
+  gap: 14px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.admin-summary-dashboard .admin-metric-group .admin-metric {
+  position: relative;
+  overflow: hidden;
+  min-height: 168px;
+  padding: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  transition: transform var(--admin-summary-motion), border-color var(--admin-summary-motion);
+}
+.admin-summary-dashboard .admin-metric-group .admin-metric strong {
+  color: var(--action-primary);
+  font-variant-numeric: tabular-nums;
+}
+.admin-summary-dashboard .admin-metric-group .admin-metric-label {
+  color: var(--content);
+  font: var(--type-subtitle);
+}
+.admin-summary-dashboard .admin-metric-group .admin-metric p:last-child {
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.admin-summary-dashboard .admin-metrics-chart,
+.admin-summary-dashboard .admin-panel:has(.admin-module-completions),
+.admin-summary-dashboard .admin-metrics-methodology {
+  padding: clamp(18px, 2.2vw, 28px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.admin-summary-dashboard .admin-metrics-chart h2 {
+  font: 750 clamp(20px, 2.2vw, 26px)/1.2 var(--font-brand);
+}
+.admin-summary-dashboard .admin-metrics-chart .admin-metrics-plot {
+  min-height: 170px;
+}
+.admin-summary-dashboard .admin-metrics-methodology {
+  background: var(--surface-neutral);
+}
+@media (hover: hover) and (pointer: fine) {
+  .admin-summary-highlight:hover,
+  .admin-summary-dashboard .admin-metric-group .admin-metric:hover,
+  .admin-summary-shortcuts a:hover {
+    transform: translateY(-3px);
+    border-color: var(--action-primary);
+  }
+}
+@keyframes admin-summary-enter {
+  from { opacity: .4; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (width < 1100px) {
+  .admin-summary-highlights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (width < 620px) {
+  .admin-summary-highlights-grid {
+    gap: 10px;
+  }
+  .admin-summary-highlight {
+    padding: 15px;
+    min-height: 155px;
+  }
+  .admin-summary-highlight-detail {
+    font-size: 10px;
+  }
+  .admin-summary-highlight-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-summary-shortcuts a {
+    flex: 1 1 100%;
+  }
+}
+@media (width < 380px) {
+  .admin-summary-highlights-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-summary-dashboard :is(.admin-summary-highlight, .admin-metric, .admin-summary-shortcuts a) {
+    animation: none;
+    transition: none;
+  }
+}
