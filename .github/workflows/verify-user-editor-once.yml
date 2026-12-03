@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - .github/workflows/verify-user-editor-once.yml
+      - Frontend/src/features/admin/forms/UserForm.jsx
 permissions:
   contents: write
 jobs:
