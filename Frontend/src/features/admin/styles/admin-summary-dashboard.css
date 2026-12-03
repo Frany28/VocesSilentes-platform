@@ -14,7 +14,11 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
   background:
-    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--action-primary) 16%, transparent), transparent 38%),
+    radial-gradient(
+      circle at 90% 12%,
+      color-mix(in srgb, var(--action-primary) 16%, transparent),
+      transparent 38%
+    ),
     linear-gradient(125deg, var(--surface-secondary), var(--surface-accent));
   box-shadow: var(--shadow-soft);
 }
@@ -32,7 +36,7 @@
 }
 .admin-shell .admin-summary-dashboard .admin-summary-hero h2 {
   font: 750 clamp(26px, 3vw, 36px)/1.15 var(--font-brand);
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .admin-summary-dashboard .admin-summary-hero p {
@@ -69,11 +73,11 @@
   color: var(--action-primary);
   font: var(--type-label);
   font-weight: 750;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
 }
 .admin-summary-section-title h2 {
   font: 750 clamp(23px, 2.4vw, 30px)/1.2 var(--font-brand);
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 .admin-summary-live-caption {
   color: var(--text-secondary);
@@ -97,7 +101,9 @@
   box-shadow: var(--shadow-soft);
   animation: admin-summary-enter 420ms ease-out both;
   animation-delay: calc(var(--admin-card-index) * 55ms);
-  transition: transform var(--admin-summary-motion), border-color var(--admin-summary-motion);
+  transition:
+    transform var(--admin-summary-motion),
+    border-color var(--admin-summary-motion);
 }
 .admin-summary-highlight-top {
   display: flex;
@@ -149,7 +155,9 @@
   color: var(--action-primary);
   font: var(--type-button);
   box-shadow: var(--shadow-soft);
-  transition: transform var(--admin-summary-motion), border-color var(--admin-summary-motion);
+  transition:
+    transform var(--admin-summary-motion),
+    border-color var(--admin-summary-motion);
 }
 .admin-summary-dashboard .admin-metric-group {
   gap: 18px;
@@ -172,7 +180,9 @@
   border-radius: var(--radius-xl);
   background: var(--surface);
   box-shadow: var(--shadow-soft);
-  transition: transform var(--admin-summary-motion), border-color var(--admin-summary-motion);
+  transition:
+    transform var(--admin-summary-motion),
+    border-color var(--admin-summary-motion);
 }
 .admin-summary-dashboard .admin-metric-group .admin-metric strong {
   color: var(--action-primary);
@@ -213,8 +223,14 @@
   }
 }
 @keyframes admin-summary-enter {
-  from { opacity: .4; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0.4;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @media (width < 1100px) {
   .admin-summary-highlights-grid {
@@ -246,7 +262,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .admin-summary-dashboard :is(.admin-summary-highlight, .admin-metric, .admin-summary-shortcuts a) {
+  .admin-summary-dashboard
+    :is(.admin-summary-highlight, .admin-metric, .admin-summary-shortcuts a) {
     animation: none;
     transition: none;
   }

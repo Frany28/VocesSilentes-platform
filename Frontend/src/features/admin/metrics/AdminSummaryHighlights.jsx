@@ -45,9 +45,15 @@ export function AdminSummaryHighlights({ data }) {
       </div>
       <div className="admin-summary-highlights-grid">
         {items.map((item, index) => (
-          <article className="admin-summary-highlight" key={item.title} style={{ '--admin-card-index': index }}>
+          <article
+            className="admin-summary-highlight"
+            key={item.title}
+            style={{ '--admin-card-index': index }}
+          >
             <div className="admin-summary-highlight-top">
-              <span className="admin-summary-highlight-icon" aria-hidden="true">{item.icon}</span>
+              <span className="admin-summary-highlight-icon" aria-hidden="true">
+                {item.icon}
+              </span>
               <span className="admin-summary-highlight-detail">{item.detail}</span>
             </div>
             <strong>{metricValue(item.value)}</strong>
@@ -56,8 +62,12 @@ export function AdminSummaryHighlights({ data }) {
         ))}
       </div>
       <nav className="admin-summary-shortcuts" aria-label="Accesos rápidos de administración">
-        <Link to="/admin/users">Gestionar usuarios <span aria-hidden="true">→</span></Link>
-        <Link to="/admin/reports">Revisar reportes <span aria-hidden="true">→</span></Link>
+        <Link to="/admin/users">
+          Gestionar usuarios <span aria-hidden="true">→</span>
+        </Link>
+        <Link to="/admin/reports">
+          Revisar reportes <span aria-hidden="true">→</span>
+        </Link>
       </nav>
     </section>
   );
