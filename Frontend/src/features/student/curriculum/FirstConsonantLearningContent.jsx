@@ -11,19 +11,19 @@ import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
  * @param {{lesson: object}} props Lección y objetivos académicos.
  * @returns {import('react').ReactElement} Objetivos y mapa de aprendizaje.
  */
-export function FirstConsonantWelcome({ lesson }) {
+export function FirstConsonantWelcome({ lesson, letters = firstConsonants }) {
   return (
     <LessonIntroduction
       id="consonant-welcome-title"
       eyebrow="TU RECORRIDO GUIADO"
-      title="Conozcamos las primeras consonantes"
-      description="Aprende a observar y distinguir B, C, D, F y G con las imágenes del alfabeto manual de la Lengua de Señas Venezolana."
+      title={letters[0] === "B" ? "Conozcamos las primeras consonantes" : "Sigamos con las consonantes"}
+      description={`Aprende a observar y distinguir ${letters.join(", ")} con las imágenes del alfabeto manual de la Lengua de Señas Venezolana.`}
       objectives={lesson.content.objectives}
       route={['Descubre', 'Explora imágenes', 'Compara', 'Comprueba', 'Repasa']}
       media={<LessonIllustration lessonId={lesson.id} />}
       lead={
         <div className="consonant-letter-row" aria-label="Cinco consonantes de esta lección">
-          {firstConsonants.map((letter) => (
+          {letters.map((letter) => (
             <span key={letter}>{letter}</span>
           ))}
         </div>
@@ -43,18 +43,18 @@ export function FirstConsonantWelcome({ lesson }) {
  * @param {{lesson: object}} props Contenido académico.
  * @returns {import('react').ReactElement} Etapa de observación.
  */
-export function FirstConsonantObserve({ lesson }) {
+export function FirstConsonantObserve({ lesson, letters = firstConsonants }) {
   const sections = lesson.content.sections;
   return (
     <LessonContent
       id="consonant-observe-title"
       eyebrow="ETAPA 2 · DESCUBRE"
       title={sections[0]?.heading ?? 'Cinco consonantes nuevas'}
-      body="Conoce B, C, D, F y G mediante sus fichas visuales. Estudia una letra cada vez y observa sus diferencias antes de responder."
+      body={`Conoce ${letters.join(", ")} mediante sus fichas visuales. Estudia una letra cada vez y observa sus diferencias antes de responder.`}
       visual={
         <div className="consonant-observe-preview" aria-label="Ejemplo de referencia visual">
-          <ManualReference letter="B" compact educational />
-          <span className="consonant-observe-cue">B · Primera consonante</span>
+          <ManualReference letter={letters[0]} compact educational />
+          <span className="consonant-observe-cue">{letters[0]} · Primera consonante</span>
         </div>
       }
     >
@@ -75,9 +75,9 @@ export function FirstConsonantObserve({ lesson }) {
  * @param {{lesson: object}} props Tarjetas publicadas por la API.
  * @returns {import('react').ReactElement} Selector accesible con imagen ampliada.
  */
-export function FirstConsonantExplore({ lesson }) {
-  const [selected, setSelected] = useState(firstConsonants[0]);
-  const [explored, setExplored] = useState([firstConsonants[0]]);
+export function FirstConsonantExplore({ lesson, letters = firstConsonants }) {
+  const [selected, setSelected] = useState(letters[0]);
+  const [explored, setExplored] = useState([letters[0]]);
   const choose = (letter) => {
     setSelected(letter);
     setExplored((current) => [...new Set([...current, letter])]);
@@ -108,7 +108,7 @@ export function FirstConsonantExplore({ lesson }) {
         </div>
         <div className="consonant-reference-copy">
           <p className="journey-eyebrow text-action">
-            LETRA {firstConsonants.indexOf(selected) + 1} DE 5
+            LETRA {letters.indexOf(selected) + 1} DE {letters.length}
           </p>
           <h3>Conoce la consonante {selected}</h3>
           <p>
@@ -120,7 +120,7 @@ export function FirstConsonantExplore({ lesson }) {
             <p>Recuerda esta imagen, mira otra letra y regresa para encontrar las diferencias.</p>
           </div>
           <p className="text-muted" role="status">
-            Has explorado {explored.length} de 5 consonantes.
+            Has explorado {explored.length} de {letters.length} consonantes.
           </p>
           <Button
             variant="secondary"
@@ -131,6 +131,7 @@ export function FirstConsonantExplore({ lesson }) {
           </Button>
         </div>
       </div>
+      {letters.includes('J') && <p className="consonant-motion-note" role="note">La ilustración de J indica movimiento. La imagen fija sirve para reconocerla, pero no permite aprender por sí sola toda la trayectoria; su ejecución necesita una demostración LSV revisada.</p>}
       <p className="text-muted">{studentLessonCopy(lesson.content.sections[2]?.body)}</p>
     </LessonActivity>
   );
@@ -141,9 +142,9 @@ export function FirstConsonantExplore({ lesson }) {
  * @param {{lesson: object}} props Fuente de las referencias.
  * @returns {import('react').ReactElement} Comparador de imágenes manejable por teclado.
  */
-export function FirstConsonantCompare({ lesson }) {
-  const [left, setLeft] = useState('B');
-  const [right, setRight] = useState('C');
+export function FirstConsonantCompare({ lesson, letters = firstConsonants }) {
+  const [left, setLeft] = useState(letters[0]);
+  const [right, setRight] = useState(letters[1]);
   const [shown, setShown] = useState(false);
   return (
     <LessonActivity
@@ -180,6 +181,7 @@ export function FirstConsonantCompare({ lesson }) {
           <article key={index} className="consonant-compare-card">
             <h3>Consonante {letter}</h3>
             <ManualReference letter={letter} compact educational />
+            {letter === "J" && <p className="text-muted">La forma fija no explica toda la trayectoria de J.</p>}
           </article>
         ))}
       </div>
@@ -200,6 +202,7 @@ export function FirstConsonantCompare({ lesson }) {
           </p>
         )}
       </div>
+      {letters.includes("J") && <p className="consonant-motion-note" role="note">En esta etapa solo comparamos imágenes. No se evalúa ni se enseña la trayectoria completa de J sin video validado.</p>}
       <p className="text-muted">{studentLessonCopy(lesson.content.practiceInstructions)}</p>
     </LessonActivity>
   );
