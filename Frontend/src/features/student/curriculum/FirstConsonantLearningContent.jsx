@@ -90,7 +90,7 @@ export function FirstConsonantExplore({ lesson, letters = firstConsonants }) {
       description="Selecciona una letra para ampliar su ficha. Recorre todas las imágenes y observa qué cambia en la mano."
     >
       <div className="consonant-reference-tabs" role="group" aria-label="Elegir consonante">
-        {firstConsonants.map((letter) => (
+        {letters.map((letter) => (
           <button
             key={letter}
             type="button"
@@ -125,7 +125,7 @@ export function FirstConsonantExplore({ lesson, letters = firstConsonants }) {
           <Button
             variant="secondary"
             icon={null}
-            onClick={() => choose(firstConsonants[(firstConsonants.indexOf(selected) + 1) % 5])}
+            onClick={() => choose(letters[(letters.indexOf(selected) + 1) % letters.length])}
           >
             Siguiente consonante
           </Button>
@@ -167,7 +167,7 @@ export function FirstConsonantCompare({ lesson, letters = firstConsonants }) {
                 setShown(false);
               }}
             >
-              {firstConsonants.map((letter) => (
+              {letters.map((letter) => (
                 <option key={letter} value={letter}>
                   {letter}
                 </option>
