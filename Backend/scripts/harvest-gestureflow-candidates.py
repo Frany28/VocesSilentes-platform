@@ -74,7 +74,8 @@ def import_records(filename, payload):
         if sum((a - b) ** 2 for a, b in zip(wrist, middle)) < 1e-12:
             raise ValueError("Palma degenerada")
         output.append({
-            "id": sample_id,
+            "id": f"{gesture}_{person}_row_{index + 1}",
+            "sourceSampleId": sample_id,
             "originalGesture": gesture,
             "participantId": f"gestureflow_{person.lower()}",
             "hand": "Right",
