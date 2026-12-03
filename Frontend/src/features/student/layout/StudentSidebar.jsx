@@ -2,7 +2,7 @@ import { Brand } from '../../../components/ui/Brand.jsx';
 import { Icon } from '../../../components/ui/Icon.jsx';
 import { NavigationItem } from '../../../components/ui/NavigationItem.jsx';
 import { StudentNavigation } from './StudentNavigation.jsx';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 /**
  * Barra alineada con Admin: navegación arriba y ayuda/cuenta al pie, con iconos en tablet.
@@ -24,10 +24,21 @@ export function StudentSidebar({ onUnavailable, onLogout, pending }) {
       <div className="student-sidebar-account">
         <p className="student-sidebar-label">AYUDA Y CUENTA</p>
         <NavigationItem
+          as={Link}
+          to="/student/reports"
+          className="student-nav-item"
+          active={report}
+          icon={<Icon name="student-nav-flag" size={20} />}
+          aria-label="Mis reportes"
+          title="Mis reportes"
+        >
+          Mis reportes
+        </NavigationItem>
+        <NavigationItem
           as="button"
           type="button"
           className="student-nav-item"
-          active={report}
+          active={false}
           icon={<Icon name="student-nav-flag" size={20} />}
           aria-label="Reportar un error"
           title="Reportar un error"
