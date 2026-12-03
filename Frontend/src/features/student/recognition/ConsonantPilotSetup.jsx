@@ -22,11 +22,16 @@ export function ConsonantPilotSetup({ model, onModel }) {
       validateUnimetRejectionResearch(parsed, parsed.rejectionResearch);
       onModel(parsed);
     } catch {
-      setError('Este archivo no corresponde al modelo de consonantes UNIMET con rechazo calibrado.');
+      setError(
+        'Este archivo no corresponde al modelo de consonantes UNIMET con rechazo calibrado.',
+      );
     }
   };
   return (
-    <section className="education-card flex flex-col gap-2" aria-label="Activar reconocimiento piloto">
+    <section
+      className="education-card flex flex-col gap-2"
+      aria-label="Activar reconocimiento piloto"
+    >
       <h3 className="[font:var(--type-h3)]">Reconocimiento de consonantes con cámara</h3>
       <p>
         {model

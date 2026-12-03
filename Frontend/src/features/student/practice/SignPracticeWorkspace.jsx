@@ -77,12 +77,7 @@ export function SignPracticeWorkspace() {
           </Button>
         </section>
       ) : pilotModel && pilotConsonants.includes(letter) ? (
-        <ConsonantPilotPractice
-          key={letter}
-          letter={letter}
-          model={pilotModel}
-          onContinue={next}
-        />
+        <ConsonantPilotPractice key={letter} letter={letter} model={pilotModel} onContinue={next} />
       ) : (
         <CameraPracticeLoader
           key={letter}
