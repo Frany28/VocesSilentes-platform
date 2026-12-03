@@ -1,5 +1,4 @@
 import { Input } from '../../../components/ui/Input.jsx';
-import { Badge } from '../../../components/ui/Badge.jsx';
 import { useAdminList } from '../data/use-admin-list.js';
 import { AdminHeading } from '../components/AdminHeading.jsx';
 import { Select } from '../../../components/ui/Select.jsx';
@@ -7,6 +6,8 @@ import { AdminFeedback } from '../components/AdminFeedback.jsx';
 import { AdminUnavailable } from '../components/AdminUnavailable.jsx';
 import { AdminReportRow } from '../components/AdminReportRow.jsx';
 import { AdminPagination } from '../components/AdminPagination.jsx';
+import { ReportListOverview } from '../components/ReportListOverview.jsx';
+import '../styles/admin-reports-dashboard.css';
 
 /**
  * Presenta reportes proporcionados por el consumidor; sin servicio publicado muestra integración pendiente.
@@ -27,22 +28,23 @@ export function AdminReports({
   const pending = reports.filter((report) => report.status === 'PENDING').length;
   const resolved = reports.filter((report) => report.status === 'RESOLVED').length;
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-reports-dashboard">
       <AdminHeading title="Reportes de la comunidad">
         Revisa cada caso y acompaña el aprendizaje.
       </AdminHeading>
-      {status === 'ready' && complete && (
-        <div className="admin-status-line admin-report-counts">
-          <Badge tone="warning">
-            {pending} {pending === 1 ? 'pendiente' : 'pendientes'}
-          </Badge>
-          <Badge tone="success">
-            {resolved} {resolved === 1 ? 'resuelto' : 'resueltos'}
-          </Badge>
-        </div>
+      {status === 'ready' && (
+        <ReportListOverview reports={reports} list={list} complete={complete} />
       )}
-      <section className="admin-panel">
-        <div className="admin-filters">
+      <section className="admin-panel admin-reports-list-panel" aria-label="Consulta de reportes">
+        <div className="admin-reports-list-heading">
+          <div>
+            <p className="admin-reports-eyebrow">BANDEJA DE REPORTES</p>
+            <h2>Revisa y da seguimiento</h2>
+            <p className="admin-muted">Busca un caso por su asunto o referencia y filtra según su estado.</p>
+          </div>
+          {status === 'ready' && <span className="admin-reports-total">{list.total} {list.total === 1 ? 'coincidencia' : 'coincidencias'}</span>}
+        </div>
+        <div className="admin-filters admin-reports-filters">
           <Input
             density="compact"
             appearance="plain"
@@ -80,9 +82,11 @@ export function AdminReports({
           />
         ) : (
           <>
+            <div className="admin-reports-results" aria-label="Reportes encontrados">
             {list.items.map((report) => (
               <AdminReportRow key={report.id} report={report} />
             ))}
+            </div>
             <AdminPagination list={list} />
           </>
         )}
