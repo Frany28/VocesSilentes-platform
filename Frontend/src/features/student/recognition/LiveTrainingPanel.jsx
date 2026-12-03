@@ -4,6 +4,7 @@ import { TrainingLetterReference } from './TrainingLetterReference.jsx';
 import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { TrainingCapture } from './TrainingCapture.jsx';
 import { NoneWorldCapture } from './NoneWorldCapture.jsx';
+import { LocalConsonantCameraCheck } from './LocalConsonantCameraCheck.jsx';
 import { ModelInference } from './ModelInference.jsx';
 import { useLocalModel } from './use-local-model.js';
 import { CameraDiagnostics } from './CameraDiagnostics.jsx';
@@ -42,7 +43,12 @@ export function LiveTrainingPanel({ camera, capture, collection, allowNoneWorld 
         letter={letter}
         onLetter={setLetter}
       />
-      {allowNoneWorld && <NoneWorldCapture camera={camera} />}
+      {allowNoneWorld && (
+        <div className="flex flex-col gap-4">
+          <NoneWorldCapture camera={camera} />
+          <LocalConsonantCameraCheck camera={camera} />
+        </div>
+      )}
     </div>
   );
 }
