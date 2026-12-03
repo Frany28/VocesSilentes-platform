@@ -101,12 +101,18 @@ export async function reviewCameraJourney({ page, browser, results, output }) {
     ),
     true,
   );
-  const softwareWorker = await page.evaluate(`new Promise((resolve,reject)=>{
+  const trainFixture = (method) =>
+    page.evaluate(`new Promise((resolve,reject)=>{
     const worker=new Worker('/src/features/student/recognition/training.worker.js',{type:'module'});
-    worker.onmessage=event=>{worker.terminate();resolve({status:event.data.model?.status,
+    worker.onmessage=event=>{worker.terminate();resolve({algorithm:event.data.model?.algorithm,
       tests:event.data.report?.total,error:event.data.error??null});};worker.onerror=reject;
-    worker.postMessage({samples:${JSON.stringify(syntheticDataset())}});})`);
-  assert.deepEqual(softwareWorker, { status: 'EXPERIMENTAL', tests: 2, error: null });
+    worker.postMessage({method:${JSON.stringify(method)},samples:${JSON.stringify(syntheticDataset())}});})`);
+  assert.deepEqual(await trainFixture('dtw'), { algorithm: 'LSV_DTW_1NN', tests: 2, error: null });
+  assert.deepEqual(await trainFixture('static'), {
+    algorithm: 'LSV_STATIC_1NN',
+    tests: 2,
+    error: null,
+  });
   // Fixture matemático de software. No se instala ningún dato de prueba en el sitio.
   const batchPath = join(output, 'software-only-collected-samples.json');
   const ownBatch = [
@@ -194,6 +200,7 @@ export async function reviewCameraJourney({ page, browser, results, output }) {
     detectorSampleMs,
     emptyCaptureRejected: true,
     workerSoftwareFixturePassed: true,
+    staticWorkerSoftwareFixturePassed: true,
     collectedImportTrainActivateAndPractice: true,
     fullAlphabetPickerAndCoverage: true,
     motionLetterUsesManualCapture: true,

@@ -362,6 +362,12 @@ la transacción, protege los cambios en memoria y permite vaciar la copia median
 El respaldo portátil sigue siendo la descarga JSON v2. Los puntos y metadatos se mantienen en el
 navegador sin grabar video. [Primera captura y recuperación](lsv-alphabet-training.md#primera-captura-y-respaldo-del-piloto).
 
+El laboratorio revisado también permite entrenar solo posturas estáticas. Al activar ese
+modelo, la cámara identifica el método y exige que tres observaciones de la captura coincidan
+antes de mostrar una candidata. La tabla de cobertura distingue postura y movimiento, y usa
+las métricas del informe de prueba del modelo entrenado. J, Ñ y Z requieren el recorrido
+temporal DTW. [Métodos y datos disponibles](lsv-alphabet-training.md#posturas-estáticas-y-secuencias).
+
 La captura de práctica admite una pérdida interior de un fotograma si se recupera el mismo
 seguimiento estable dentro del intervalo permitido. Usa solo observaciones reales y conserva las
 exigencias de duración y continuidad. El laboratorio mantiene la validación estricta para sus

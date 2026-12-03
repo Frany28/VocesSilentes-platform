@@ -5,6 +5,8 @@ import { HandExperimentControls } from './HandExperimentControls.jsx';
 import { HandExperimentResults } from './HandExperimentResults.jsx';
 import { isLocalExperiment } from './local-experiment.js';
 import { AlphabetCoverageTable } from './AlphabetCoverageTable.jsx';
+import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
+import { STATIC_ALGORITHM } from '../../../../../shared/lsv/static-pose.js';
 
 /**
  * Permite crear el modelo propio en el navegador, con evaluación separada y resultados etiquetados como experimentales.
@@ -37,6 +39,23 @@ export function ModelTraining({ samples, experimental = false, labels }) {
         >
           {experimental ? 'Entrenar con mis muestras' : 'Entrenar modelo experimental'}
         </Button>
+        {!experimental && (
+          <Button
+            variant="secondary"
+            icon={null}
+            disabled={!samples.length || operation.pending}
+            onClick={() =>
+              operation.train(samples, false, {
+                method: 'static',
+                labels: (labels ?? [...new Set(samples.map((sample) => sample.label))]).filter(
+                  (letter) => !LSV_MOTION_LETTERS.includes(letter),
+                ),
+              })
+            }
+          >
+            Entrenar solo posturas estáticas
+          </Button>
+        )}
         {operation.pending && (
           <Button variant="secondary" icon={null} onClick={operation.cancel}>
             Cancelar entrenamiento
@@ -72,7 +91,12 @@ export function ModelTraining({ samples, experimental = false, labels }) {
               académica.
             </Alert>
           )}
-          <p>Etiquetas aprendidas: {operation.result.model.labels.join(', ')}.</p>
+          <p>
+            {operation.result.model.algorithm === STATIC_ALGORITHM
+              ? 'Posturas estáticas (1-NN)'
+              : 'Secuencias temporales (DTW)'}{' '}
+            · Etiquetas aprendidas: {operation.result.model.labels.join(', ')}.
+          </p>
           {operation.result.report.comparison && (
             <HandExperimentResults comparison={operation.result.report.comparison} />
           )}

@@ -3,11 +3,37 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { alphabetCoverage } from '../../shared/lsv/alphabet-coverage.js';
 import { trainCollectedModel } from '../../shared/lsv/collected-training.js';
-import { predictSequence } from '../../shared/lsv/classifier.js';
+import { predictSequence, validateModel } from '../../shared/lsv/classifier.js';
 import { LSV_LABELS, LSV_LETTERS, LSV_MOTION_LETTERS } from '../../shared/lsv/labels.js';
 import { sequenceFeatures } from '../../shared/lsv/sequence.js';
-import { syntheticRecording } from './fixtures/lsv-synthetic.js';
+import { syntheticRecording, syntheticDataset } from './fixtures/lsv-synthetic.js';
 import { trainLsvModel } from '../../shared/lsv/train.js';
+
+test('posturas revisadas: predice una clase o NONE por mano, rechaza desacuerdo y modelos dañados', () => {
+  const records = syntheticDataset();
+  const dataset = { records, sources: [] };
+  const { model, report } = trainLsvModel(dataset, ['A', 'NONE'], 'static');
+  assert.equal(model.algorithm, 'LSV_STATIC_1NN');
+  assert.equal(report.byHand.Right.total, 2);
+  assert.deepEqual(report.partitions.test.participants, ['test_test']);
+  assert.equal(validateModel(JSON.parse(JSON.stringify(model))).prototypes[0].pose.length, 67);
+  const [positive, negative] = records.slice(0, 2).map((record) => sequenceFeatures(record.frames));
+  assert.equal(predictSequence(model, positive, 'Right').label, 'A');
+  assert.equal(predictSequence(model, negative, 'Right').reason, 'BACKGROUND');
+  assert.equal(predictSequence(model, positive, 'Left').reason, 'UNSUPPORTED_HAND');
+  assert.equal(predictSequence(model, positive.slice(1), 'Right').reason, 'INVALID_SEQUENCE');
+  const inconsistent = positive.map((frame, index) => (index < 6 ? negative[index] : frame));
+  assert.equal(predictSequence(model, inconsistent, 'Right').reason, 'AMBIGUOUS');
+  const far = positive.map((frame) => frame.map((value) => value + 5));
+  assert.equal(predictSequence(model, far, 'Right').reason, 'OUT_OF_DISTRIBUTION');
+  const corrupt = structuredClone(model);
+  corrupt.prototypes[0].pose[0] = null;
+  assert.throws(() => validateModel(corrupt), /inválido/);
+  for (const letter of LSV_MOTION_LETTERS) {
+    assert.throws(() => trainLsvModel(dataset, [letter, 'NONE'], 'static'), /DTW/);
+    assert.throws(() => validateModel({ ...model, labels: [...model.labels, letter] }), /estático/);
+  }
+});
 
 test('el inventario de las lecciones y las tarjetas coincide con el recopilador y la matriz', () => {
   const content = JSON.parse(

@@ -35,7 +35,7 @@ self.onmessage = async ({ data }) => {
     ];
     const labels =
       data.labels ?? [...new Set(dataset.records.map((sample) => sample.label))].sort();
-    const result = trainLsvModel(dataset, labels);
+    const result = trainLsvModel(dataset, labels, data.method);
     self.postMessage(result);
   } catch (error) {
     self.postMessage({ error: error.message });

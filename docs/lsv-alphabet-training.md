@@ -347,3 +347,69 @@ repetidamente: reservar otra cohorte si se utiliza para tomar decisiones.
 No existe ahora un test LSV independiente aprobado. Por ello no se reemplazó DTW ni se publicaron
 comparaciones numéricas de arquitecturas. Las métricas de fixtures son exclusivamente pruebas de
 software y no forman parte de los entregables de entrenamiento real.
+
+## Posturas estáticas y secuencias
+
+En el flujo revisado de `/student/practice/model-lab`, importa los lotes JSON v2 con
+participantes, sesiones y grabaciones separados entre entrenamiento, calibración y prueba.
+Usa **Entrenar modelo experimental** para el método temporal o **Entrenar solo posturas
+estáticas** para las clases estáticas disponibles en el lote y su negativo real revisado
+`NONE`. Pulsa **Usar este modelo para practicar** y luego **Analizar mi seña** en Práctica.
+La tabla del laboratorio muestra el tipo de captura y los resultados por letra y mano.
+
+En la línea de comandos se puede fijar el mismo experimento antes de observar la prueba:
+
+```sh
+pnpm lsv:train lote-revisado.json --method static --labels B,C,NONE --output .local/posturas-bc-01
+pnpm lsv:train lote-revisado.json --method dtw --labels J,Ñ,Z,NONE --output .local/movimientos-01
+python Backend/scripts/audit-static-npy.py directorio-privado-con-subcarpetas-por-letra
+```
+
+El primer método, `LSV_STATIC_1NN` / `screen-pose-fingertips-v1`, conserva un vector por
+prototipo. Usa la observación central, 63 coordenadas relativas a la muñeca y escala de la
+palma, más cuatro distancias entre la punta del pulgar y las otras puntas. El vecino más
+cercano permite inspeccionar qué ejemplo del lote determinó la propuesta y entrenar con
+pocas ejecuciones sin ajustar una red neuronal. Se eligen hasta tres prototipos por clase y
+mano exclusivamente en entrenamiento y se calibra un radio por clase y mano con validación.
+Durante la inferencia deben coincidir los votos de tres observaciones al 25 %, 50 % y 75 %
+de la secuencia remuestreada. Una mano sin cobertura, un empate, una postura fuera de radio
+o votos discordantes producen abstención. La evaluación usa el mismo procedimiento sobre
+ejecuciones enteras. El método DTW compara trayectorias y sigue disponible para las 27 letras.
+Los dos métodos producen modelos privados separados y conservan los tiempos en el lote original.
+
+### Fuentes y cobertura comprobadas el 2 de diciembre de 2026
+
+| Fuente | Datos verificables y uso en este proyecto |
+| --- | --- |
+| UNIMET, Han y Montilla | El README invita expresamente a entrenar con los datos compartidos. En la primera página de cada carpeta de A–Z había 50 nombres NPY, al menos 1.300 en total. Inspeccionamos los primeros dos por carpeta: 52 matrices finitas 21×3, con palma medible y sin duplicados numéricos exactos en ese subconjunto. Las 24 letras estáticas disponen así de candidatos para investigación. J y Z son instantáneas. No aparecieron carpetas para Ñ ni NONE. [Repositorio](https://github.com/Han-Montilla/Traductor-LSV) · [Carpeta de datos](https://drive.google.com/drive/folders/1ICxlq-nFmuEE-t2ZIOrG6Gk2SCd1G9mG) |
+| Colegio Bellas Artes, ISEF TECA016T | Los autores documentan un dataset propio del alfabeto venezolano y 1.400 intentos de prueba. El resumen no distribuye registros ni condiciones para reutilizarlos. [Proyecto original](https://abstracts.societyforscience.org/Home/FullAbstract?ProjectId=28765) |
+| alezly, traductor neuronal LSV | El README describe secuencias por letra. El árbol público en `d21132f` contiene código y una demo, sin los NPY que consume el entrenador. [Repositorio](https://github.com/alezly/Venezuelan-Sign-Language-Translator-to-Text) |
+| lenguaje_seniia | En `7f58167` se publican herramientas de captura y clasificación. El árbol carece de un lote de entrenamiento y la descripción no identifica la lengua como LSV. [Repositorio](https://github.com/profefranciscodiaz/lenguaje_seniia) |
+| PMC13241836 | Los autores identifican expresamente el conjunto como lengua de señas **mexicana**. Se excluyó del entrenamiento venezolano. [Artículo original](https://pmc.ncbi.nlm.nih.gov/articles/PMC13241836/) |
+| Video educativo del abecedario LSV | La descripción atribuye la licencia musical. No se verificó una licencia para extraer y entrenar con las ejecuciones del video ni una partición independiente. [Publicación de la autora](https://www.youtube.com/watch?v=UPaYIyLip_Q) |
+
+La captura de UNIMET usa `multi_hand_world_landmarks` después de voltear la imagen, centra
+por el promedio y divide por el radio máximo. El código de guardado de entrenamiento filtra
+la derecha. Los archivos examinados no documentan por ejecución la mano observada, persona,
+sesión, variante, consentimiento ni revisión. El cuaderno también inicializa la clase de
+fondo con ceros. El experimento de inspección de NPY (Python con NumPy) permanece separado
+de los puntos de pantalla de VocesSilentes y del JSON v2. No hay tiempos originales para
+reconstruir una secuencia. La invitación de los autores permite explorar el material
+compartido. No verificamos permiso para redistribuir las capturas o los pesos derivados.
+[Cuaderno y versión inspeccionados](https://github.com/Han-Montilla/Traductor-LSV/blob/0c76544f0838a16554f58e8db8df5a60997cb9cc/workspace/main.ipynb)
+
+| Clases | NPY comprobados por clase | Lotes nuevos elegibles / evaluación independiente | Modelo de Práctica distribuido |
+| --- | ---: | --- | --- |
+| A, E, I, O, U | 2 | 0 / pendiente | Demo temporal, derecha |
+| B, C, D, F, G, H, K, L, M, N, P, Q, R, S, T, V, W, X, Y | 2 | 0 / pendiente | Observación |
+| J, Z | 2 | 0 secuencias / pendiente | Observación |
+| Ñ | 0 | 0 secuencias / pendiente | Observación |
+| NONE | 0 | 0 negativos revisados nuevos / pendiente | Fondo de la demo, derecha |
+
+No se ha medido precisión, confusiones, falsos positivos ni abstenciones con participantes
+independientes para un nuevo modelo real. Para habilitar la primera consonante estática,
+reunir un lote revisado de esa letra y NONE con la misma mano en los tres grupos. Para la
+izquierda se requieren ejecuciones izquierdas reales. Para las dinámicas se necesitan
+grabaciones completas. El informe del entrenador desglosa el resultado por clase, mano y
+tipo de captura, con matriz de confusión y abstenciones. Para comparar métodos estáticos
+y temporales, fijar las mismas clases y comprobar la misma huella de prueba en ambos informes.

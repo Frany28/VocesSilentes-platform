@@ -19,7 +19,8 @@ export function trainingFingerprint(dataset, model) {
     }));
   const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
   return {
-    pipelineVersion: 'lsv-reviewed-dtw-v3',
+    pipelineVersion:
+      model.algorithm === 'LSV_STATIC_1NN' ? 'lsv-reviewed-static-v1' : 'lsv-reviewed-dtw-v3',
     nodeVersion: process.versions.node,
     sourceSha256: [...dataset.sources],
     modelSha256: digest(model),

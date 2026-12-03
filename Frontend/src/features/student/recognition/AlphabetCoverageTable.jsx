@@ -1,6 +1,7 @@
 import { useContext, useId, useMemo } from 'react';
 import { alphabetCoverage } from '../../../../../shared/lsv/alphabet-coverage.js';
 import { RecognitionModelContext } from './model-context.js';
+import { practiceModel } from './recognition-support.js';
 import { datasetCoverage } from '../../../../../shared/lsv/dataset-coverage.js';
 import './alphabet-coverage.css';
 
@@ -20,21 +21,23 @@ const score = (value) => (value == null ? '—' : percent.format(value));
  * @returns {import('react').ReactElement} Matriz semántica desplazable con teclado.
  */
 export function AlphabetCoverageTable({ samples, training }) {
-  const { model: activeModel } = useContext(RecognitionModelContext) ?? {};
+  const { model, demo } = useContext(RecognitionModelContext) ?? {};
+  const activeModel = practiceModel(model, demo);
   const caption = useId();
   const rows = alphabetCoverage(samples, {
     model: training?.model,
     activeModel,
-    evaluation: training?.report?.evaluation,
+    allowActiveDemo: activeModel?.usage === 'EDUCATIONAL_DEMONSTRATION',
+    evaluation: training?.report?.evaluation ?? training?.report,
   });
   const dataset = useMemo(() => datasetCoverage(samples), [samples]);
   return (
     <details className="alphabet-coverage">
       <summary>Cobertura de las 27 letras</summary>
       <p className="text-muted">
-        La aptitud se comprueba por muestra. El entrenamiento también necesita ejemplos NONE
-        compatibles y grupos separados por persona. Las métricas corresponden a la última prueba
-        independiente mostrada.
+        La aptitud individual corresponde al flujo de muestras propias. El entrenamiento revisado
+        requiere además revisión LSV, negativos NONE compatibles y grupos independientes. Las
+        métricas corresponden al último modelo entrenado en este panel.
       </p>
       <div
         className="alphabet-coverage-scroll"
@@ -49,6 +52,7 @@ export function AlphabetCoverageTable({ samples, training }) {
           <thead>
             <tr>
               <th scope="col">Letra</th>
+              <th scope="col">Captura</th>
               <th scope="col">Muestras del lote</th>
               <th scope="col">Aptitud y problemas</th>
               <th scope="col">Modelo por mano</th>
@@ -67,6 +71,7 @@ export function AlphabetCoverageTable({ samples, training }) {
                     {letter}
                     {motion && <span className="sr-only"> (movimiento)</span>}
                   </th>
+                  <td>{motion ? 'Movimiento completo' : 'Postura'}</td>
                   <td>
                     {available} · Izq. {byHand.Left} · Der. {byHand.Right}
                     {byHand.unknown > 0 && ` · sin mano ${byHand.unknown}`}
@@ -108,6 +113,7 @@ export function AlphabetCoverageTable({ samples, training }) {
                                 {names[hand]} {row.support} · Precisión {score(row.precision)} ·
                                 Recall {score(row.recall)} · F1 {score(row.f1)} · FP{' '}
                                 {row.falsePositives} · FN {row.falseNegatives}
+                                {row.abstained != null && ` · Abstenciones ${row.abstained}`}
                               </div>
                             ),
                         )}

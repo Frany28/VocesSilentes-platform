@@ -39,6 +39,7 @@ export function classificationMetrics(rows, labels) {
           truePositives: tp,
           falsePositives: predicted - tp,
           falseNegatives: support - tp,
+          abstained: confusionMatrix[label].UNSURE,
           precision: ratio(tp, predicted),
           recall: ratio(tp, support),
           f1: support ? (2 * tp) / (predicted + support) : null,

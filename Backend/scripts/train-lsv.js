@@ -13,6 +13,7 @@ try {
     options: {
       output: { type: 'string', default: '.local/lsv-model' },
       labels: { type: 'string', default: LSV_LABELS.join(',') },
+      method: { type: 'string', default: 'dtw' },
     },
     allowPositionals: true,
   });
@@ -22,12 +23,13 @@ try {
     );
   const labels = values.labels.split(',').map((label) => label.trim());
   const dataset = await readTrainingDataset(files, labels);
-  const { model, report } = trainLsvModel(dataset, labels);
+  const { model, report } = trainLsvModel(dataset, labels, values.method);
   report.reproducibility = trainingFingerprint(dataset, model);
   const directory = await writeTrainingRun(values.output, model, report);
   console.log(
     JSON.stringify({
       model: 'EXPERIMENTAL',
+      algorithm: model.algorithm,
       labels: labels.length,
       samples: dataset.records.length,
       testSamples: report.total,

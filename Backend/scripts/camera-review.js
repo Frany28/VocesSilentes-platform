@@ -48,7 +48,10 @@ try {
   });
   await environment.authService.logout(account.token);
   await environment.ready();
-  browser = await createAcademicBrowser(output, { fakeCamera: true });
+  browser = await createAcademicBrowser(output, {
+    fakeCamera: true,
+    fakeVideoPath: process.env.LSV_TEST_CAMERA_FILE,
+  });
   await browser.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `
     window.__cameraReview={calls:0,learningWrites:0,modelRequests:0,demoRequests:0};

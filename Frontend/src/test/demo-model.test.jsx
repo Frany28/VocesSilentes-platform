@@ -8,11 +8,24 @@ import { createDemoRelease } from '../../../shared/lsv/demo-release.js';
 import { syntheticExperimental } from '../../../Backend/tests/fixtures/lsv-experimental-synthetic.js';
 import { predictSequence, validateModel } from '../../../shared/lsv/classifier.js';
 import publishedDemo from '../../public/models/lsv-vowels-demo-v1.json';
+import { syntheticDataset } from '../../../Backend/tests/fixtures/lsv-synthetic.js';
+import { trainLsvModel } from '../../../shared/lsv/train.js';
 
 const load = (hook, model) => {
   const file = { size: 10000, text: async () => JSON.stringify(model) };
   return act(() => hook.result.current.load({ target: { files: [file], value: '' } }));
 };
+
+test('Práctica importa una postura revisada y se abstiene al cambiar a una letra sin cobertura', async () => {
+  const records = syntheticDataset();
+  const { model } = trainLsvModel({ records, sources: [] }, ['A', 'NONE'], 'static');
+  const hook = renderHook(useLocalModel, { wrapper: RecognitionModelProvider });
+  await load(hook, model);
+  act(() => hook.result.current.predict(records[0].frames, null, 'A'));
+  expect(hook.result.current.result).toMatchObject({ reason: 'CANDIDATE', label: 'A' });
+  act(() => hook.result.current.predict(records[0].frames, null, 'Ñ'));
+  expect(hook.result.current.result).toMatchObject({ reason: 'UNSUPPORTED_HAND', label: null });
+});
 
 test('un artefacto importado en el laboratorio no activa la demostración de práctica', async () => {
   const request = vi.fn();

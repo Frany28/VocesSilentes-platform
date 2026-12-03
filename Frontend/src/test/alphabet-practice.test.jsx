@@ -7,6 +7,22 @@ import { useAlphabetPracticeProgress } from '../features/student/recognition/use
 import { trainCollectedModel } from '../../../shared/lsv/collected-training.js';
 import { syntheticRecording } from '../../../Backend/tests/fixtures/lsv-synthetic.js';
 import { LetterPractice } from '../features/student/curriculum/LetterPractice.jsx';
+import publishedDemo from '../../public/models/lsv-vowels-demo-v1.json';
+
+test('la cobertura del laboratorio refleja la demo activada y mantiene las consonantes pendientes', () => {
+  render(
+    <RecognitionModelContext.Provider value={{ demo: publishedDemo }}>
+      <AlphabetCoverageTable samples={[]} />
+    </RecognitionModelContext.Provider>,
+  );
+  fireEvent.click(screen.getByText('Cobertura de las 27 letras'));
+  const vowel = screen.getByRole('rowheader', { name: 'E' }).closest('tr');
+  expect(vowel).toHaveTextContent('Der. activa');
+  expect(vowel).toHaveTextContent('Sin prueba independiente');
+  expect(screen.getByRole('rowheader', { name: /^Ñ/ }).closest('tr')).toHaveTextContent(
+    'Sin modelo',
+  );
+});
 
 vi.mock('../features/student/recognition/CameraPracticeLoader.jsx', () => ({
   CameraPracticeLoader: ({ letter, trackAlphabetProgress }) => (

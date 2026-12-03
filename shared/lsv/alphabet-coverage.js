@@ -28,10 +28,13 @@ export function hasAlphabetExamples(model, letter, hand, { allowDemo = false } =
 /**
  * Crea las 27 filas a partir de ejecuciones originales y la evidencia del modelo de la sesión.
  * @param {object[]} samples Lote validado, incluidas las etiquetas aún pendientes de confirmación.
- * @param {{model?: object, activeModel?: object, evaluation?: object}} [options] Artefactos y evaluación del entrenamiento mostrado.
+ * @param {{model?: object, activeModel?: object, evaluation?: object, allowActiveDemo?: boolean}} [options] Artefactos y evaluación del entrenamiento mostrado.
  * @returns {object[]} Cobertura, soporte operacional y métricas observadas por letra y mano.
  */
-export function alphabetCoverage(samples, { model, activeModel, evaluation } = {}) {
+export function alphabetCoverage(
+  samples,
+  { model, activeModel, evaluation, allowActiveDemo = false } = {},
+) {
   const counts = new Map(LSV_LETTERS.map((letter) => [letter, { Left: 0, Right: 0, unknown: 0 }]));
   for (const sample of samples) {
     const counter = counts.get(sample.label);
@@ -41,7 +44,9 @@ export function alphabetCoverage(samples, { model, activeModel, evaluation } = {
   return LSV_LETTERS.map((letter) => {
     const byHand = counts.get(letter);
     const available = byHand.Left + byHand.Right + byHand.unknown;
-    const activeHands = hands.filter((hand) => hasAlphabetExamples(activeModel, letter, hand));
+    const activeHands = hands.filter((hand) =>
+      hasAlphabetExamples(activeModel, letter, hand, { allowDemo: allowActiveDemo }),
+    );
     const modelHands = hands.filter((hand) =>
       hasAlphabetExamples(model ?? activeModel, letter, hand),
     );

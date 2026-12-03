@@ -15,10 +15,12 @@ test('precision, recall, macro F1 y falsos positivos NONE cuentan errores y UNSU
   const report = classificationMetrics(rows, ['A', 'B', 'NONE']);
   assert.equal(report.accuracy, 2 / 5);
   assert.equal(report.abstained, 1);
+  assert.equal(report.perLetter.A.abstained, 1);
   assert.equal(report.perLetter.A.precision, 1 / 2);
   assert.equal(report.perLetter.A.recall, 1 / 2);
   assert.equal(report.perLetter.A.f1, 1 / 2);
   assert.equal(report.perLetter.B.f1, 0);
+  assert.equal(report.perLetter.B.abstained, 0);
   assert.equal(report.perLetter.NONE.f1, 2 / 3);
   assert.ok(Math.abs(report.macroF1 - 7 / 18) < 1e-12);
   assert.equal(report.noneFalsePositiveRate, 1 / 2);

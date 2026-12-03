@@ -1,6 +1,12 @@
 import { LSV_LABELS, LSV_MOTION_LETTERS } from './labels.js';
 import { sequenceDistance, sequenceHasMotion } from './sequence.js';
 import { validFeatureSequence } from './feature-sequence.js';
+import {
+  staticPose,
+  poseDistance,
+  STATIC_ALGORITHM,
+  STATIC_FEATURE_VERSION,
+} from './static-pose.js';
 
 /**
  * Valida el modelo experimental importado; no acepta reglas, notas ni código ejecutable en un JSON.
@@ -9,12 +15,13 @@ import { validFeatureSequence } from './feature-sequence.js';
  * @throws {Error} Formato, valores o cobertura de etiquetas incompatibles.
  */
 export function validateModel(model) {
+  const isStatic = model?.algorithm === STATIC_ALGORITHM;
   if (
     !model ||
     model.version !== 1 ||
-    model.algorithm !== 'LSV_DTW_1NN' ||
+    (!isStatic && model.algorithm !== 'LSV_DTW_1NN') ||
     model.status !== 'EXPERIMENTAL' ||
-    model.featureVersion !== 'screen-pose-wrist-v1' ||
+    model.featureVersion !== (isStatic ? STATIC_FEATURE_VERSION : 'screen-pose-wrist-v1') ||
     !Array.isArray(model.labels) ||
     model.labels.length < 2 ||
     !model.labels.includes('NONE') ||
@@ -25,6 +32,15 @@ export function validateModel(model) {
     model.prototypes.length > 168
   )
     throw new Error('Modelo LSV incompatible o sin categoría de abstención');
+  if (
+    isStatic &&
+    (model.labels.some((label) => LSV_MOTION_LETTERS.includes(label)) ||
+      model.trainingMode !== undefined ||
+      model.usage !== 'LOCAL_RESEARCH_ONLY' ||
+      model.academicGrading !== false ||
+      !model.radiiByHand)
+  )
+    throw new Error('El modelo estático requiere posturas revisadas y calibración por mano');
   if (
     model.trainingMode !== undefined &&
     (model.trainingMode !== 'LOCAL_PROVISIONAL' ||
@@ -55,7 +71,12 @@ export function validateModel(model) {
     if (
       !model.labels.includes(prototype.label) ||
       !['Left', 'Right'].includes(prototype.hand) ||
-      !validFeatureSequence(prototype.sequence)
+      (isStatic
+        ? !Array.isArray(prototype.pose) ||
+          prototype.pose.length !== 67 ||
+          !prototype.pose.every((value) => Number.isFinite(value) && Math.abs(value) <= 4000) ||
+          !model.prototypes.some((other) => other.label === 'NONE' && other.hand === prototype.hand)
+        : !validFeatureSequence(prototype.sequence))
     )
       throw new Error('Prototipo de modelo inválido');
     if (
@@ -86,13 +107,33 @@ export function validateModel(model) {
 export function predictSequence(model, sequence, hand) {
   if (!validFeatureSequence(sequence))
     return { label: null, distance: null, reason: 'INVALID_SEQUENCE' };
-  const candidates = model.prototypes
-    .filter((prototype) => prototype.hand === hand)
-    .map((prototype) => ({
-      label: prototype.label,
-      distance: sequenceDistance(sequence, prototype.sequence),
-    }))
-    .sort((left, right) => left.distance - right.distance);
+  const prototypes = model.prototypes.filter((prototype) => prototype.hand === hand);
+  if (model.algorithm === STATIC_ALGORITHM) {
+    // Tres observaciones de una misma ejecución. No cuentan como muestras independientes.
+    const votes = [0.25, 0.5, 0.75].map((fraction) => {
+      const pose = staticPose(sequence[Math.floor(sequence.length * fraction)]);
+      return nearest(
+        model,
+        hand,
+        prototypes.map((p) => ({ label: p.label, distance: poseDistance(pose, p.pose) })),
+      );
+    });
+    if (votes.every((vote) => vote.label === votes[1].label && vote.reason === votes[1].reason))
+      return votes[1];
+    return { label: null, distance: null, reason: 'AMBIGUOUS' };
+  }
+  const result = nearest(
+    model,
+    hand,
+    prototypes.map((p) => ({ label: p.label, distance: sequenceDistance(sequence, p.sequence) })),
+  );
+  if (LSV_MOTION_LETTERS.includes(result.label) && !sequenceHasMotion(sequence))
+    return { label: null, distance: result.distance, reason: 'MOTION_REQUIRED' };
+  return result;
+}
+
+function nearest(model, hand, candidates) {
+  candidates.sort((left, right) => left.distance - right.distance);
   const best = candidates[0];
   if (!best) return { label: null, distance: null, reason: 'UNSUPPORTED_HAND' };
   const radius = model.radiiByHand?.[best.label]?.[hand] ?? model.radii[best.label];
@@ -107,7 +148,5 @@ export function predictSequence(model, sequence, hand) {
     competing.distance - best.distance <= Math.max(0.000001, competing.distance * margin)
   )
     return { label: null, distance: best.distance, reason: 'AMBIGUOUS' };
-  if (LSV_MOTION_LETTERS.includes(best.label) && !sequenceHasMotion(sequence))
-    return { label: null, distance: best.distance, reason: 'MOTION_REQUIRED' };
   return { label: best.label, distance: best.distance, reason: 'CANDIDATE' };
 }
