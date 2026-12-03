@@ -3,6 +3,7 @@ import { AttemptResult } from './AttemptResult.jsx';
 import { attemptFailure, practiceResult } from './practice-feedback.js';
 import { PracticeDemoControl } from './PracticeDemoControl.jsx';
 import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
+import { vowelPracticeLetters } from './recognition-support.js';
 
 /**
  * Controles y retroalimentación del estudiante; comparte el intento coordinado con el visor.
@@ -17,9 +18,13 @@ export function StudentAttempt({ attempt, operation, capture, target, onContinue
     return (
       <div className="student-attempt">
         <p className="attempt-status" data-feedback="REFERENCE_ONLY" role="status">
-          {operation.model
-            ? `Todavía no se puede reconocer la letra ${target} con la cámara. Puedes consultar su referencia.`
-            : 'El reconocimiento no está disponible para esta letra. Puedes consultar su referencia.'}
+          {vowelPracticeLetters.includes(target) && !operation.model
+            ? operation.demoError
+              ? 'No se pudo preparar el reconocimiento de esta vocal. Usa «Reintentar reconocimiento».'
+              : 'Preparando el reconocimiento de esta vocal…'
+            : operation.model
+              ? `La letra ${target} todavía no cuenta con reconocimiento compatible. Consulta su referencia.`
+              : 'Esta letra todavía no cuenta con reconocimiento por cámara. Consulta su referencia.'}
         </p>
         <PracticeDemoControl operation={operation} target={target} />
         {onContinue && (
