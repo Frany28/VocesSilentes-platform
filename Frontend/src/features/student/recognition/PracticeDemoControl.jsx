@@ -2,25 +2,29 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { vowelPracticeLetters } from './recognition-support.js';
 
 /**
- * La práctica muestra solo instrucciones para la seña; el estado técnico del
- * modelo permanece disponible en el laboratorio, no en la actividad del alumno.
+ * El reconocedor se prepara al activar la cámara. No presenta metadatos
+ * técnicos del modelo ni requiere activar la inferencia por separado.
+ * Solo permite reintentar cuando la carga ha fallado.
  */
 export function PracticeDemoControl({ operation, target }) {
-  if (operation.model && operation.model.labels.includes(target))
-    return null;
-  if (!vowelPracticeLetters.includes(target) || operation.model || !operation.loadDemo)
+  if (
+    !vowelPracticeLetters.includes(target) ||
+    operation.model ||
+    !operation.demoError ||
+    !operation.loadDemo
+  )
     return null;
   return (
-    <>
+    <div className="flex flex-col gap-2">
+      <p role="alert">No se pudo iniciar el reconocimiento de esta letra.</p>
       <Button
         icon={null}
         loading={operation.demoLoading}
         loadingLabel="Preparando reconocimiento…"
         onClick={operation.loadDemo}
       >
-        Activar reconocimiento
+        Reintentar reconocimiento
       </Button>
-      {operation.demoError && <p role="alert">No se pudo iniciar el reconocimiento. Inténtalo de nuevo.</p>}
-    </>
+    </div>
   );
 }
