@@ -77,6 +77,7 @@ export function useModelAttempt({ operation, capture, camera, target, lab }) {
       !busy &&
       sameSession &&
       operation.result &&
+      operation.result.target === (target ?? null) &&
       operation.result.frames === capture.frames,
     status: attemptStatus({
       ...countdown,
