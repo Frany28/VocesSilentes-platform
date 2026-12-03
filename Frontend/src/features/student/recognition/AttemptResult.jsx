@@ -27,7 +27,7 @@ export function AttemptResult({
     <section
       ref={panel}
       className="practice-result"
-      data-outcome={feedback.label ? 'candidate' : 'retry'}
+      data-outcome={feedback.id === 'match' ? 'success' : 'retry'}
       data-feedback={practiceOutcome(result)}
       aria-label="Resultado de tu práctica"
     >
