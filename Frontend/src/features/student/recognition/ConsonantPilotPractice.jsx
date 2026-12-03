@@ -8,7 +8,6 @@ import { ManualReference } from './ManualReference.jsx';
 import { useHandCamera } from './use-hand-camera.js';
 import { assessUnimetRejectionResearch } from '../../../../../shared/lsv/unimet-rejection-research.js';
 
-const STATIC_CONSONANTS = [...'BCDFGHKLMNPQRSTVWXY'];
 const HOLD_MS = 1400;
 const RESET_MS = 650;
 const MIN_FRAMES = 8;
@@ -170,4 +169,3 @@ export function ConsonantPilotPractice({ letter, model, onContinue, onReferenceH
   );
 }
 
-export const pilotConsonants = Object.freeze(STATIC_CONSONANTS);
