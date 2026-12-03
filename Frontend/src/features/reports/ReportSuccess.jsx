@@ -1,5 +1,6 @@
 import { Button } from '../../components/ui/Button.jsx';
 import { Icon } from '../../components/ui/Icon.jsx';
+import { Link } from 'react-router';
 
 /**
  * Confirmación únicamente después de guardar el reporte y confirmar la imagen, si existe.
@@ -16,7 +17,9 @@ export function ReportSuccess({ id, onReset, onHome }) {
       <h2>Gracias por ayudarnos a mejorar.</h2>
       <p className="account-muted">El equipo podrá revisar la información de tu reporte.</p>
       <p className="account-caption">Referencia: {id}</p>
+      <p className="account-muted">Puedes consultar el estado de seguimiento en Mis reportes.</p>
       <div className="account-actions">
+        <Link className="report-tracking-success-link" to="/student/reports">Ver mis reportes →</Link>
         <Button density="compact" variant="secondary" icon={null} onClick={onReset}>
           Crear otro reporte
         </Button>
