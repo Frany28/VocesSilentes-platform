@@ -1,0 +1,37 @@
+name: Acquire candidate WORLD gesture dataset
+
+on:
+  push:
+    paths:
+      - .github/workflows/gestureflow-candidates.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate quarantine importer offline
+        run: python -m unittest discover -s Backend/tests -p test_harvest_gestureflow_candidates.py
+      - name: Fetch pinned MIT-licensed WORLD gesture captures
+        run: python Backend/scripts/harvest-gestureflow-candidates.py --output .local/gestureflow-world-candidates.json
+      - name: Add license and review instructions
+        run: |
+          mkdir -p .local
+          cp docs/lsv-gestureflow-negatives.md .local/LEEME-REVISION-LSV.md
+      - name: Store quarantine dataset as research artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vocessilentes-candidatos-world-reales
+          path: .local/
+          retention-days: 30
+          if-no-files-found: error
