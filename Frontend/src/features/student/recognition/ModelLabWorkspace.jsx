@@ -8,6 +8,7 @@ import { useTrainingSamples } from './use-training-samples.js';
 import { useLocalVideos } from './use-local-videos.js';
 import { useVideoProcessing } from './use-video-processing.js';
 import { LiveTrainingPanel } from './LiveTrainingPanel.jsx';
+import { UnimetWorldResearchPanel } from './UnimetWorldResearchPanel.jsx';
 import { VideoTrainingPanel } from './VideoTrainingPanel.jsx';
 import { TrainingSamples } from './TrainingSamples.jsx';
 import { TrainingCoverage } from './TrainingCoverage.jsx';
@@ -78,6 +79,7 @@ function ModelLabSession({ flow, onFlow, draftKey }) {
       ) : (
         <VideoTrainingPanel files={files} operation={operation} collection={collection} />
       )}
+      {mode === 'camera' && <UnimetWorldResearchPanel camera={camera} />}
       <TrainingSamples
         collection={collection}
         busy={busy}
