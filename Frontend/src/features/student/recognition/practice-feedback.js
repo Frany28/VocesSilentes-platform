@@ -1,4 +1,4 @@
-import { abstentionAdvice, vowelPracticeLetters } from './recognition-support.js';
+import { vowelPracticeLetters } from './recognition-support.js';
 
 // Mensajes confirmados reservados para una revisión competente del intento.
 // Ninguna predicción del clasificador experimental habilita CORRECT o INCORRECT.
