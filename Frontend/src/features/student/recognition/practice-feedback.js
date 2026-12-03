@@ -54,51 +54,42 @@ export function practiceCandidate(result) {
  * @returns {{id: string, title: string, guidance: string, detail?: string, label?: string}} Mensaje.
  */
 export function practiceResult(result, target) {
-  // Una captura de otra letra no es evidencia para el ejercicio actual.
+  // Una captura de otra letra jamás confirma el intento actual.
   if (result.target != null && result.target !== target)
     return {
       id: 'uncertain',
-      title: 'Nuevo intento necesario',
-      guidance: `La letra solicitada ahora es ${target}. Realiza una nueva captura para analizarla.`,
+      title: 'No se pudo reconocer la seña',
+      guidance: 'Realiza la seña solicitada nuevamente frente a la cámara.',
     };
+
   const label = practiceCandidate(result);
-  const vowel = vowelPracticeLetters.includes(target);
-  const kind = vowel ? 'vocal' : 'letra';
+  const kind = vowelPracticeLetters.includes(target) ? 'vocal' : 'letra';
   if (label && label === target)
     return {
       id: 'match',
       label,
-      title: 'Coincidencia experimental',
-      guidance: `¡Muy bien! El modelo reconoció una coincidencia con la ${kind} ${target}.`,
-      detail: 'Resultado experimental; no constituye una validación lingüística definitiva.',
+      title: 'Seña reconocida',
+      guidance: `Se detectó una coincidencia con la ${kind} ${target}.`,
     };
-  if (label) {
-    const candidate = vowelPracticeLetters.includes(label) && vowel ? 'vocal' : 'letra';
-    return {
-      id: 'different',
-      label,
-      title: target ? `Sin coincidencia con ${target}` : 'Candidata experimental',
-      guidance: target
-        ? `El modelo no encontró coincidencia con la ${kind} ${target} en este intento; propuso ${label} como posible ${candidate}. Observa la referencia e inténtalo nuevamente.`
-        : `El modelo propuso la ${label} como candidata experimental.`,
-      detail: 'Resultado experimental; una predicción distinta no demuestra por sí sola que la seña se haya realizado incorrectamente.',
-    };
-  }
-  const hand = { Left: 'izquierda', Right: 'derecha' }[result.hand];
-  const detail = result.captureIssue
+
+  // Una predicción de otra letra, un rechazo del modelo o un fallo de captura
+  // conducen al mismo mensaje sencillo. No se confunde ausencia de datos con error del alumno.
+  const reason = result.captureIssue
     ? practiceAdvice(result)
-    : result.reason === 'UNSUPPORTED_HAND'
-      ? `El modelo no tiene cobertura${target ? ` para ${target}` : ''} con ${hand ? `la mano ${hand}` : 'la mano detectada'}.`
-      : result.reason === 'CAPTURE_ERROR'
-        ? 'La captura no reunió una secuencia suficiente. Mantén una mano completa en el encuadre.'
-        : result.reason === 'ANALYSIS_ERROR'
-          ? 'No se pudo analizar la captura.'
-          : abstentionAdvice(result.reason);
+    : result.reason === 'UNSUPPORTED_HAND' || result.reason === 'UNSUPPORTED_LETTER'
+      ? 'El reconocimiento de esta letra no está disponible con la mano detectada.'
+      : result.reason === 'MOTION_REQUIRED'
+        ? 'Realiza el movimiento completo cuando empiece la captura.'
+        : result.reason === 'CAPTURE_ERROR' || result.reason === 'ANALYSIS_ERROR'
+          ? 'No se pudo analizar la captura. Mantén la mano dentro del encuadre.'
+          : label
+            ? 'La seña detectada no coincide con la solicitada. Vuelve a intentarlo.'
+            : 'Ajusta la mano dentro del encuadre y vuelve a intentarlo.';
   return {
-    id: 'uncertain',
-    title: 'Resultado incierto',
-    guidance: `No pudimos reconocer la ${kind} en este intento. Ajusta la mano y vuelve a probar.`,
-    detail,
+    id: label ? 'different' : 'uncertain',
+    title: 'No se pudo reconocer la seña',
+    guidance: `No se pudo confirmar la ${kind} ${target} en este intento.`,
+    detail: reason,
   };
 }
 
