@@ -12,10 +12,8 @@ export function CameraSteps({ letter, supported, handsFree }) {
     !supported
       ? 'Forma la seña y compárala con la referencia.'
       : LSV_MOTION_LETTERS.includes(letter)
-        ? 'Pulsa «Analizar mi seña» y completa el movimiento cuando empiece la captura.'
-        : handsFree
-          ? 'Pulsa «Analizar mi seña» o mantén la seña quieta para la captura automática.'
-          : 'Realiza la seña dentro del recuadro y pulsa «Analizar mi seña».',
+        ? 'Mantén la mano visible y realiza el movimiento al comenzar la captura automática.'
+        : 'Mantén la seña en el recuadro; el análisis comenzará automáticamente.',
   ];
   return (
     <ol className="camera-steps" aria-label="Cómo hacer el intento">
