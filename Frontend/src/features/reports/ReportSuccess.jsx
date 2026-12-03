@@ -19,7 +19,9 @@ export function ReportSuccess({ id, onReset, onHome }) {
       <p className="account-caption">Referencia: {id}</p>
       <p className="account-muted">Puedes consultar el estado de seguimiento en Mis reportes.</p>
       <div className="account-actions">
-        <Link className="report-tracking-success-link" to="/student/reports">Ver mis reportes →</Link>
+        <Link className="report-tracking-success-link" to="/student/reports">
+          Ver mis reportes →
+        </Link>
         <Button density="compact" variant="secondary" icon={null} onClick={onReset}>
           Crear otro reporte
         </Button>

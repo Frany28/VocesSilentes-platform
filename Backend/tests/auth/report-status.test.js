@@ -62,23 +62,33 @@ test('iniciar revisión notifica al autor por estado, audita y mantiene notas in
   const admin = await registered(fixture);
   await fixture.database.user.update({ where: { id: admin.user.id }, data: { role: 'ADMIN' } });
   const report = await newReport(student);
-  const reviewed = (await change(admin, report.id, {
-    status: 'IN_REVIEW',
-    internalComment: 'Nota de seguimiento privada',
-  }).expect(200)).body.data.report;
+  const reviewed = (
+    await change(admin, report.id, {
+      status: 'IN_REVIEW',
+      internalComment: 'Nota de seguimiento privada',
+    }).expect(200)
+  ).body.data.report;
   assert.equal(reviewed.status, 'IN_REVIEW');
   const mine = (await student.agent.get('/api/reports?status=IN_REVIEW').expect(200)).body.data;
   assert.equal(mine.total, 1);
   assert.equal(mine.reports[0].id, report.id);
   assert.equal(mine.reports[0].status, 'IN_REVIEW');
   assert.equal('internalComment' in mine.reports[0], false);
-  assert.equal('internalComment' in
-    (await student.agent.get(`/api/reports/${report.id}`).expect(200)).body.data.report, false);
+  assert.equal(
+    'internalComment' in
+      (await student.agent.get(`/api/reports/${report.id}`).expect(200)).body.data.report,
+    false,
+  );
   assert.equal((await stranger.agent.get('/api/reports').expect(200)).body.data.total, 0);
   await stranger.agent.get(`/api/reports/${report.id}`).expect(404);
-  assert.equal((await fixture.database.report.findUnique({
-    where: { id: report.id },
-  })).resolvedAt, null);
+  assert.equal(
+    (
+      await fixture.database.report.findUnique({
+        where: { id: report.id },
+      })
+    ).resolvedAt,
+    null,
+  );
   const audit = await fixture.database.auditLog.findMany({
     where: { entityId: report.id, operation: 'REPORT_REVIEW_STARTED' },
   });
@@ -87,8 +97,10 @@ test('iniciar revisión notifica al autor por estado, audita y mantiene notas in
     status: 'RESOLVED',
     internalComment: 'Nota de seguimiento privada',
   }).expect(200);
-  assert.equal((await student.agent.get(`/api/reports/${report.id}`)
-    .expect(200)).body.data.report.status, 'RESOLVED');
+  assert.equal(
+    (await student.agent.get(`/api/reports/${report.id}`).expect(200)).body.data.report.status,
+    'RESOLVED',
+  );
 });
 
 test('fallo SQL en bitácora revierte la resolución y la creación del reporte', async () => {

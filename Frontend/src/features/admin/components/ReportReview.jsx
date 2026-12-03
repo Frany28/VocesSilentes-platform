@@ -77,7 +77,13 @@ export function ReportReview({ report, onResolve }) {
       {operation.success && (
         <Alert
           tone="success"
-          title={current.status === 'RESOLVED' ? 'Reporte resuelto' : current.status === 'IN_REVIEW' ? 'Reporte en revisión' : 'Reporte reabierto'}
+          title={
+            current.status === 'RESOLVED'
+              ? 'Reporte resuelto'
+              : current.status === 'IN_REVIEW'
+                ? 'Reporte en revisión'
+                : 'Reporte reabierto'
+          }
         >
           El cambio de estado fue confirmado por el servicio.
         </Alert>
@@ -85,19 +91,33 @@ export function ReportReview({ report, onResolve }) {
       {onResolve && (
         <div className="admin-actions">
           {current.status === 'PENDING' && (
-            <Button density="compact" variant="secondary" icon={null}
-              disabled={operation.pending} onClick={() => setConfirm('IN_REVIEW')}>
+            <Button
+              density="compact"
+              variant="secondary"
+              icon={null}
+              disabled={operation.pending}
+              onClick={() => setConfirm('IN_REVIEW')}
+            >
               Iniciar revisión
             </Button>
           )}
           {current.status !== 'RESOLVED' ? (
-            <Button density="compact" icon={null}
-              disabled={operation.pending} onClick={() => setConfirm('RESOLVED')}>
+            <Button
+              density="compact"
+              icon={null}
+              disabled={operation.pending}
+              onClick={() => setConfirm('RESOLVED')}
+            >
               Marcar como resuelto
             </Button>
           ) : (
-            <Button density="compact" variant="secondary" icon={null}
-              disabled={operation.pending} onClick={() => setConfirm('PENDING')}>
+            <Button
+              density="compact"
+              variant="secondary"
+              icon={null}
+              disabled={operation.pending}
+              onClick={() => setConfirm('PENDING')}
+            >
               Reabrir reporte
             </Button>
           )}
