@@ -1,6 +1,5 @@
-import { alphabetLessonIds } from '../resources/lesson-videos.js';
-
-export const firstConsonantLessonId = alphabetLessonIds['m1-l03'];
+// ID estable de m1-l03, definido por el catálogo académico en lesson-videos.js.
+export const firstConsonantLessonId = '052df1fa-f3c5-5a21-a400-ddc72a77658b';
 export const firstConsonants = Object.freeze(['B', 'C', 'D', 'F', 'G']);
 
 /**
