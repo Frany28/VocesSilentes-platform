@@ -1,0 +1,40 @@
+name: Verify consonant lesson redesign once
+
+on:
+  push:
+    paths:
+      - .github/workflows/verify-first-consonants-once.yml
+
+permissions:
+  contents: write
+
+jobs:
+  lesson:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Format newly edited lesson source
+        run: |
+          pnpm exec prettier --write Frontend/src/features/student/curriculum/FirstConsonantLearningContent.jsx Frontend/src/features/student/curriculum/FirstConsonantCurriculumLesson.jsx Frontend/src/features/student/curriculum/first-consonants.js Frontend/src/features/student/curriculum/first-consonants.css Frontend/src/features/student/lesson/StudentLesson.jsx Backend/tests/lsv-first-consonants-lesson.test.js
+      - name: Commit formatting
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -u
+            git commit -m "style(learning): format illustrated first consonants lesson"
+            git push origin HEAD:main
+          fi
+      - name: Test first consonants journey
+        run: node --test Backend/tests/lsv-first-consonants-lesson.test.js
+      - name: Build frontend
+        run: pnpm --filter @vocessilentes/frontend build
