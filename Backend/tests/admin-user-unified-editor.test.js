@@ -15,7 +15,10 @@ test('el detalle de usuario presenta acciones sensibles solo dentro de Editar cu
   assert.match(editor, /Datos personales/);
   assert.match(editor, /Contraseña/);
   assert.match(editor, /Estado de la cuenta/);
-  assert.match(editor, /disabled=\{operation\.pending \|\| securityPending \|\| \(dirty && section !== item\.id\)\}/);
+  assert.match(
+    editor,
+    /disabled=\{operation\.pending \|\| securityPending \|\| \(dirty && section !== item\.id\)\}/,
+  );
   assert.match(editor, /onPendingChange=\{setSecurityPending\}/);
 });
 
