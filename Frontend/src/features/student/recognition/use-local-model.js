@@ -65,6 +65,9 @@ export function useLocalModel({ lab = false } = {}) {
         model,
         result: {
           ...prediction,
+          // Vincula la predicción a la letra elegida al iniciar esta captura.
+          // Un cambio de ejercicio nunca debe reutilizar este resultado.
+          target: target ?? null,
           hand,
           inferenceMs,
           frames,
