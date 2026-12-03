@@ -70,3 +70,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+.admin-report-detail-dashboard .admin-report-review-state {
+  display: grid;
+  gap: 10px;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--action-primary);
+  border-radius: var(--radius-xl);
+  background: var(--surface-accent);
+}
+.admin-report-detail-dashboard .admin-report-review-state h3 {
+  font: var(--type-subtitle);
+}
+.admin-report-detail-dashboard .admin-report-review-state p {
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
