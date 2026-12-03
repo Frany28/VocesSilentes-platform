@@ -3,7 +3,6 @@ import { useAutoCapture } from './use-auto-capture.js';
 import { attemptStatus } from './attempt-status.js';
 import { recognitionSupports } from './recognition-support.js';
 import { hasRealHandExamples } from './practice-hand-support.js';
-import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { useEffect } from 'react';
 
 /**
@@ -13,10 +12,8 @@ import { useEffect } from 'react';
  */
 export function useModelAttempt({ operation, capture, camera, target, lab }) {
   const auto = !lab;
-  const handsFree =
-    auto &&
-    operation.model?.usage !== 'EDUCATIONAL_DEMONSTRATION' &&
-    !LSV_MOTION_LETTERS.includes(target);
+  // Todo modelo con cobertura usa captura automática, incluidas vocales y señas con movimiento.
+  const handsFree = auto;
   const countdown = useCaptureCountdown();
   const { subscribe } = camera;
   const { cancel } = countdown;
