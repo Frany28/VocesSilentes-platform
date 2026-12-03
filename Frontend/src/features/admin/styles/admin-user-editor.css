@@ -27,7 +27,7 @@
 }
 .admin-user-detail-hero .admin-user-banner h2 {
   font: 750 clamp(24px, 2.7vw, 34px)/1.2 var(--font-brand);
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
 }
 .admin-user-detail .admin-detail-grid .admin-panel {
   border: 1px solid var(--border-subtle);
@@ -76,7 +76,7 @@
 .admin-user-editor-eyebrow {
   color: var(--action-primary);
   font: var(--type-label);
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
   font-weight: 700;
 }
 .admin-user-editor-tabs {
@@ -101,7 +101,9 @@
   font-weight: 700;
   text-align: center;
   cursor: pointer;
-  transition: background 180ms ease, border-color 180ms ease;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
 }
 .admin-user-editor-tabs button.active {
   border-color: var(--action-primary);
@@ -110,7 +112,7 @@
   box-shadow: inset 0 0 0 1px var(--action-primary);
 }
 .admin-user-editor-tabs button:disabled {
-  opacity: .55;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 .admin-user-editor-tab-index {

@@ -63,8 +63,8 @@ export function UserForm({ user }) {
             <p className="admin-user-editor-eyebrow">ADMINISTRACIÓN DE CUENTAS</p>
             <h3>{fullName(user)}</h3>
             <p className="admin-muted">
-              Modifica los datos, la contraseña y el acceso desde un mismo lugar.
-              Cada sección guarda sus cambios por separado.
+              Modifica los datos, la contraseña y el acceso desde un mismo lugar. Cada sección
+              guarda sus cambios por separado.
             </p>
           </div>
         )}
@@ -91,12 +91,17 @@ export function UserForm({ user }) {
         )}
         {user && dirty && (
           <p className="admin-user-editor-hint" role="status">
-            Tienes cambios sin guardar. Guarda los datos o cancela la edición antes de cambiar de sección.
+            Tienes cambios sin guardar. Guarda los datos o cancela la edición antes de cambiar de
+            sección.
           </p>
         )}
 
         {(!user || section === 'identity') && (
-          <section id="admin-user-editor-identity" className="admin-user-editor-section" aria-label="Datos personales">
+          <section
+            id="admin-user-editor-identity"
+            className="admin-user-editor-section"
+            aria-label="Datos personales"
+          >
             <div className="admin-user-editor-section-heading">
               <h3>{user ? 'Datos personales y permisos' : 'Datos del nuevo usuario'}</h3>
               <p className="admin-muted">
@@ -105,9 +110,16 @@ export function UserForm({ user }) {
                   : 'Completa la identidad y los datos de acceso.'}
               </p>
             </div>
-            <form className="admin-form" noValidate onSubmit={(event) => operation.submit(event, values)}>
+            <form
+              className="admin-form"
+              noValidate
+              onSubmit={(event) => operation.submit(event, values)}
+            >
               {operation.error && (
-                <Alert title={user ? 'No se pudo actualizar la cuenta' : 'No se pudo crear la cuenta'} tone="error">
+                <Alert
+                  title={user ? 'No se pudo actualizar la cuenta' : 'No se pudo crear la cuenta'}
+                  tone="error"
+                >
                   {operation.error} Los datos del formulario se conservaron.
                 </Alert>
               )}
@@ -149,11 +161,16 @@ export function UserForm({ user }) {
         )}
 
         {user && section === 'security' && (
-          <section id="admin-user-editor-security" className="admin-user-editor-section" aria-label="Cambiar contraseña">
+          <section
+            id="admin-user-editor-security"
+            className="admin-user-editor-section"
+            aria-label="Cambiar contraseña"
+          >
             <div className="admin-user-editor-section-heading">
               <h3>Actualizar contraseña</h3>
               <p className="admin-muted">
-                Define una nueva contraseña sin mostrar la actual. Esta acción revocará las sesiones anteriores.
+                Define una nueva contraseña sin mostrar la actual. Esta acción revocará las sesiones
+                anteriores.
               </p>
             </div>
             <UserPasswordAction user={user} embedded />
@@ -161,12 +178,16 @@ export function UserForm({ user }) {
         )}
 
         {user && section === 'access' && (
-          <section id="admin-user-editor-access" className="admin-user-editor-section" aria-label="Estado de la cuenta">
+          <section
+            id="admin-user-editor-access"
+            className="admin-user-editor-section"
+            aria-label="Estado de la cuenta"
+          >
             <div className="admin-user-editor-section-heading">
               <h3>Acceso y estado</h3>
               <p className="admin-muted">
-                Estado actual: <strong>{user.isActive ? 'Activo' : 'Desactivado'}</strong>.
-                Estos cambios requieren confirmación antes de guardarse.
+                Estado actual: <strong>{user.isActive ? 'Activo' : 'Desactivado'}</strong>. Estos
+                cambios requieren confirmación antes de guardarse.
               </p>
             </div>
             <div className="admin-user-editor-state-card">
@@ -184,7 +205,8 @@ export function UserForm({ user }) {
               <div>
                 <h4>Eliminar cuenta</h4>
                 <p className="admin-muted">
-                  Acción excepcional con confirmación: revoca el acceso y conserva los registros relacionados.
+                  Acción excepcional con confirmación: revoca el acceso y conserva los registros
+                  relacionados.
                 </p>
               </div>
               <UserDeleteAction user={user} />

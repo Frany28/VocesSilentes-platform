@@ -66,8 +66,8 @@ export function AdminUserDetail() {
           <UserAccountData user={user} />
           {!user.isDeleted && (
             <p className="admin-user-edit-hint">
-              Para modificar la identidad, la contraseña o el estado de acceso,
-              utiliza <strong>Editar cuenta</strong>. Todas las opciones están reunidas allí.
+              Para modificar la identidad, la contraseña o el estado de acceso, utiliza{' '}
+              <strong>Editar cuenta</strong>. Todas las opciones están reunidas allí.
             </p>
           )}
         </>

@@ -38,7 +38,7 @@ export function UserPasswordAction({ user, embedded = false }) {
     }
   };
   return (
-    <section className={embedded ? "admin-user-editor-password" : "admin-demo-note"}>
+    <section className={embedded ? 'admin-user-editor-password' : 'admin-demo-note'}>
       {!embedded && <h3>Cambiar contraseña</h3>}
       <p>
         Se cerrarán las sesiones de esta cuenta. La nueva contraseña se comunicará por un canal
