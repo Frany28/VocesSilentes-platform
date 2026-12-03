@@ -8,6 +8,8 @@ import { LessonPreview } from '../components/LessonPreview.jsx';
 import { StudentLoading } from '../components/StudentLoading.jsx';
 import { DataFeedback } from '../components/DataFeedback.jsx';
 import { ModuleJourneyGraphic } from '../lesson/ModuleJourneyGraphic.jsx';
+import '../lesson/module-contents.css';
+import './student-modules-dashboard.css';
 import './student-home-dashboard.css';
 
 /**
