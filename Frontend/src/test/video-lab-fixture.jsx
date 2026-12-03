@@ -2,6 +2,7 @@
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { webcrypto } from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import { StrictMode } from 'react';
 import { VideoLabHarness } from './video-lab-harness.jsx';
 
@@ -37,7 +38,10 @@ export function renderVideoLab() {
 export async function annotateSoftwareVideo() {
   const bytes = Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3]);
   const file = new File([bytes], 'software-fixture.webm', { type: 'video/webm' });
-  file.arrayBuffer = async () => bytes.buffer;
+  // La prueba utiliza WebCrypto de Node, que exige un ArrayBuffer de su propio entorno.
+  const payload = Buffer.alloc(bytes.length);
+  payload.set(bytes);
+  file.arrayBuffer = async () => payload.buffer;
   await userEvent.upload(screen.getByLabelText('Video local MP4 o WebM'), file);
   const video = await screen.findByLabelText('Video local autorizado');
   if (!video.getAttribute('src')) throw new Error('El video perdió su URL en StrictMode');
