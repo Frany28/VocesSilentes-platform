@@ -5,6 +5,7 @@ import { StudentPractice } from './pages/StudentPractice.jsx';
 import { StudentProgress } from './pages/StudentProgress.jsx';
 import { StudentProfile } from './pages/StudentProfile.jsx';
 import { ReportForm } from '../reports/ReportForm.jsx';
+import { StudentReports } from './pages/StudentReports.jsx';
 import { StudentLesson } from './lesson/StudentLesson.jsx';
 import { ModuleContents } from './lesson/ModuleContents.jsx';
 import {
@@ -62,6 +63,7 @@ export function studentRoutes() {
       { path: '/student/progress', element: <StudentProgress /> },
       { path: '/student/profile', element: <StudentProfile /> },
       { path: '/student/profile/security', element: <StudentProfile /> },
+      { path: '/student/reports', element: <StudentReports /> },
       { path: '/student/reports/new', element: <ReportForm /> },
     ],
   };
