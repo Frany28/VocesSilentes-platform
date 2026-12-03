@@ -1,7 +1,7 @@
 import { useCaptureCountdown } from './use-capture-countdown.js';
 import { useAutoCapture } from './use-auto-capture.js';
 import { attemptStatus } from './attempt-status.js';
-import { recognitionSupports } from './recognition-support.js';
+import { recognitionSupports, vowelPracticeLetters } from './recognition-support.js';
 import { hasRealHandExamples } from './practice-hand-support.js';
 import { useEffect } from 'react';
 
@@ -27,6 +27,19 @@ export function useModelAttempt({ operation, capture, camera, target, lab }) {
   const supported = lab || recognitionSupports(target, operation.model);
   const busy = capture.pending || countdown.count !== null;
   const live = camera.state === 'live';
+  // Al activarse la cámara, prepara automáticamente el reconocedor de vocales
+  // si aún no hay un modelo propio. No abre la cámara sin permiso del usuario.
+  useEffect(() => {
+    if (
+      auto &&
+      live &&
+      vowelPracticeLetters.includes(target) &&
+      !operation.model &&
+      !operation.demoLoading &&
+      !operation.demoError
+    )
+      operation.loadDemo?.();
+  }, [auto, live, target, operation.model, operation.demoLoading, operation.demoError, operation.loadDemo]);
   const sameSession = !capture.sessionId || capture.sessionId === camera.sessionId;
   const handUnsupported = Boolean(
     auto &&
