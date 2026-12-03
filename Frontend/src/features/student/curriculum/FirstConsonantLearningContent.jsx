@@ -6,6 +6,8 @@ import { LessonActivity, LessonContent, LessonIntroduction } from './LessonExper
 import { firstConsonants } from './first-consonants.js';
 import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 
+const movingConsonants = ['J', 'Ñ'];
+
 /**
  * Bienvenida del mismo sistema visual de introducción y vocales.
  * @param {{lesson: object}} props Lección y objetivos académicos.
@@ -133,13 +135,13 @@ export function FirstConsonantExplore({ lesson, letters = firstConsonants }) {
           </Button>
         </div>
       </div>
-      {letters.includes('J') && (
-        <p className="consonant-motion-note" role="note">
-          La ilustración de J indica movimiento. La imagen fija sirve para reconocerla, pero no
-          permite aprender por sí sola toda la trayectoria; su ejecución necesita una demostración
-          LSV revisada.
+      {letters.filter((letter) => movingConsonants.includes(letter)).map((letter) => (
+        <p className="consonant-motion-note" role="note" key={letter}>
+          La ilustración de {letter} incluye una flecha de movimiento. La imagen fija ayuda a
+          reconocer la referencia visual, pero no muestra toda la trayectoria. Su ejecución
+          requiere una demostración LSV revisada.
         </p>
-      )}
+      ))}
       <p className="text-muted">{studentLessonCopy(lesson.content.sections[2]?.body)}</p>
     </LessonActivity>
   );
@@ -189,8 +191,10 @@ export function FirstConsonantCompare({ lesson, letters = firstConsonants }) {
           <article key={index} className="consonant-compare-card">
             <h3>Consonante {letter}</h3>
             <ManualReference letter={letter} compact educational />
-            {letter === 'J' && (
-              <p className="text-muted">La forma fija no explica toda la trayectoria de J.</p>
+            {movingConsonants.includes(letter) && (
+              <p className="text-muted">
+                La imagen de {letter} no explica por sí sola toda la trayectoria.
+              </p>
             )}
           </article>
         ))}
@@ -212,15 +216,18 @@ export function FirstConsonantCompare({ lesson, letters = firstConsonants }) {
           </p>
         )}
       </div>
-      {letters.includes('J') && (
+      {letters.some((letter) => movingConsonants.includes(letter)) && (
         <p className="consonant-motion-note" role="note">
-          En esta etapa solo comparamos imágenes. No se evalúa ni se enseña la trayectoria completa
-          de J sin video validado.
+          En esta etapa comparamos imágenes. No se evalúa la trayectoria de las letras con
+          movimiento mientras no exista una demostración LSV revisada.
         </p>
       )}
       <p className="text-muted">
-        {letters.includes('J')
-          ? 'Repasa H, J, K, L y M mediante las imágenes. Para J, estudia la forma visual; la trayectoria completa requiere una demostración revisada y no se evalúa aquí.'
+        {letters.some((letter) => movingConsonants.includes(letter))
+          ? `Repasa ${letters.join(', ')} con las imágenes. Para ${letters
+              .filter((letter) => movingConsonants.includes(letter))
+              .join(' y ')}, estudia solo la referencia visual; el movimiento completo
+              requiere una demostración revisada y no se evalúa aquí.`
           : studentLessonCopy(lesson.content.practiceInstructions)}
       </p>
     </LessonActivity>
