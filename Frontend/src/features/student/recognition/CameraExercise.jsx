@@ -103,7 +103,6 @@ export function CameraExercise({
             <CameraSteps
               letter={letter}
               supported={attempt.supported}
-              handsFree={attempt.handsFree}
             />
           )}
         </aside>
@@ -144,8 +143,8 @@ export function CameraExercise({
       </div>
       {evidence && (
         <p className="text-muted">
-          Tu práctica de {letter} · {evidence.matches} coincidencias · {evidence.different} con otra
-          letra detectada · {evidence.uncertain} sin evidencia suficiente
+          Tu práctica de {letter} · {evidence.matches} coincidencias detectadas ·{' '}
+          {evidence.different + evidence.uncertain} intentos sin reconocimiento
         </p>
       )}
       <details className="practice-about">
