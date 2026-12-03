@@ -54,7 +54,7 @@ export function WorkspaceAttempt({
       </ol>
       <div className="workspace-stage" role="status" aria-live="polite" aria-atomic="true">
         <p className="workspace-stage-kicker">
-          {showsResult ? 'Resultado experimental' : 'Estado de la práctica'}
+          {showsResult ? 'Resultado de tu seña' : 'Estado de la práctica'}
         </p>
         <div className="workspace-stage-copy" key={current.id + current.title}>
           {current.label && (
@@ -72,16 +72,6 @@ export function WorkspaceAttempt({
       {camera.state === 'live' && <DetectionStatus camera={camera} announce={false} />}
       <PracticeDemoControl operation={operation} target={target} />
       <div className="workspace-actions">
-        {attempt.live && attempt.supported && operation.model && (
-          <Button
-            icon={null}
-            loading={attempt.busy}
-            loadingLabel="Capturando para analizar…"
-            onClick={attempt.manual}
-          >
-            {showsResult ? 'Intentar nuevamente' : 'Analizar mi seña'}
-          </Button>
-        )}
         {showsResult && onReference && (
           <Button variant="secondary" icon={null} onClick={onReference}>
             Ver referencia
