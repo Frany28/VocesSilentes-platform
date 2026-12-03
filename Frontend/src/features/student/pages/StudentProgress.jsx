@@ -14,33 +14,62 @@ function ProgressOverview({ module }) {
   return (
     <section className="learning-progress-hero" aria-labelledby="learning-progress-heading">
       <div className="learning-progress-copy">
-        <p className="learning-progress-eyebrow">TU RUTA DE APRENDIZAJE <span aria-hidden="true">✦</span></p>
+        <p className="learning-progress-eyebrow">
+          TU RUTA DE APRENDIZAJE <span aria-hidden="true">✦</span>
+        </p>
         <h2 id="learning-progress-heading">Cada paso crea nuevas conexiones</h2>
-        <p>Tu esfuerzo está construyendo una nueva forma de comunicarte. Aquí puedes ver tus avances reales y continuar cuando quieras.</p>
+        <p>
+          Tu esfuerzo está construyendo una nueva forma de comunicarte. Aquí puedes ver tus avances
+          reales y continuar cuando quieras.
+        </p>
         <div className="learning-progress-stats" aria-label="Resumen de progreso">
-          <div><strong>{String(completed).padStart(2, '0')}</strong><span>Completadas</span></div>
-          <div><strong>{String(total - completed).padStart(2, '0')}</strong><span>Por completar</span></div>
-          <div><strong>{String(total).padStart(2, '0')}</strong><span>En este módulo</span></div>
+          <div>
+            <strong>{String(completed).padStart(2, '0')}</strong>
+            <span>Completadas</span>
+          </div>
+          <div>
+            <strong>{String(total - completed).padStart(2, '0')}</strong>
+            <span>Por completar</span>
+          </div>
+          <div>
+            <strong>{String(total).padStart(2, '0')}</strong>
+            <span>En este módulo</span>
+          </div>
         </div>
         {next && (
-          <Link className="learning-progress-action" to={`/student/modules/${module.id}/lessons/${next.id}`}>
+          <Link
+            className="learning-progress-action"
+            to={`/student/modules/${module.id}/lessons/${next.id}`}
+          >
             Continuar mi aprendizaje <span aria-hidden="true">→</span>
           </Link>
         )}
-        {!next && <p className="learning-progress-finished">¡Has completado todas las lecciones disponibles de este módulo!</p>}
+        {!next && (
+          <p className="learning-progress-finished">
+            ¡Has completado todas las lecciones disponibles de este módulo!
+          </p>
+        )}
       </div>
-      <div className="learning-progress-art" aria-label={`${percent}% del módulo completado; ${completed} de ${total} lecciones`}>
+      <div
+        className="learning-progress-art"
+        aria-label={`${percent}% del módulo completado; ${completed} de ${total} lecciones`}
+      >
         <div className="learning-progress-orbit" aria-hidden="true">
           <span className="learning-progress-orbit-spark">✦</span>
         </div>
-        <div className="learning-progress-donut" style={{ '--learning-angle': `${percent * 3.6}deg` }}>
+        <div
+          className="learning-progress-donut"
+          style={{ '--learning-angle': `${percent * 3.6}deg` }}
+        >
           <div className="learning-progress-donut-center">
             <strong>{percent}%</strong>
             <span>completado</span>
           </div>
         </div>
         <div className="learning-progress-art-caption">
-          <span>{completed} de {total} lecciones</span>
+          <span>
+            {completed} de {total} lecciones
+          </span>
           <span>Abecedario y aprendizaje LSV</span>
         </div>
       </div>
@@ -58,26 +87,47 @@ function ProgressModuleCard({ module, onOpen }) {
         <span className="learning-progress-module-number">{moduleLabel(module)}</span>
       </div>
       <div className="learning-progress-module-content">
-        <div className="learning-progress-module-status"><ModuleStatus state={state} /></div>
+        <div className="learning-progress-module-status">
+          <ModuleStatus state={state} />
+        </div>
         <h3>{module.displayTitle || module.title}</h3>
         {total > 0 ? (
           <>
             <div className="learning-progress-module-counter">
-              <span>{completed} de {total} lecciones</span><strong>{percent}%</strong>
+              <span>
+                {completed} de {total} lecciones
+              </span>
+              <strong>{percent}%</strong>
             </div>
-            <div className="learning-progress-track" role="progressbar"
-              aria-label={`Progreso de ${module.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+            <div
+              className="learning-progress-track"
+              role="progressbar"
+              aria-label={`Progreso de ${module.title}`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+            >
               <span style={{ '--learning-bar-width': `${percent}%` }} />
             </div>
           </>
         ) : (
           <p className="learning-progress-pending">Todavía no hay lecciones publicadas.</p>
         )}
-        <button type="button" className="learning-progress-module-button" disabled={!available}
-          onClick={() => onOpen(module)}>
+        <button
+          type="button"
+          className="learning-progress-module-button"
+          disabled={!available}
+          onClick={() => onOpen(module)}
+        >
           {available
-            ? state === 'completed' ? 'Repasar lecciones' : completed ? 'Seguir aprendiendo' : 'Explorar módulo'
-            : state === 'locked' ? 'Módulo bloqueado' : 'Próximamente'}
+            ? state === 'completed'
+              ? 'Repasar lecciones'
+              : completed
+                ? 'Seguir aprendiendo'
+                : 'Explorar módulo'
+            : state === 'locked'
+              ? 'Módulo bloqueado'
+              : 'Próximamente'}
           {available && <span aria-hidden="true">→</span>}
         </button>
       </div>
@@ -115,7 +165,10 @@ export function StudentProgress() {
         <>
           {current ? <ProgressOverview module={current} /> : <DataFeedback kind="unpublished" />}
           {published.length > 0 && (
-            <section className="learning-progress-section" aria-labelledby="student-progress-modules">
+            <section
+              className="learning-progress-section"
+              aria-labelledby="student-progress-modules"
+            >
               <div className="learning-progress-section-heading">
                 <div>
                   <p className="learning-progress-eyebrow">EXPLORA TUS LOGROS</p>
@@ -131,7 +184,10 @@ export function StudentProgress() {
             </section>
           )}
           {pending.length > 0 && (
-            <section className="learning-progress-upcoming" aria-labelledby="learning-upcoming-heading">
+            <section
+              className="learning-progress-upcoming"
+              aria-labelledby="learning-upcoming-heading"
+            >
               <div className="learning-progress-section-heading">
                 <div>
                   <p className="learning-progress-eyebrow">LO QUE VIENE</p>
@@ -142,8 +198,13 @@ export function StudentProgress() {
               <div className="learning-progress-upcoming-list">
                 {pending.map((module) => (
                   <div key={module.id} className="learning-progress-upcoming-item">
-                    <span className="learning-progress-upcoming-icon" aria-hidden="true">✦</span>
-                    <div><strong>{module.title}</strong><small>{moduleLabel(module)}</small></div>
+                    <span className="learning-progress-upcoming-icon" aria-hidden="true">
+                      ✦
+                    </span>
+                    <div>
+                      <strong>{module.title}</strong>
+                      <small>{moduleLabel(module)}</small>
+                    </div>
                     <span className="learning-progress-upcoming-label">Próximamente</span>
                   </div>
                 ))}
