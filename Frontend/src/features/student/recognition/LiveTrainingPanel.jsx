@@ -3,6 +3,7 @@ import { CameraView } from './CameraView.jsx';
 import { TrainingLetterReference } from './TrainingLetterReference.jsx';
 import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { TrainingCapture } from './TrainingCapture.jsx';
+import { NoneWorldCapture } from './NoneWorldCapture.jsx';
 import { ModelInference } from './ModelInference.jsx';
 import { useLocalModel } from './use-local-model.js';
 import { CameraDiagnostics } from './CameraDiagnostics.jsx';
@@ -14,7 +15,7 @@ import { DetectionStatus } from './DetectionStatus.jsx';
  * @param {{camera: object, capture: object, collection: object}} props Estado separado de presentación.
  * @returns {import('react').ReactElement} Referencia y captura consentida original.
  */
-export function LiveTrainingPanel({ camera, capture, collection }) {
+export function LiveTrainingPanel({ camera, capture, collection, allowNoneWorld = false }) {
   const [letter, setLetter] = useState('A');
   const operation = useLocalModel({ lab: true });
   return (
@@ -41,6 +42,7 @@ export function LiveTrainingPanel({ camera, capture, collection }) {
         letter={letter}
         onLetter={setLetter}
       />
+      {allowNoneWorld && <NoneWorldCapture camera={camera} />}
     </div>
   );
 }
