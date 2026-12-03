@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import './recognition.css';
+import './workspace-attempt.css';
 import { Button } from '../../../components/ui/Button.jsx';
 import { CameraControls } from './CameraControls.jsx';
 import { CameraView } from './CameraView.jsx';
