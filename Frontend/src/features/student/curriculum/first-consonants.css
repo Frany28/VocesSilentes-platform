@@ -1,0 +1,196 @@
+.first-consonant-experience .journey-stage > * {
+  max-width: 1240px;
+  animation: vowel-surface-in var(--motion-dialog) var(--motion-enter-ease) both;
+}
+.first-consonant-experience .lesson-introduction-media .journey-illustration {
+  max-height: 250px;
+}
+.consonant-letter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.consonant-letter-row span,
+.consonant-reference-tabs button > span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--action-primary);
+  font: 800 26px / 1 var(--font-brand);
+  box-shadow: var(--shadow-action);
+}
+.consonant-observe-preview {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-neutral);
+}
+.consonant-observe-preview .manual-reference {
+  width: min(100%, 260px);
+}
+.consonant-observe-cue {
+  color: var(--action-primary);
+  font: var(--type-button);
+}
+.consonant-observe-advice {
+  display: grid;
+  gap: 10px;
+  padding: var(--space-16);
+  border-left: 4px solid var(--action-primary);
+  border-radius: var(--radius-xl);
+  background: var(--surface-accent);
+}
+.consonant-reference-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.consonant-reference-tabs button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 100px;
+  padding: 12px 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-neutral);
+  color: var(--content);
+  cursor: pointer;
+}
+.consonant-reference-tabs button[aria-pressed='true'] {
+  border-color: var(--action-primary);
+  background: var(--surface-accent);
+  box-shadow: inset 0 0 0 1px var(--action-primary);
+}
+.consonant-reference-tabs small {
+  font: var(--type-label);
+}
+.consonant-reference-tabs button:focus-visible,
+.consonant-compare-controls select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.consonant-explore-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+}
+.consonant-reference-image {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-neutral);
+}
+.consonant-reference-image .manual-reference {
+  width: min(100%, 330px);
+}
+.consonant-reference-copy {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.consonant-reference-copy h3 {
+  font: 700 clamp(24px, 2.7vw, 32px) / 1.2 var(--font-brand);
+}
+.consonant-study-tip,
+.consonant-compare-prompt {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 18px;
+  border-left: 4px solid var(--action-primary);
+  border-radius: var(--radius-xl);
+  background: var(--surface-accent);
+}
+.consonant-compare-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.consonant-compare-controls label {
+  display: grid;
+  gap: 8px;
+  font: var(--type-label);
+}
+.consonant-compare-controls select {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--content);
+  font: var(--type-button);
+}
+.consonant-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.consonant-compare-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-neutral);
+}
+.consonant-compare-card h3 {
+  color: var(--action-primary);
+}
+.consonant-compare-card .manual-reference {
+  width: min(100%, 260px);
+}
+.consonant-compare-answer {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+@media (width < 760px) {
+  .consonant-explore-detail,
+  .consonant-compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .consonant-reference-tabs {
+    gap: 6px;
+  }
+  .consonant-reference-tabs button {
+    min-height: 84px;
+    padding: 8px 2px;
+  }
+  .consonant-reference-tabs button > span {
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+}
+@media (width < 460px) {
+  .consonant-compare-controls {
+    grid-template-columns: 1fr;
+  }
+  .consonant-explore-detail {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .first-consonant-experience .journey-stage > * {
+    animation: none;
+  }
+}
