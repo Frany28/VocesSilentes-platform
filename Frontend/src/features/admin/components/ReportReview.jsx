@@ -64,23 +64,43 @@ export function ReportReview({ report, onResolve }) {
         disabled={operation.pending || current.status === 'RESOLVED'}
         onChange={(event) => setComment(event.target.value)}
       />
+      <div className="admin-report-review-state" role="status">
+        <h3>Seguimiento del reporte</h3>
+        <p>
+          {current.status === 'RESOLVED'
+            ? 'Este caso fue marcado como resuelto. El estudiante puede ver la resolución.'
+            : current.status === 'IN_REVIEW'
+              ? 'La revisión está registrada. El estudiante verá que el equipo está atendiendo su reporte, sin fecha de solución prometida.'
+              : 'El reporte fue recibido y está pendiente de revisión. Puedes iniciar el seguimiento antes de resolverlo.'}
+        </p>
+      </div>
       {operation.success && (
         <Alert
           tone="success"
-          title={current.status === 'RESOLVED' ? 'Reporte resuelto' : 'Reporte reabierto'}
+          title={current.status === 'RESOLVED' ? 'Reporte resuelto' : current.status === 'IN_REVIEW' ? 'Reporte en revisión' : 'Reporte reabierto'}
         >
           El cambio de estado fue confirmado por el servicio.
         </Alert>
       )}
-      {(current.status !== 'RESOLVED' || onResolve) && (
+      {onResolve && (
         <div className="admin-actions">
-          <Button
-            density="compact"
-            icon={null}
-            onClick={() => setConfirm(current.status === 'RESOLVED' ? 'PENDING' : 'RESOLVED')}
-          >
-            {current.status === 'RESOLVED' ? 'Reabrir reporte' : 'Marcar como resuelto'}
-          </Button>
+          {current.status === 'PENDING' && (
+            <Button density="compact" variant="secondary" icon={null}
+              disabled={operation.pending} onClick={() => setConfirm('IN_REVIEW')}>
+              Iniciar revisión
+            </Button>
+          )}
+          {current.status !== 'RESOLVED' ? (
+            <Button density="compact" icon={null}
+              disabled={operation.pending} onClick={() => setConfirm('RESOLVED')}>
+              Marcar como resuelto
+            </Button>
+          ) : (
+            <Button density="compact" variant="secondary" icon={null}
+              disabled={operation.pending} onClick={() => setConfirm('PENDING')}>
+              Reabrir reporte
+            </Button>
+          )}
         </div>
       )}
       {confirm && (
