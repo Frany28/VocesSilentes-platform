@@ -1,13 +1,15 @@
 import { Badge } from '../../../components/ui/Badge.jsx';
 /**
- * Estado del reporte sin depender exclusivamente del color.
- * @param {{status: string}} props Estado PENDING/RESOLVED.
- * @returns {import('react').ReactElement} Badge.
+ * Presenta estados persistidos sin depender solo del color.
+ * @param {{status: string}} props Estado recibido, en revisión o resuelto.
+ * @returns {import('react').ReactElement} Estado accesible.
  */
 export function ReportStatus({ status }) {
+  const reviewed = status === 'IN_REVIEW';
+  const resolved = status === 'RESOLVED';
   return (
-    <Badge tone={status === 'RESOLVED' ? 'success' : 'warning'}>
-      {status === 'RESOLVED' ? 'Resuelto' : 'Pendiente'}
+    <Badge tone={resolved ? 'success' : reviewed ? 'info' : 'warning'}>
+      {resolved ? 'Resuelto' : reviewed ? 'En revisión' : 'Pendiente'}
     </Badge>
   );
 }
