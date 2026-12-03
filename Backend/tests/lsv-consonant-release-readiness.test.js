@@ -36,5 +36,5 @@ test('negativos inventados o sin revisión LSV no habilitan consonantes', () => 
   });
   assert.equal(result.ready, false);
   assert.match(result.blockers.join(' '), /sin revisión LSV/);
-  assert.ok(result.blockers.some((blocker) => block.includes('mano Left')));
+  assert.ok(result.blockers.some((blocker) => blocker.includes('mano Left')));
 });
