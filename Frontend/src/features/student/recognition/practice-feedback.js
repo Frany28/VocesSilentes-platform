@@ -70,10 +70,11 @@ export function practiceResult(result, target) {
     return {
       id: 'different',
       label,
-      title: target ? `Otra ${candidate} detectada` : 'Candidata experimental',
+      title: target ? `Sin coincidencia con ${target}` : 'Candidata experimental',
       guidance: target
-        ? `El modelo identificó una posible ${candidate} distinta (${label}). Observa la referencia de la ${target} e inténtalo nuevamente.`
+        ? `El modelo no encontró coincidencia con la ${kind} ${target} en este intento; propuso ${label} como posible ${candidate}. Observa la referencia e inténtalo nuevamente.`
         : `El modelo propuso la ${label} como candidata experimental.`,
+      detail: 'Resultado experimental; una predicción distinta no demuestra por sí sola que la seña se haya realizado incorrectamente.',
     };
   }
   const hand = { Left: 'izquierda', Right: 'derecha' }[result.hand];
