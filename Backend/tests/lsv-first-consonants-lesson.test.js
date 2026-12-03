@@ -24,8 +24,17 @@ test('la nueva experiencia se aplica solo a las primeras cinco consonantes', () 
 
 test('el recorrido utiliza imágenes, comparación y las preguntas READY existentes', () => {
   const steps = firstConsonantSteps(lesson());
-  assert.deepEqual(steps.map(({ id }) => id), ['intro', 'observe', 'explore', 'compare', 'q-01']);
-  assert.deepEqual(steps.map(({ phase }) => phase), ['intro', 'explain', 'demo', 'practice', 'assess']);
-  assert.equal(steps.some(({ type }) => type === 'resources' || type === 'vowel-microclass'), false);
+  assert.deepEqual(
+    steps.map(({ id }) => id),
+    ['intro', 'observe', 'explore', 'compare', 'q-01'],
+  );
+  assert.deepEqual(
+    steps.map(({ phase }) => phase),
+    ['intro', 'explain', 'demo', 'practice', 'assess'],
+  );
+  assert.equal(
+    steps.some(({ type }) => type === 'resources' || type === 'vowel-microclass'),
+    false,
+  );
   assert.equal(steps.find(({ id }) => id === 'q-01').questionId, 'q-01');
 });

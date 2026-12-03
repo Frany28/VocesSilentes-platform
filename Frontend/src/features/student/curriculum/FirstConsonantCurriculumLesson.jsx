@@ -30,7 +30,11 @@ const phaseOrder = [
  * @returns {import('react').ReactElement} Lección visual con ejercicios reales y cierre.
  */
 export function FirstConsonantCurriculumLesson({
-  lesson, module, onContinue, nextTitle, initialStep,
+  lesson,
+  module,
+  onContinue,
+  nextTitle,
+  initialStep,
 }) {
   const steps = firstConsonantSteps(lesson);
   const mappedInitial = initialStep === 'resources' ? 'explore' : initialStep;
@@ -41,8 +45,10 @@ export function FirstConsonantCurriculumLesson({
   );
   if (!step)
     return (
-      <div className="learning-journey education-page lesson-experience first-consonant-experience"
-        data-position="summary">
+      <div
+        className="learning-journey education-page lesson-experience first-consonant-experience"
+        data-position="summary"
+      >
         {header}
         <AssessmentSummary
           questions={journey.questions}
@@ -56,8 +62,10 @@ export function FirstConsonantCurriculumLesson({
       </div>
     );
   return (
-    <div className="learning-journey education-page lesson-experience first-consonant-experience"
-      data-position={step.id}>
+    <div
+      className="learning-journey education-page lesson-experience first-consonant-experience"
+      data-position={step.id}
+    >
       {header}
       {step.type === 'question' ? (
         <CurriculumAssessment

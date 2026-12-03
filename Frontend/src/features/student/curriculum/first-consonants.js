@@ -9,8 +9,11 @@ export const firstConsonants = Object.freeze(['B', 'C', 'D', 'F', 'G']);
  * @returns {boolean} Coincidencia del identificador y contenido esperado.
  */
 export function isFirstConsonantsLesson(lesson) {
-  return lesson?.id === firstConsonantLessonId &&
-    firstConsonants.join('') === (lesson.content?.letterCards ?? []).map((card) => card.letter).join('');
+  return (
+    lesson?.id === firstConsonantLessonId &&
+    firstConsonants.join('') ===
+      (lesson.content?.letterCards ?? []).map((card) => card.letter).join('')
+  );
 }
 
 /**

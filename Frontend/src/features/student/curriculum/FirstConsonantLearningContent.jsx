@@ -23,13 +23,15 @@ export function FirstConsonantWelcome({ lesson }) {
       media={<LessonIllustration lessonId={lesson.id} />}
       lead={
         <div className="consonant-letter-row" aria-label="Cinco consonantes de esta lección">
-          {firstConsonants.map((letter) => <span key={letter}>{letter}</span>)}
+          {firstConsonants.map((letter) => (
+            <span key={letter}>{letter}</span>
+          ))}
         </div>
       }
       footer={
         <p className="text-muted">
-          Utilizaremos las ilustraciones disponibles. No necesitas un video para explorar
-          y comparar las fichas; la ejecución exacta continúa pendiente de revisión LSV.
+          Utilizaremos las ilustraciones disponibles. No necesitas un video para explorar y comparar
+          las fichas; la ejecución exacta continúa pendiente de revisión LSV.
         </p>
       }
     />
@@ -60,8 +62,8 @@ export function FirstConsonantObserve({ lesson }) {
         <h3>En qué fijarte</h3>
         <p>{studentLessonCopy(sections[1]?.body)}</p>
         <p className="text-muted">
-          Observa la orientación de la mano y la posición de los dedos. Las imágenes
-          son referencias de estudio, no una evaluación de ejecución manual.
+          Observa la orientación de la mano y la posición de los dedos. Las imágenes son referencias
+          de estudio, no una evaluación de ejecución manual.
         </p>
       </div>
     </LessonContent>
@@ -89,8 +91,12 @@ export function FirstConsonantExplore({ lesson }) {
     >
       <div className="consonant-reference-tabs" role="group" aria-label="Elegir consonante">
         {firstConsonants.map((letter) => (
-          <button key={letter} type="button" aria-pressed={selected === letter}
-            onClick={() => choose(letter)}>
+          <button
+            key={letter}
+            type="button"
+            aria-pressed={selected === letter}
+            onClick={() => choose(letter)}
+          >
             <span aria-hidden="true">{letter}</span>
             <small>{explored.includes(letter) ? 'Explorada' : 'Observar'}</small>
           </button>
@@ -106,8 +112,8 @@ export function FirstConsonantExplore({ lesson }) {
           </p>
           <h3>Conoce la consonante {selected}</h3>
           <p>
-            Observa con calma la forma de la mano en la imagen.
-            Presta atención a los dedos y a la orientación antes de pasar a la siguiente letra.
+            Observa con calma la forma de la mano en la imagen. Presta atención a los dedos y a la
+            orientación antes de pasar a la siguiente letra.
           </p>
           <div className="consonant-study-tip">
             <h4>Tu reto de observación</h4>
@@ -125,9 +131,7 @@ export function FirstConsonantExplore({ lesson }) {
           </Button>
         </div>
       </div>
-      <p className="text-muted">
-        {studentLessonCopy(lesson.content.sections[2]?.body)}
-      </p>
+      <p className="text-muted">{studentLessonCopy(lesson.content.sections[2]?.body)}</p>
     </LessonActivity>
   );
 }
@@ -155,12 +159,18 @@ export function FirstConsonantCompare({ lesson }) {
         ].map((control) => (
           <label key={control.key}>
             {control.title}
-            <select value={control.value} onChange={(event) => {
-              control.change(event.target.value);
-              setShown(false);
-            }}>
-              {firstConsonants.map((letter) =>
-                <option key={letter} value={letter}>{letter}</option>)}
+            <select
+              value={control.value}
+              onChange={(event) => {
+                control.change(event.target.value);
+                setShown(false);
+              }}
+            >
+              {firstConsonants.map((letter) => (
+                <option key={letter} value={letter}>
+                  {letter}
+                </option>
+              ))}
             </select>
           </label>
         ))}
@@ -185,14 +195,12 @@ export function FirstConsonantCompare({ lesson }) {
         </Button>
         {shown && (
           <p role="status" className="consonant-compare-answer">
-            No necesitas adivinar: observa una imagen, pasa a la otra y vuelve a la primera.
-            Si la diferencia no está clara, amplía la ficha en la etapa anterior.
+            No necesitas adivinar: observa una imagen, pasa a la otra y vuelve a la primera. Si la
+            diferencia no está clara, amplía la ficha en la etapa anterior.
           </p>
         )}
       </div>
-      <p className="text-muted">
-        {studentLessonCopy(lesson.content.practiceInstructions)}
-      </p>
+      <p className="text-muted">{studentLessonCopy(lesson.content.practiceInstructions)}</p>
     </LessonActivity>
   );
 }
