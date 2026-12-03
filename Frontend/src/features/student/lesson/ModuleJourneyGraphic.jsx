@@ -36,7 +36,7 @@ export function ModuleJourneyGraphic({ module }) {
           <div className="module-route-line" aria-hidden="true">
             <span className="module-route-line-fill" style={{ '--route-fill': `${total <= 1 ? percent : (completed / (total - 1)) * 100}%` }} />
           </div>
-          <ol className="module-route-stops">
+          <ol className="module-route-stops" style={{ '--route-count': total }}>
             {lessons.map((lesson, index) => {
               const done = lesson.status === 'COMPLETED';
               const active = index === next;
