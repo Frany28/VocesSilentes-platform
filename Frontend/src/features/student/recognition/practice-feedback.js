@@ -54,6 +54,13 @@ export function practiceCandidate(result) {
  * @returns {{id: string, title: string, guidance: string, detail?: string, label?: string}} Mensaje.
  */
 export function practiceResult(result, target) {
+  // Una captura de otra letra no es evidencia para el ejercicio actual.
+  if (result.target != null && result.target !== target)
+    return {
+      id: 'uncertain',
+      title: 'Nuevo intento necesario',
+      guidance: `La letra solicitada ahora es ${target}. Realiza una nueva captura para analizarla.`,
+    };
   const label = practiceCandidate(result);
   const vowel = vowelPracticeLetters.includes(target);
   const kind = vowel ? 'vocal' : 'letra';
