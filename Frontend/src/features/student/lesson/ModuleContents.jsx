@@ -4,6 +4,7 @@ import { StudentPageHeader } from '../components/StudentPageHeader.jsx';
 import { DataFeedback } from '../components/DataFeedback.jsx';
 import { Alert } from '../../../components/ui/Alert.jsx';
 import { ModuleLessonList } from './ModuleLessonList.jsx';
+import { ModuleJourneyGraphic } from './ModuleJourneyGraphic.jsx';
 import { VowelPracticeEntry } from '../curriculum/VowelPracticeEntry.jsx';
 import { letterResource } from '../resources/letter-resources.js';
 import './lesson.css';
@@ -18,8 +19,6 @@ export function ModuleContents() {
   const { status, snapshot, retry } = useStudent();
   const module =
     snapshot?.source === 'api' && snapshot.modules.find((item) => item.id === moduleId);
-  const completed = module?.lessons?.filter((lesson) => lesson.status === 'COMPLETED').length ?? 0;
-  const total = module?.lessons?.length ?? 0;
   const alphabet = module?.contentKey === 'modulo-01-alfabeto-manual-lsv';
   return (
     <div className="education-page module-contents flex min-w-0 flex-col gap-6">
@@ -39,28 +38,7 @@ export function ModuleContents() {
         </Alert>
       ) : (
         <>
-          <section className="module-journey-summary" aria-label="Progreso del módulo">
-            <div className="module-journey-intro">
-              <span className="module-journey-eyebrow">TU RUTA DE APRENDIZAJE</span>
-              <h2>
-                {total > 0 && completed === total
-                  ? '¡Cada lección cuenta!'
-                  : 'Paso a paso, nuevas formas de comunicar'}
-              </h2>
-              <p>Explora, practica y vuelve cuando lo necesites. Aprende a tu ritmo.</p>
-            </div>
-            <div className="module-journey-progress">
-              <span>
-                <strong>{completed}</strong> de {total} lecciones completadas
-              </span>
-              {total > 0 && (
-                <progress max={total} value={completed} aria-label="Lecciones completadas" />
-              )}
-              <span className="module-journey-caption">
-                Tu avance se conserva al retomar una lección.
-              </span>
-            </div>
-          </section>
+          <ModuleJourneyGraphic module={module} />
           {alphabet && <VowelPracticeEntry />}
           <ModuleLessonList module={module} />
           {alphabet && (
