@@ -203,7 +203,11 @@ export function FirstConsonantCompare({ lesson, letters = firstConsonants }) {
         )}
       </div>
       {letters.includes("J") && <p className="consonant-motion-note" role="note">En esta etapa solo comparamos imágenes. No se evalúa ni se enseña la trayectoria completa de J sin video validado.</p>}
-      <p className="text-muted">{studentLessonCopy(lesson.content.practiceInstructions)}</p>
+      <p className="text-muted">
+        {letters.includes('J')
+          ? 'Repasa H, J, K, L y M mediante las imágenes. Para J, estudia la forma visual; la trayectoria completa requiere una demostración revisada y no se evalúa aquí.'
+          : studentLessonCopy(lesson.content.practiceInstructions)}
+      </p>
     </LessonActivity>
   );
 }
