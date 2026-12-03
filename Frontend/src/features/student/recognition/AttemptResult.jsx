@@ -39,9 +39,11 @@ export function AttemptResult({
         {feedback.detail && <p>{feedback.detail}</p>}
       </div>
       <div className="practice-result-actions">
-        <Button variant="secondary" icon={null} disabled={disabled} onClick={onRetry}>
-          Intentar nuevamente
-        </Button>
+        {onRetry && (
+          <Button variant="secondary" icon={null} disabled={disabled} onClick={onRetry}>
+            Intentar nuevamente
+          </Button>
+        )}
         {onReference && (
           <Button variant="secondary" icon={null} onClick={onReference}>
             Ver referencia
