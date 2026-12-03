@@ -18,10 +18,17 @@ export function ProgressSummary({ module, catalog = false }) {
           <p className="student-progress-eyebrow">TU AVANCE</p>
           <h2 className="[font:var(--type-h3)]">Tu progreso</h2>
         </div>
-        {catalog && <span className="student-progress-star" aria-hidden="true">✦</span>}
+        {catalog && (
+          <span className="student-progress-star" aria-hidden="true">
+            ✦
+          </span>
+        )}
       </div>
       {catalog && total > 0 && (
-        <div className="student-progress-ring" style={{ '--student-progress-angle': `${percent * 3.6}deg` }}>
+        <div
+          className="student-progress-ring"
+          style={{ '--student-progress-angle': `${percent * 3.6}deg` }}
+        >
           <div className="student-progress-ring-inner">
             <strong>{percent}%</strong>
             <span>completado</span>

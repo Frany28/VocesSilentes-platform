@@ -8,16 +8,23 @@ import { letterResource } from '../resources/letter-resources.js';
  */
 export function VowelPracticeEntry() {
   return (
-    <section className="education-card vowel-entry-card" aria-label="Actividad de aprendizaje de vocales">
+    <section
+      className="education-card vowel-entry-card"
+      aria-label="Actividad de aprendizaje de vocales"
+    >
       <div className="vowel-entry-copy">
         <p className="vowel-entry-eyebrow">APRENDE A TU RITMO · PRÁCTICA INTERACTIVA</p>
         <h2>Las cinco vocales</h2>
         <p className="vowel-entry-description">
-          Descubre A, E, I, O y U con ilustraciones, ejercicios y práctica guiada.
-          Puedes volver a estudiar cada vocal cuando quieras.
+          Descubre A, E, I, O y U con ilustraciones, ejercicios y práctica guiada. Puedes volver a
+          estudiar cada vocal cuando quieras.
         </p>
         <div className="vowel-entry-actions">
-          <Link className="vowel-entry-primary" to="/student/modules/vowels" state={{ reviewStep: 'intro' }}>
+          <Link
+            className="vowel-entry-primary"
+            to="/student/modules/vowels"
+            state={{ reviewStep: 'intro' }}
+          >
             Explorar vocales <span aria-hidden="true">→</span>
           </Link>
           <Link className="vowel-entry-secondary" to="/student/modules/vowels-camera">
@@ -30,9 +37,11 @@ export function VowelPracticeEntry() {
           const resource = letterResource(letter);
           return (
             <span className="vowel-entry-letter" key={letter} style={{ '--vowel-order': index }}>
-              {resource.status === 'published' && resource.url
-                ? <img src={resource.url} alt="" loading="lazy" decoding="async" />
-                : <b>{letter}</b>}
+              {resource.status === 'published' && resource.url ? (
+                <img src={resource.url} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <b>{letter}</b>
+              )}
             </span>
           );
         })}

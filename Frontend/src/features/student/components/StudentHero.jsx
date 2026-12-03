@@ -31,7 +31,11 @@ export function StudentHero({ module, next, catalog = false, onOpen }) {
           ? `Continúa con ${module.title}.\nUna seña a la vez, a tu ritmo.`
           : `Retoma ${module.title}.\nTu siguiente paso: ${module.nextLesson?.title ?? 'repasar la lectura'}.`;
   return (
-    <section className="student-hero" aria-label="Tu próxima conversación" data-catalog={catalog || undefined}>
+    <section
+      className="student-hero"
+      aria-label="Tu próxima conversación"
+      data-catalog={catalog || undefined}
+    >
       <div className="student-hero-copy">
         <h2 className="font-bold whitespace-pre-line">{title}</h2>
         <p className="text-muted whitespace-pre-line">{description}</p>

@@ -58,14 +58,28 @@ export function StudentModules() {
           )}
           <nav className="student-dashboard-shortcuts" aria-label="Accesos rápidos de aprendizaje">
             <Link to="/student/practice" className="student-dashboard-shortcut">
-              <span className="student-shortcut-icon" aria-hidden="true">✋</span>
-              <span><strong>Practicar señas</strong><small>Repite con tu cámara</small></span>
-              <span className="student-shortcut-arrow" aria-hidden="true">→</span>
+              <span className="student-shortcut-icon" aria-hidden="true">
+                ✋
+              </span>
+              <span>
+                <strong>Practicar señas</strong>
+                <small>Repite con tu cámara</small>
+              </span>
+              <span className="student-shortcut-arrow" aria-hidden="true">
+                →
+              </span>
             </Link>
             <Link to="/student/progress" className="student-dashboard-shortcut">
-              <span className="student-shortcut-icon" aria-hidden="true">✦</span>
-              <span><strong>Mi progreso</strong><small>Consulta tus avances</small></span>
-              <span className="student-shortcut-arrow" aria-hidden="true">→</span>
+              <span className="student-shortcut-icon" aria-hidden="true">
+                ✦
+              </span>
+              <span>
+                <strong>Mi progreso</strong>
+                <small>Consulta tus avances</small>
+              </span>
+              <span className="student-shortcut-arrow" aria-hidden="true">
+                →
+              </span>
             </Link>
           </nav>
           <ModuleFilters
