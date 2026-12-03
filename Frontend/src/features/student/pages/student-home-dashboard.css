@@ -1,0 +1,268 @@
+.student-home-dashboard {
+  min-width: 0;
+}
+.student-home-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, .85fr);
+  align-items: stretch;
+  gap: clamp(14px, 2vw, 24px);
+}
+.student-home-featured,
+.student-home-progress {
+  min-width: 0;
+}
+.student-home-dashboard .student-hero {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-height: 342px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--action-primary) 16%, transparent), transparent 52%),
+    var(--surface-accent);
+  box-shadow: var(--shadow-soft);
+}
+.student-home-dashboard .student-hero::before {
+  position: absolute;
+  z-index: -1;
+  bottom: -92px;
+  left: -72px;
+  width: 230px;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--action-primary) 22%, transparent);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+.student-home-dashboard .student-hero-preview img {
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+}
+.student-home-progress {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(155deg, var(--surface-secondary), var(--surface));
+  box-shadow: var(--shadow-soft);
+}
+.student-home-dashboard .student-summary-dashboard {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(18px, 2vw, 26px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.student-home-dashboard .student-progress-ring {
+  width: min(100%, 152px);
+}
+.student-home-progress-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--action-primary);
+  font: var(--type-button);
+  text-decoration: none;
+  transition: background 180ms ease;
+}
+.student-home-quicklinks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.student-home-quicklink {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 86px;
+  padding: 16px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--content);
+  box-shadow: var(--shadow-soft);
+  text-decoration: none;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+.student-home-quick-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--surface-accent);
+  color: var(--action-primary);
+  font-size: 25px;
+}
+.student-home-quicklink > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.student-home-quicklink strong {
+  font: var(--type-button);
+}
+.student-home-quicklink small {
+  color: var(--text-secondary);
+  font: var(--type-label);
+}
+.student-home-quick-arrow {
+  margin-left: auto;
+  color: var(--action-primary);
+  font-size: 24px;
+}
+.student-home-dashboard .module-journey-summary {
+  gap: 24px;
+}
+.student-home-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(14px, 2vw, 24px);
+}
+.student-home-bottom-grid:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.student-home-next-lesson {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+.student-home-next-lesson .student-lesson {
+  min-height: 100px;
+}
+.student-home-guidance {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(20px, 2.5vw, 30px);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(130deg, var(--surface-accent), var(--surface));
+  box-shadow: var(--shadow-soft);
+}
+.student-home-guidance-symbol {
+  display: grid;
+  flex: 0 0 45px;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--action-primary);
+  font-size: 24px;
+}
+.student-home-guidance > div {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.student-home-guidance-eyebrow {
+  color: var(--action-primary);
+  font: var(--type-label);
+  font-weight: 750;
+  letter-spacing: .07em;
+}
+.student-home-guidance h2 {
+  max-width: 22ch;
+  font: 700 clamp(22px, 2.4vw, 30px)/1.2 var(--font-brand);
+  text-wrap: balance;
+}
+.student-home-guidance p:not(.student-home-guidance-eyebrow) {
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.student-home-guidance a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--action-primary);
+  font: var(--type-button);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.student-home-dashboard :is(.student-home-progress-link, .student-home-quicklink, .student-home-guidance a):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .student-home-quicklink:hover {
+    transform: translateY(-4px);
+    border-color: var(--action-primary);
+  }
+  .student-home-progress-link:hover {
+    background: var(--surface-accent);
+  }
+}
+@media (width < 1040px) {
+  .student-home-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .student-home-dashboard .student-summary-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .student-home-dashboard .student-progress-heading,
+  .student-home-dashboard .student-progress-count,
+  .student-home-dashboard .student-summary-progress,
+  .student-home-dashboard .student-summary-dashboard > p {
+    grid-column: 1;
+  }
+  .student-home-dashboard .student-progress-ring {
+    grid-column: 2;
+    grid-row: 1 / 5;
+    width: 145px;
+  }
+}
+@media (width < 720px) {
+  .student-home-bottom-grid,
+  .student-home-quicklinks {
+    grid-template-columns: 1fr;
+  }
+  .student-home-dashboard .student-summary-dashboard {
+    display: flex;
+  }
+  .student-home-dashboard .student-progress-ring {
+    width: 145px;
+  }
+}
+@media (width < 480px) {
+  .student-home-quicklink {
+    min-height: 74px;
+    padding: 14px;
+  }
+  .student-home-guidance {
+    flex-direction: column;
+  }
+  .student-home-next-lesson {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-home-quicklink,
+  .student-home-progress-link {
+    transition: none;
+  }
+}
