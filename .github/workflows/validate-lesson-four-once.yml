@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - .github/workflows/validate-lesson-four-once.yml
+      - Frontend/src/features/student/curriculum/FirstConsonantLearningContent.jsx
 permissions:
   contents: write
 jobs:
