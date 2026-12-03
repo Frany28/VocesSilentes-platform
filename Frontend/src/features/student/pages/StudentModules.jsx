@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useOutletContext } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
 import { Button } from '../../../components/ui/Button.jsx';
 import { useStudent } from '../data/use-student.js';
 import { filterModules, moduleProgress } from '../data/module-progress.js';
@@ -12,6 +12,7 @@ import { StudentNote } from '../components/StudentNote.jsx';
 import { DataFeedback } from '../components/DataFeedback.jsx';
 import { StudentLoading } from '../components/StudentLoading.jsx';
 import { VowelPracticeEntry } from '../curriculum/VowelPracticeEntry.jsx';
+import './student-modules-dashboard.css';
 
 /**
  * Catálogo filtrable; diferencia falta de integración, catálogo vacío y consulta sin resultados.
@@ -27,7 +28,7 @@ export function StudentModules() {
   const demo = snapshot?.source === 'demo';
   const current = modules.find((module) => moduleProgress(module).total > 0);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="student-modules-dashboard flex flex-col gap-6">
       <StudentPageHeader
         catalog
         status={status}
@@ -49,12 +50,24 @@ export function StudentModules() {
             <div className="student-overview-grid grid items-start">
               <StudentHero module={current} catalog onOpen={onOpen} />
               <div className="student-summary-slot">
-                <ProgressSummary module={current} />
+                <ProgressSummary module={current} catalog />
               </div>
             </div>
           ) : (
             <DataFeedback kind="unpublished" catalog />
           )}
+          <nav className="student-dashboard-shortcuts" aria-label="Accesos rápidos de aprendizaje">
+            <Link to="/student/practice" className="student-dashboard-shortcut">
+              <span className="student-shortcut-icon" aria-hidden="true">✋</span>
+              <span><strong>Practicar señas</strong><small>Repite con tu cámara</small></span>
+              <span className="student-shortcut-arrow" aria-hidden="true">→</span>
+            </Link>
+            <Link to="/student/progress" className="student-dashboard-shortcut">
+              <span className="student-shortcut-icon" aria-hidden="true">✦</span>
+              <span><strong>Mi progreso</strong><small>Consulta tus avances</small></span>
+              <span className="student-shortcut-arrow" aria-hidden="true">→</span>
+            </Link>
+          </nav>
           <ModuleFilters
             modules={modules}
             query={query}
