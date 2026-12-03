@@ -44,7 +44,9 @@ export function ReportListOverview({ reports, list, complete }) {
           <small>{scope}</small>
         </div>
         <div className="admin-reports-stat" data-type="review">
-          <span className="admin-reports-stat-icon" aria-hidden="true">✦</span>
+          <span className="admin-reports-stat-icon" aria-hidden="true">
+            ✦
+          </span>
           <strong>{inReview}</strong>
           <span>En revisión</span>
           <small>{scope}</small>
@@ -60,8 +62,8 @@ export function ReportListOverview({ reports, list, complete }) {
       </div>
       {!complete && (
         <p className="admin-reports-count-scope">
-          Pendientes, en revisión y resueltos corresponden únicamente a los casos cargados en la página actual;
-          no representan totales globales.
+          Pendientes, en revisión y resueltos corresponden únicamente a los casos cargados en la
+          página actual; no representan totales globales.
         </p>
       )}
     </section>
