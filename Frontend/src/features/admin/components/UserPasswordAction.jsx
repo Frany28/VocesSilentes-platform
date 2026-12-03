@@ -9,7 +9,7 @@ import { useAdmin } from '../data/admin-context.js';
  * @param {{user: object}} props Cuenta seleccionada.
  * @returns {import('react').ReactElement} Formulario protegido con confirmación y feedback.
  */
-export function UserPasswordAction({ user }) {
+export function UserPasswordAction({ user, embedded = false }) {
   const { api } = useAdmin();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -38,8 +38,8 @@ export function UserPasswordAction({ user }) {
     }
   };
   return (
-    <details className="admin-demo-note">
-      <summary>Cambiar contraseña</summary>
+    <section className={embedded ? "admin-user-editor-password" : "admin-demo-note"}>
+      {!embedded && <h3>Cambiar contraseña</h3>}
       <p>
         Se cerrarán las sesiones de esta cuenta. La nueva contraseña se comunicará por un canal
         seguro.
@@ -80,6 +80,6 @@ export function UserPasswordAction({ user }) {
           </Button>
         </fieldset>
       </form>
-    </details>
+    </section>
   );
 }
