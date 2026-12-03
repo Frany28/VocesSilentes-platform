@@ -7,9 +7,7 @@ import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
  */
 export function CameraSteps({ letter, supported }) {
   const steps = [
-    letter
-      ? `Observa la posición de los dedos en la ${letter}.`
-      : 'Observa la seña de referencia.',
+    letter ? `Observa la posición de los dedos en la ${letter}.` : 'Observa la seña de referencia.',
     'Activa la cámara y coloca una sola mano dentro del recuadro.',
     !supported
       ? 'El reconocimiento de esta letra todavía no está disponible; consulta su referencia.'

@@ -88,7 +88,9 @@ export function cameraStage({ camera, attempt, operation, capture, target }) {
     return vowelPracticeLetters.includes(target) && !operation.model
       ? stage(
           'preparing',
-          operation.demoError ? 'No se pudo preparar el reconocimiento' : 'Preparando reconocimiento',
+          operation.demoError
+            ? 'No se pudo preparar el reconocimiento'
+            : 'Preparando reconocimiento',
           operation.demoError
             ? 'Vuelve a intentar cargar el reconocimiento de esta vocal.'
             : 'La cámara está lista. Estamos preparando el reconocimiento de esta vocal.',

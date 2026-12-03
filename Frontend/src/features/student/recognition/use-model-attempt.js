@@ -38,7 +38,14 @@ export function useModelAttempt({ operation, capture, camera, target, lab }) {
       !operation.demoError
     )
       operation.loadDemo?.();
-  }, [auto, target, operation.model, operation.demoLoading, operation.demoError, operation.loadDemo]);
+  }, [
+    auto,
+    target,
+    operation.model,
+    operation.demoLoading,
+    operation.demoError,
+    operation.loadDemo,
+  ]);
   const sameSession = !capture.sessionId || capture.sessionId === camera.sessionId;
   const handUnsupported = Boolean(
     auto &&

@@ -26,16 +26,29 @@ export function consonantActivationReadiness(evidence = {}) {
       blockers.push('Falta una calibración de rechazo con procedencia compatible.');
     }
   }
-  if (evidence.license?.redistributionAllowed !== true ||
-      !/^[a-z0-9_-]{4,64}$/i.test(evidence.license?.permissionReference ?? ''))
+  if (
+    evidence.license?.redistributionAllowed !== true ||
+    !/^[a-z0-9_-]{4,64}$/i.test(evidence.license?.permissionReference ?? '')
+  )
     blockers.push('Falta comprobar el permiso para distribuir el modelo derivado de UNIMET.');
 
   const rows = evidence.independentTest?.rows;
-  if (!Array.isArray(rows) || rows.length !== STATIC_CONSONANTS.length ||
-      STATIC_CONSONANTS.some((label) => !rows.some((row) =>
-        row.label === label && row.testParticipants >= 3 &&
-        row.correct >= 18 && row.total >= 20 && row.correct <= row.total &&
-        row.reviewedByLsv === true)))
+  if (
+    !Array.isArray(rows) ||
+    rows.length !== STATIC_CONSONANTS.length ||
+    STATIC_CONSONANTS.some(
+      (label) =>
+        !rows.some(
+          (row) =>
+            row.label === label &&
+            row.testParticipants >= 3 &&
+            row.correct >= 18 &&
+            row.total >= 20 &&
+            row.correct <= row.total &&
+            row.reviewedByLsv === true,
+        ),
+    )
+  )
     blockers.push('Falta una prueba independiente, revisada en LSV, por cada consonante.');
 
   const negatives = evidence.noneCaptures;
@@ -45,11 +58,15 @@ export function consonantActivationReadiness(evidence = {}) {
     const peoplePartitions = new Map();
     let invalid = false;
     for (const sample of negatives) {
-      if (!sample || sample.label !== 'NONE' || sample.reviewStatus !== 'APPROVED_LSV' ||
-          sample.reviewEvidence?.negativeFor?.length !== 27 ||
-          !REQUIRED_PARTITIONS.includes(sample.partition) ||
-          !REQUIRED_HANDS.includes(sample.hand) ||
-          !/^[a-z0-9_-]{1,64}$/i.test(sample.participantId ?? '')) {
+      if (
+        !sample ||
+        sample.label !== 'NONE' ||
+        sample.reviewStatus !== 'APPROVED_LSV' ||
+        sample.reviewEvidence?.negativeFor?.length !== 27 ||
+        !REQUIRED_PARTITIONS.includes(sample.partition) ||
+        !REQUIRED_HANDS.includes(sample.hand) ||
+        !/^[a-z0-9_-]{1,64}$/i.test(sample.participantId ?? '')
+      ) {
         invalid = true;
         break;
       }
@@ -57,19 +74,25 @@ export function consonantActivationReadiness(evidence = {}) {
       if (prior && prior !== sample.partition) invalid = true;
       peoplePartitions.set(sample.participantId, sample.partition);
     }
-    if (invalid) blockers.push('Hay negativos sin revisión LSV, alcance alfabético o separación por persona.');
+    if (invalid)
+      blockers.push('Hay negativos sin revisión LSV, alcance alfabético o separación por persona.');
     for (const partition of REQUIRED_PARTITIONS)
       for (const hand of REQUIRED_HANDS) {
-        const matching = negatives.filter((row) => row.partition === partition && row.hand === hand);
+        const matching = negatives.filter(
+          (row) => row.partition === partition && row.hand === hand,
+        );
         const people = new Set(matching.map((row) => row.participantId));
         if (matching.length < 20 || people.size < 3)
-          blockers.push(`Faltan negativos NONE para ${partition}, mano ${hand}: mínimo 20 gestos de 3 personas.`);
+          blockers.push(
+            `Faltan negativos NONE para ${partition}, mano ${hand}: mínimo 20 gestos de 3 personas.`,
+          );
       }
   }
   const falsePositiveRate = evidence.independentTest?.noneFalsePositiveRate;
-  if (!Number.isFinite(falsePositiveRate) || falsePositiveRate < 0 ||
-      falsePositiveRate > 0.05)
-    blockers.push('Falta demostrar una tasa de falsos positivos NONE de 5 % o menos en prueba independiente.');
+  if (!Number.isFinite(falsePositiveRate) || falsePositiveRate < 0 || falsePositiveRate > 0.05)
+    blockers.push(
+      'Falta demostrar una tasa de falsos positivos NONE de 5 % o menos en prueba independiente.',
+    );
   if (evidence.independentTest?.separateParticipants !== true)
     blockers.push('El conjunto de prueba no acredita participantes distintos del entrenamiento.');
   return { ready: blockers.length === 0, blockers };

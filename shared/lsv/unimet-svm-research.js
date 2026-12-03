@@ -8,30 +8,48 @@ import { normalizeUnimetWorldPose } from './unimet-world-pose.js';
 export const PORTABLE_SVM_FORMAT = 'VOCESSILENTES_UNIMET_SVM_RBF_RESEARCH_V1';
 
 export function validatePortableSvm(model) {
-  if (!model || model.format !== PORTABLE_SVM_FORMAT || model.status !== 'RESEARCH_NOT_FOR_PRACTICE' ||
-      model.featureConvention !== 'MEDIAPIPE_WORLD_CENTROID_RADIUS_NORMALIZED' ||
-      model.independentEvaluation !== false || model.noneCalibrated !== false ||
-      !Array.isArray(model.labels) || model.labels.length !== 19 ||
-      !Array.isArray(model.mean) || model.mean.length !== 63 ||
-      !Array.isArray(model.scale) || model.scale.length !== 63 ||
-      !Array.isArray(model.supportVectors) || !model.supportVectors.length || model.supportVectors.length > 2000 ||
-      !Array.isArray(model.nSupport) || model.nSupport.length !== 19 ||
-      !Array.isArray(model.dualCoef) || model.dualCoef.length !== 18 ||
-      !Array.isArray(model.intercept) || model.intercept.length !== 171 ||
-      !(Number.isFinite(model.gamma) && model.gamma > 0))
+  if (
+    !model ||
+    model.format !== PORTABLE_SVM_FORMAT ||
+    model.status !== 'RESEARCH_NOT_FOR_PRACTICE' ||
+    model.featureConvention !== 'MEDIAPIPE_WORLD_CENTROID_RADIUS_NORMALIZED' ||
+    model.independentEvaluation !== false ||
+    model.noneCalibrated !== false ||
+    !Array.isArray(model.labels) ||
+    model.labels.length !== 19 ||
+    !Array.isArray(model.mean) ||
+    model.mean.length !== 63 ||
+    !Array.isArray(model.scale) ||
+    model.scale.length !== 63 ||
+    !Array.isArray(model.supportVectors) ||
+    !model.supportVectors.length ||
+    model.supportVectors.length > 2000 ||
+    !Array.isArray(model.nSupport) ||
+    model.nSupport.length !== 19 ||
+    !Array.isArray(model.dualCoef) ||
+    model.dualCoef.length !== 18 ||
+    !Array.isArray(model.intercept) ||
+    model.intercept.length !== 171 ||
+    !(Number.isFinite(model.gamma) && model.gamma > 0)
+  )
     throw new Error('SVM de investigación incompatible');
   const expected = Array.from('BCDFGHKLMNPQRSTVWXY');
-  if (model.labels.some((label, i) => label !== expected[i])) throw new Error('Etiquetas incompatibles');
+  if (model.labels.some((label, i) => label !== expected[i]))
+    throw new Error('Etiquetas incompatibles');
   const n = model.supportVectors.length;
-  if (model.nSupport.some((count) => !Number.isSafeInteger(count) || count <= 0) ||
-      model.nSupport.reduce((a, b) => a + b, 0) !== n ||
-      model.scale.some((v) => !Number.isFinite(v) || v <= 0) ||
-      model.mean.some((v) => !Number.isFinite(v)) ||
-      model.supportVectors.some((row) => !Array.isArray(row) || row.length !== 63 ||
-        row.some((v) => !Number.isFinite(v))) ||
-      model.dualCoef.some((row) => !Array.isArray(row) || row.length !== n ||
-        row.some((v) => !Number.isFinite(v))) ||
-      model.intercept.some((v) => !Number.isFinite(v)))
+  if (
+    model.nSupport.some((count) => !Number.isSafeInteger(count) || count <= 0) ||
+    model.nSupport.reduce((a, b) => a + b, 0) !== n ||
+    model.scale.some((v) => !Number.isFinite(v) || v <= 0) ||
+    model.mean.some((v) => !Number.isFinite(v)) ||
+    model.supportVectors.some(
+      (row) => !Array.isArray(row) || row.length !== 63 || row.some((v) => !Number.isFinite(v)),
+    ) ||
+    model.dualCoef.some(
+      (row) => !Array.isArray(row) || row.length !== n || row.some((v) => !Number.isFinite(v)),
+    ) ||
+    model.intercept.some((v) => !Number.isFinite(v))
+  )
     throw new Error('Coeficientes de SVM inválidos');
   return model;
 }
@@ -58,8 +76,7 @@ export function predictUnimetSvmResearch(model, worldPoints) {
       let sum = model.intercept[p++];
       for (let k = starts[i]; k < starts[i + 1]; k += 1)
         sum += model.dualCoef[j - 1][k] * kernels[k];
-      for (let k = starts[j]; k < starts[j + 1]; k += 1)
-        sum += model.dualCoef[i][k] * kernels[k];
+      for (let k = starts[j]; k < starts[j + 1]; k += 1) sum += model.dualCoef[i][k] * kernels[k];
       votes[sum > 0 ? i : j] += 1;
     }
   }

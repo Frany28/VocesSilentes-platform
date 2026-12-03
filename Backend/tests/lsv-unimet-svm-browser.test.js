@@ -38,9 +38,15 @@ test('SVM portable: predicción geométrica nunca confirma una seña', () => {
 
 test('SVM portable: no admite clases ajenas, dimensiones falsas ni resultados públicos', () => {
   const model = fixture();
-  assert.throws(() => validatePortableSvm({ ...model, labels: [...labels.slice(0, -1), 'Ñ'] }), /Etiquetas/);
+  assert.throws(
+    () => validatePortableSvm({ ...model, labels: [...labels.slice(0, -1), 'Ñ'] }),
+    /Etiquetas/,
+  );
   assert.throws(() => validatePortableSvm({ ...model, noneCalibrated: true }), /incompatible/);
-  assert.throws(() => validatePortableSvm({ ...model, independentEvaluation: true }), /incompatible/);
+  assert.throws(
+    () => validatePortableSvm({ ...model, independentEvaluation: true }),
+    /incompatible/,
+  );
   assert.throws(() => validatePortableSvm({ ...model, supportVectors: [[0]] }), /Coeficientes/);
   assert.throws(() => predictUnimetSvmResearch(model, [[0, 0, 0]]), /21 puntos/);
 });

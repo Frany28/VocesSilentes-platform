@@ -9,10 +9,7 @@ function assertPoints(points) {
     !Array.isArray(points) ||
     points.length !== 21 ||
     points.some(
-      (p) =>
-        !Array.isArray(p) ||
-        p.length !== 3 ||
-        p.some((value) => !Number.isFinite(value)),
+      (p) => !Array.isArray(p) || p.length !== 3 || p.some((value) => !Number.isFinite(value)),
     )
   )
     throw new Error('Se requieren 21 puntos tridimensionales reales');
@@ -73,8 +70,7 @@ export function validateUnimetWorldResearch(research) {
     if (
       Math.abs(radius - 1) > 0.05 ||
       center.some((value) => Math.abs(value) > 0.05) ||
-      Math.hypot(...[0, 1, 2].map((axis) => sample.points[9][axis] - sample.points[0][axis])) <
-        1e-5
+      Math.hypot(...[0, 1, 2].map((axis) => sample.points[9][axis] - sample.points[0][axis])) < 1e-5
     )
       throw new Error('Los puntos no coinciden con la normalización WORLD de UNIMET');
   }
@@ -103,10 +99,7 @@ export function nearestUnimetWorldReferences(research, liveWorldPoints, limit = 
         sample.points.reduce(
           (total, point, index) =>
             total +
-            point.reduce(
-              (sum, value, axis) => sum + (value - normalized[index][axis]) ** 2,
-              0,
-            ),
+            point.reduce((sum, value, axis) => sum + (value - normalized[index][axis]) ** 2, 0),
           0,
         ) / 63,
       ),

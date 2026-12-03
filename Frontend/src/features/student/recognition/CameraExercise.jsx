@@ -99,12 +99,7 @@ export function CameraExercise({
           {referenceVisible && referenceDetails && (
             <div className="practice-reference-details">{referenceDetails}</div>
           )}
-          {!workspace && (
-            <CameraSteps
-              letter={letter}
-              supported={attempt.supported}
-            />
-          )}
+          {!workspace && <CameraSteps letter={letter} supported={attempt.supported} />}
         </aside>
         <div className="practice-live">
           <CameraView

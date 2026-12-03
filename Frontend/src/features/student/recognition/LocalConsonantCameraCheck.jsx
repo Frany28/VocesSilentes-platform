@@ -50,8 +50,13 @@ export function LocalConsonantCameraCheck({ camera }) {
     const unsubscribe = camera.subscribe((packet) => {
       const points = packet?.worldLandmarks;
       const category = packet?.handedness?.[0]?.[0]?.categoryName;
-      if (!points || points.length !== 1 || !['Left', 'Right'].includes(category) ||
-          packet?.momentaryLoss || (currentHand && currentHand !== category)) {
+      if (
+        !points ||
+        points.length !== 1 ||
+        !['Left', 'Right'].includes(category) ||
+        packet?.momentaryLoss ||
+        (currentHand && currentHand !== category)
+      ) {
         invalid = true;
         return;
       }
@@ -68,7 +73,8 @@ export function LocalConsonantCameraCheck({ camera }) {
       }
       try {
         const checks = snapshots.map((points) =>
-          assessUnimetRejectionResearch(model, model.rejectionResearch, points));
+          assessUnimetRejectionResearch(model, model.rejectionResearch, points),
+        );
         const candidates = new Map();
         for (const check of checks)
           candidates.set(check.candidate, (candidates.get(check.candidate) ?? 0) + 1);
@@ -96,9 +102,9 @@ export function LocalConsonantCameraCheck({ camera }) {
     <section className="flex flex-col gap-3" aria-label="Evaluar modelo local de consonantes">
       <h3 className="[font:var(--type-h3)]">Comprobar consonantes con cámara (laboratorio)</h3>
       <p>
-        Importa el JSON entrenado en tu dispositivo para revisar respuestas ante
-        posturas reales. No se suben ni publican los pesos. Esto no valida
-        lingüísticamente las señas ni habilita resultados del estudiante.
+        Importa el JSON entrenado en tu dispositivo para revisar respuestas ante posturas reales. No
+        se suben ni publican los pesos. Esto no valida lingüísticamente las señas ni habilita
+        resultados del estudiante.
       </p>
       <label htmlFor="consonant-local-model">Modelo WORLD con rechazo (.json)</label>
       <input
@@ -108,21 +114,30 @@ export function LocalConsonantCameraCheck({ camera }) {
         disabled={busy}
         onChange={openModel}
       />
-      <Button disabled={!model || busy || camera.state !== 'live'}
-        loading={busy} loadingLabel="Observando la mano…" onClick={analyze}>
+      <Button
+        disabled={!model || busy || camera.state !== 'live'}
+        loading={busy}
+        loadingLabel="Observando la mano…"
+        onClick={analyze}
+      >
         Medir una postura con cámara
       </Button>
       {error && <p role="alert">{error}</p>}
       {report && (
         <div role="status">
-          <p>Mano: {report.hand === 'Left' ? 'izquierda' : 'derecha'}.
-            Capturas reales: {report.frames}.</p>
+          <p>
+            Mano: {report.hand === 'Left' ? 'izquierda' : 'derecha'}. Capturas reales:{' '}
+            {report.frames}.
+          </p>
           <p>
             {report.stable && report.within >= 0.8
               ? `Candidata geométrica: ${report.candidate}. No constituye confirmación de LSV.`
               : 'No hubo evidencia geométrica estable para proponer una consonante.'}
           </p>
-          <p>Para reconocer letras en Práctica faltan negativos NONE, evaluación independiente y permisos.</p>
+          <p>
+            Para reconocer letras en Práctica faltan negativos NONE, evaluación independiente y
+            permisos.
+          </p>
         </div>
       )}
     </section>

@@ -58,8 +58,8 @@ export function SignPracticeWorkspace() {
       />
       <p className="text-muted" role="status">
         Letra {letter} ·{' '}
-        {canRecognize(letter) ? 'Reconocimiento con cámara disponible' : 'Práctica por observación'} ·{' '}
-        {completed.length} {completed.length === 1 ? 'letra recorrida' : 'letras recorridas'} en
+        {canRecognize(letter) ? 'Reconocimiento con cámara disponible' : 'Práctica por observación'}{' '}
+        · {completed.length} {completed.length === 1 ? 'letra recorrida' : 'letras recorridas'} en
         esta visita
       </p>
       {finished ? (

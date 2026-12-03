@@ -44,7 +44,10 @@ test('solo compara posturas WORLD auténticas normalizadas; no crea puntuaciones
 
 test('rechaza secuencias inventadas, letras dinámicas, NONE y muestras con puntos inválidos', () => {
   const valid = normalizeUnimetWorldPose(makePose());
-  assert.throws(() => normalizeUnimetWorldPose(Array.from({ length: 21 }, () => [0, 0, 0])), /palma/);
+  assert.throws(
+    () => normalizeUnimetWorldPose(Array.from({ length: 21 }, () => [0, 0, 0])),
+    /palma/,
+  );
   assert.throws(() => normalizeUnimetWorldPose([[0, 0, 0]]), /21 puntos/);
   assert.throws(() => validateUnimetWorldResearch(research([[0, 0, 0]])), /21 puntos/);
   for (const label of ['J', 'Ñ', 'Z', 'NONE']) {

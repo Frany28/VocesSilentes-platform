@@ -33,7 +33,7 @@ const calibration = () => ({
     independentEvaluation: false,
   },
 });
-const points = Array.from({ length: 21 }, (_, i) => [i * .01, Math.sin(i / 3) * .1, i * .002]);
+const points = Array.from({ length: 21 }, (_, i) => [i * 0.01, Math.sin(i / 3) * 0.1, i * 0.002]);
 
 test('el rechazo calibrado funciona como medición y nunca confirma acierto educativo', () => {
   const specimen = model();
@@ -61,7 +61,7 @@ test('rechaza calibraciones sin procedencia, umbrales completos o negativos real
   const specimen = model();
   for (const patch of [
     { source_zip_sha256: 'b'.repeat(64) },
-    { rejection: { ...calibration().rejection, thresholds: { B: .2 } } },
+    { rejection: { ...calibration().rejection, thresholds: { B: 0.2 } } },
     { rejection: { ...calibration().rejection, noneCalibrated: true } },
     { rejection: { ...calibration().rejection, independentEvaluation: true } },
   ])

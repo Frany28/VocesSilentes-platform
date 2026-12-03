@@ -4,7 +4,13 @@ import { cameraStage } from '../../Frontend/src/features/student/recognition/cam
 
 const common = (target, operation) => ({
   camera: { state: 'live', hands: 1, detection: { guidance: { ready: true } } },
-  attempt: { busy: false, shown: false, sameSession: true, supported: false, handUnsupported: false },
+  attempt: {
+    busy: false,
+    shown: false,
+    sameSession: true,
+    supported: false,
+    handUnsupported: false,
+  },
   operation,
   capture: { error: '' },
   target,

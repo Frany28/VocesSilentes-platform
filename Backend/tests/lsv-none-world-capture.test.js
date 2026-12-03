@@ -44,12 +44,19 @@ test('rechaza datos sin consentimiento, con dimensiones falsas o coordenadas no 
     { hand: 'Unknown' },
     { participantId: '' },
     { frames: example.frames.slice(0, 3) },
-    { frames: example.frames.map((frame, i) => i === 7 ? { ...frame, t: 300 } : frame) },
-    { frames: example.frames.map((frame, i) => i === 2
-      ? { ...frame, points: [[0, 0, 0]] } : frame) },
-    { frames: example.frames.map((frame, i) => i === 3
-      ? { ...frame, points: frame.points.map((point, j) => j === 4
-        ? [NaN, 0, 0] : point) } : frame) },
+    { frames: example.frames.map((frame, i) => (i === 7 ? { ...frame, t: 300 } : frame)) },
+    {
+      frames: example.frames.map((frame, i) =>
+        i === 2 ? { ...frame, points: [[0, 0, 0]] } : frame,
+      ),
+    },
+    {
+      frames: example.frames.map((frame, i) =>
+        i === 3
+          ? { ...frame, points: frame.points.map((point, j) => (j === 4 ? [NaN, 0, 0] : point)) }
+          : frame,
+      ),
+    },
   ])
     assert.throws(() => validateNoneWorldCapture({ ...example, ...patch }));
 });

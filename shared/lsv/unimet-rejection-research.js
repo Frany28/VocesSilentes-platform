@@ -22,7 +22,9 @@ export function validateUnimetRejectionResearch(model, calibration) {
     source !== model.sourceSha256 ||
     !thresholds ||
     Object.keys(thresholds).length !== model.labels.length ||
-    model.labels.some((letter) => !Number.isFinite(thresholds[letter]) || thresholds[letter] <= 0) ||
+    model.labels.some(
+      (letter) => !Number.isFinite(thresholds[letter]) || thresholds[letter] <= 0,
+    ) ||
     (calibration.rejection?.noneCalibrated ?? calibration.noneCalibrated) !== false ||
     (calibration.rejection?.independentEvaluation ?? calibration.independentEvaluation) !== false
   )
@@ -43,19 +45,22 @@ export function assessUnimetRejectionResearch(model, calibration, worldPoints) {
   validateUnimetRejectionResearch(model, calibration);
   const prediction = predictUnimetSvmResearch(model, worldPoints);
   const normalized = normalizeUnimetWorldPose(worldPoints);
-  const scaled = normalized.flat().map((value, index) => (value - model.mean[index]) / model.scale[index]);
+  const scaled = normalized
+    .flat()
+    .map((value, index) => (value - model.mean[index]) / model.scale[index]);
   const position = model.labels.indexOf(prediction.candidate);
   const start = model.nSupport.slice(0, position).reduce((sum, count) => sum + count, 0);
   const end = start + model.nSupport[position];
   let squaredNearest = Infinity;
   for (let i = start; i < end; i += 1) {
     let squared = 0;
-    for (let k = 0; k < 63; k += 1)
-      squared += (scaled[k] - model.supportVectors[i][k]) ** 2;
+    for (let k = 0; k < 63; k += 1) squared += (scaled[k] - model.supportVectors[i][k]) ** 2;
     squaredNearest = Math.min(squaredNearest, squared);
   }
   const distance = Math.sqrt(squaredNearest / 63);
-  const threshold = (calibration.rejection?.thresholds ?? calibration.thresholds)[prediction.candidate];
+  const threshold = (calibration.rejection?.thresholds ?? calibration.thresholds)[
+    prediction.candidate
+  ];
   const withinCalibratedDistance = distance <= threshold;
   return {
     candidate: prediction.candidate,

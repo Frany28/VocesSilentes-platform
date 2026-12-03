@@ -19,14 +19,22 @@ export function validateNoneWorldCapture(value) {
     !Array.isArray(value.frames) ||
     value.frames.length < 12 ||
     value.frames.length > 120
-  ) throw new Error('Captura NONE WORLD incompleta o sin consentimiento');
+  )
+    throw new Error('Captura NONE WORLD incompleta o sin consentimiento');
   let last = -Infinity;
   for (const frame of value.frames) {
-    if (!Number.isFinite(frame.t) || frame.t <= last ||
-        !Array.isArray(frame.points) || frame.points.length !== 21 ||
-        frame.points.some((point) =>
-          !Array.isArray(point) || point.length !== 3 ||
-          point.some((coordinate) => !Number.isFinite(coordinate) || Math.abs(coordinate) > 10)))
+    if (
+      !Number.isFinite(frame.t) ||
+      frame.t <= last ||
+      !Array.isArray(frame.points) ||
+      frame.points.length !== 21 ||
+      frame.points.some(
+        (point) =>
+          !Array.isArray(point) ||
+          point.length !== 3 ||
+          point.some((coordinate) => !Number.isFinite(coordinate) || Math.abs(coordinate) > 10),
+      )
+    )
       throw new Error('Los frames WORLD deben ser continuos, tridimensionales y reales');
     last = frame.t;
   }
