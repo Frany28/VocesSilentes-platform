@@ -39,3 +39,4 @@ jobs:
           path: .local/
           retention-days: 30
           if-no-files-found: error
+          include-hidden-files: true
