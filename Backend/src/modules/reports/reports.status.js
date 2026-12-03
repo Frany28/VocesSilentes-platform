@@ -43,7 +43,11 @@ export async function updateReportStatus(database, actorId, id, input) {
         actorId,
         entityId: id,
         entityType: 'Report',
-        operation: resolved ? 'REPORT_RESOLVED' : 'REPORT_REOPENED',
+        operation: resolved
+          ? 'REPORT_RESOLVED'
+          : input.status === 'IN_REVIEW'
+            ? 'REPORT_REVIEW_STARTED'
+            : 'REPORT_REOPENED',
       },
     });
   });
