@@ -15,10 +15,18 @@ export function ReportStatusConfirmation({
   onClose,
 }) {
   const reopen = target === 'PENDING';
+  const review = target === 'IN_REVIEW';
+  const title = review ? 'Iniciar revisión' : reopen ? 'Reabrir reporte' : 'Resolver reporte';
+  const confirmation = review
+    ? 'Confirmar inicio de revisión'
+    : reopen
+      ? 'Confirmar reapertura'
+      : 'Confirmar resolución';
+  const statusName = review ? 'En revisión' : reopen ? 'Pendiente' : 'Resuelto';
   return (
     <ConfirmationDialog
-      title={reopen ? 'Reabrir reporte' : 'Resolver reporte'}
-      confirm={reopen ? 'Confirmar reapertura' : 'Confirmar resolución'}
+      title={title}
+      confirm={confirmation}
       pending={operation.pending}
       error={operation.error}
       disabled={!enabled}
@@ -30,7 +38,7 @@ export function ReportStatusConfirmation({
       <p>Confirma el cambio de estado de {reference}.</p>
       <p>
         {enabled
-          ? `Esta acción actualizará el reporte a ${reopen ? 'Pendiente' : 'Resuelto'}.`
+          ? `Esta acción actualizará el reporte a ${statusName}. El estudiante podrá consultar este estado en Mis reportes.`
           : 'Acción no disponible: falta el servicio de resolución y guardado de comentarios.'}
       </p>
     </ConfirmationDialog>
