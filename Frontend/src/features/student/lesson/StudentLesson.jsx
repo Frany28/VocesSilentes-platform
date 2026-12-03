@@ -13,6 +13,8 @@ import { VowelCurriculumLesson } from '../curriculum/VowelCurriculumLesson.jsx';
 import { isVowelLesson } from '../curriculum/vowel-lesson.js';
 import { IntroductionCurriculumLesson } from '../curriculum/IntroductionCurriculumLesson.jsx';
 import { isIntroductionLesson } from '../curriculum/introduction-lesson.js';
+import { FirstConsonantCurriculumLesson } from '../curriculum/FirstConsonantCurriculumLesson.jsx';
+import { isFirstConsonantsLesson } from '../curriculum/first-consonants.js';
 
 /**
  * Lee una lección del catálogo autorizado por IDs; abrirla no modifica el progreso.
@@ -57,6 +59,17 @@ export function StudentLesson() {
   if (available && lesson.content && isIntroductionLesson(lesson))
     return (
       <IntroductionCurriculumLesson
+        key={lesson.id}
+        lesson={lesson}
+        module={module}
+        onContinue={continueLearning}
+        nextTitle={next?.title}
+        initialStep={initialStep}
+      />
+    );
+  if (available && lesson.content && isFirstConsonantsLesson(lesson))
+    return (
+      <FirstConsonantCurriculumLesson
         key={lesson.id}
         lesson={lesson}
         module={module}
