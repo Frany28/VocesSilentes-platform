@@ -16,6 +16,7 @@ import { isIntroductionLesson } from '../curriculum/introduction-lesson.js';
 import { FirstConsonantCurriculumLesson } from '../curriculum/FirstConsonantCurriculumLesson.jsx';
 import { isFirstConsonantsLesson } from '../curriculum/first-consonants.js';
 import { fourthLessonLetters, isFourthAlphabetLesson } from '../curriculum/fourth-lesson.js';
+import { fifthLessonLetters, isFifthAlphabetLesson } from '../curriculum/fifth-lesson.js';
 
 /**
  * Lee una lección del catálogo autorizado por IDs; abrirla no modifica el progreso.
@@ -89,6 +90,18 @@ export function StudentLesson() {
         nextTitle={next?.title}
         initialStep={initialStep}
         letters={fourthLessonLetters}
+      />
+    );
+  if (available && lesson.content && isFifthAlphabetLesson(lesson))
+    return (
+      <FirstConsonantCurriculumLesson
+        key={lesson.id}
+        lesson={lesson}
+        module={module}
+        onContinue={continueLearning}
+        nextTitle={next?.title}
+        initialStep={initialStep}
+        letters={fifthLessonLetters}
       />
     );
   if (available && lesson.content)
