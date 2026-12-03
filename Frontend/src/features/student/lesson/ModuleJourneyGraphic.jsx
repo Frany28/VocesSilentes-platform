@@ -17,15 +17,25 @@ export function ModuleJourneyGraphic({ module }) {
       <div className="module-journey-top">
         <div className="module-journey-intro">
           <span className="module-journey-eyebrow">TU RUTA DE APRENDIZAJE</span>
-          <h2>{total > 0 && completed === total
-            ? '¡Completaste tu recorrido!'
-            : 'Cada seña es un nuevo paso'}</h2>
+          <h2>
+            {total > 0 && completed === total
+              ? '¡Completaste tu recorrido!'
+              : 'Cada seña es un nuevo paso'}
+          </h2>
           <p>Explora, practica y avanza a tu ritmo. Cada parada te acerca a una nueva letra.</p>
         </div>
-        <div className="module-journey-counter" aria-label={`${completed} de ${total} lecciones completadas`}>
-          <div className="module-journey-counter-icon" aria-hidden="true">✦</div>
+        <div
+          className="module-journey-counter"
+          aria-label={`${completed} de ${total} lecciones completadas`}
+        >
+          <div className="module-journey-counter-icon" aria-hidden="true">
+            ✦
+          </div>
           <div className="module-journey-counter-text">
-            <strong>{completed}<span> / {total}</span></strong>
+            <strong>
+              {completed}
+              <span> / {total}</span>
+            </strong>
             <span>lecciones completadas</span>
           </div>
           <span className="module-journey-percentage">{percent}% de tu ruta</span>
@@ -34,19 +44,31 @@ export function ModuleJourneyGraphic({ module }) {
       {total > 0 && (
         <div className="module-route" aria-label="Mapa de lecciones del módulo">
           <div className="module-route-line" aria-hidden="true">
-            <span className="module-route-line-fill" style={{ '--route-fill': `${total <= 1 ? percent : (completed / (total - 1)) * 100}%` }} />
+            <span
+              className="module-route-line-fill"
+              style={{
+                '--route-fill': `${total <= 1 ? percent : (completed / (total - 1)) * 100}%`,
+              }}
+            />
           </div>
           <ol className="module-route-stops" style={{ '--route-count': total }}>
             {lessons.map((lesson, index) => {
               const done = lesson.status === 'COMPLETED';
               const active = index === next;
               return (
-                <li key={lesson.id} data-status={done ? 'done' : active ? 'current' : 'upcoming'}
-                  style={{ '--stop-index': index }}>
-                  <Link to={`/student/modules/${module.id}/lessons/${lesson.id}`}
-                    aria-label={`Lección ${index + 1}: ${lesson.title}. ${done ? 'Completada' : active ? 'Siguiente lección' : 'Por explorar'}`}>
+                <li
+                  key={lesson.id}
+                  data-status={done ? 'done' : active ? 'current' : 'upcoming'}
+                  style={{ '--stop-index': index }}
+                >
+                  <Link
+                    to={`/student/modules/${module.id}/lessons/${lesson.id}`}
+                    aria-label={`Lección ${index + 1}: ${lesson.title}. ${done ? 'Completada' : active ? 'Siguiente lección' : 'Por explorar'}`}
+                  >
                     <span className="module-route-stop" aria-hidden="true">
-                      <span className="module-route-stop-content">{done ? '✓' : String(index + 1).padStart(2, '0')}</span>
+                      <span className="module-route-stop-content">
+                        {done ? '✓' : String(index + 1).padStart(2, '0')}
+                      </span>
                     </span>
                     <span className="module-route-stop-title">{`Lección ${index + 1}`}</span>
                     <span className="module-route-stop-label">
@@ -62,7 +84,10 @@ export function ModuleJourneyGraphic({ module }) {
       <div className="module-journey-bottom">
         <p>Tu progreso se guarda al completar cada lección.</p>
         {next >= 0 && (
-          <Link className="module-route-next" to={`/student/modules/${module.id}/lessons/${lessons[next].id}`}>
+          <Link
+            className="module-route-next"
+            to={`/student/modules/${module.id}/lessons/${lessons[next].id}`}
+          >
             Continuar mi recorrido <span aria-hidden="true">→</span>
           </Link>
         )}

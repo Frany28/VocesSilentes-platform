@@ -12,7 +12,11 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
   background:
-    radial-gradient(ellipse at 92% 4%, color-mix(in srgb, var(--action-primary) 13%, transparent), transparent 44%),
+    radial-gradient(
+      ellipse at 92% 4%,
+      color-mix(in srgb, var(--action-primary) 13%, transparent),
+      transparent 44%
+    ),
     linear-gradient(120deg, var(--surface-accent), var(--surface) 85%);
   box-shadow: var(--shadow-soft);
 }
@@ -153,8 +157,12 @@
   border: 5px solid var(--surface);
   border-radius: 50%;
   background: var(--surface-neutral);
-  box-shadow: 0 0 0 1px var(--border-subtle), var(--shadow-soft);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  box-shadow:
+    0 0 0 1px var(--border-subtle),
+    var(--shadow-soft);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
 }
 .module-route-stop-content {
   display: grid;
@@ -175,7 +183,9 @@
 }
 .module-route-stops li[data-status='current'] .module-route-stop {
   background: var(--action-primary);
-  box-shadow: 0 0 0 3px var(--action-primary), 0 0 0 10px color-mix(in srgb, var(--action-primary) 12%, transparent);
+  box-shadow:
+    0 0 0 3px var(--action-primary),
+    0 0 0 10px color-mix(in srgb, var(--action-primary) 12%, transparent);
   animation: module-route-breathe 2.5s ease-in-out infinite;
 }
 .module-route-stops li[data-status='current'] .module-route-stop-content {
@@ -223,7 +233,9 @@
   color: var(--action-text);
   font: var(--type-button);
   text-decoration: none;
-  transition: transform 180ms ease, background 180ms ease;
+  transition:
+    transform 180ms ease,
+    background 180ms ease;
 }
 .module-route-next:focus-visible {
   outline: 3px solid var(--focus);
@@ -232,7 +244,9 @@
 @media (hover: hover) and (pointer: fine) {
   .module-route-stops a:hover .module-route-stop {
     transform: translateY(-4px) scale(1.05);
-    box-shadow: 0 0 0 3px var(--action-primary), var(--shadow-hover);
+    box-shadow:
+      0 0 0 3px var(--action-primary),
+      var(--shadow-hover);
   }
   .module-route-next:hover {
     background: var(--action-hover);
@@ -240,16 +254,27 @@
   }
 }
 @keyframes module-route-fill {
-  from { transform: scaleX(0); }
+  from {
+    transform: scaleX(0);
+  }
 }
 @keyframes module-route-rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 @keyframes module-route-sparkle {
-  50% { transform: rotate(14deg) scale(1.06); }
+  50% {
+    transform: rotate(14deg) scale(1.06);
+  }
 }
 @keyframes module-route-breathe {
-  50% { box-shadow: 0 0 0 3px var(--action-primary), 0 0 0 14px color-mix(in srgb, var(--action-primary) 6%, transparent); }
+  50% {
+    box-shadow:
+      0 0 0 3px var(--action-primary),
+      0 0 0 14px color-mix(in srgb, var(--action-primary) 6%, transparent);
+  }
 }
 .module-lesson-list {
   display: grid;
@@ -419,11 +444,22 @@
   }
 }
 @media (width < 900px) {
-  .module-journey-top { grid-template-columns: minmax(0, 1fr); }
-  .module-journey-counter { justify-self: start; }
-  .module-route-stops { gap: 0; }
-  .module-route-stop { width: 48px; height: 48px; }
-  .module-route-line { top: 30px; }
+  .module-journey-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .module-journey-counter {
+    justify-self: start;
+  }
+  .module-route-stops {
+    gap: 0;
+  }
+  .module-route-stop {
+    width: 48px;
+    height: 48px;
+  }
+  .module-route-line {
+    top: 30px;
+  }
   .module-lesson-list {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -433,11 +469,25 @@
   .module-lesson-body {
     padding: 20px;
   }
-  .module-route { overflow-x: auto; padding: 12px 2px 14px; }
-  .module-route-stops { min-width: 560px; }
-  .module-route-line { min-width: 470px; left: 40px; right: 40px; }
-  .module-journey-bottom { align-items: stretch; flex-direction: column; }
-  .module-route-next { align-self: stretch; }
+  .module-route {
+    overflow-x: auto;
+    padding: 12px 2px 14px;
+  }
+  .module-route-stops {
+    min-width: 560px;
+  }
+  .module-route-line {
+    min-width: 470px;
+    left: 40px;
+    right: 40px;
+  }
+  .module-journey-bottom {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .module-route-next {
+    align-self: stretch;
+  }
   .module-lesson-actions {
     align-items: stretch;
     flex-direction: column;
