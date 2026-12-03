@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - .github/workflows/gestureflow-candidates.yml
+      - Backend/scripts/harvest-gestureflow-candidates.py
   workflow_dispatch:
 
 permissions:
