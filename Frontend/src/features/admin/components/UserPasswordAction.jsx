@@ -9,7 +9,7 @@ import { useAdmin } from '../data/admin-context.js';
  * @param {{user: object}} props Cuenta seleccionada.
  * @returns {import('react').ReactElement} Formulario protegido con confirmación y feedback.
  */
-export function UserPasswordAction({ user, embedded = false }) {
+export function UserPasswordAction({ user, embedded = false, onPendingChange }) {
   const { api } = useAdmin();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -26,6 +26,7 @@ export function UserPasswordAction({ user, embedded = false }) {
       return;
     }
     setPending(true);
+    onPendingChange?.(true);
     try {
       await api.resetPassword(user.id, password);
       setPassword('');
@@ -35,6 +36,7 @@ export function UserPasswordAction({ user, embedded = false }) {
       setError(reason.message);
     } finally {
       setPending(false);
+      onPendingChange?.(false);
     }
   };
   return (
