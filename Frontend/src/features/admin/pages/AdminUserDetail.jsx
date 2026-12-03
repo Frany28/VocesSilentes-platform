@@ -10,9 +10,7 @@ import { Avatar } from '../../../components/ui/Avatar.jsx';
 import { AdminFeedback } from '../components/AdminFeedback.jsx';
 import { AccountStatus } from '../components/AccountStatus.jsx';
 import { UserAccountData } from '../components/UserAccountData.jsx';
-import { UserStateAction } from '../components/UserStateAction.jsx';
-import { UserDeleteAction } from '../components/UserDeleteAction.jsx';
-import { UserPasswordAction } from '../components/UserPasswordAction.jsx';
+import '../styles/admin-user-editor.css';
 
 /**
  * Detalle actual de una cuenta: identidad, acceso y seguridad; conserva borrado lógico real.
@@ -29,7 +27,7 @@ export function AdminUserDetail() {
       page.current.querySelector('[data-admin-to]')?.focus();
   }, [state, result.status]);
   return (
-    <div className="admin-page" ref={page}>
+    <div className="admin-page admin-user-detail" ref={page}>
       <div className="admin-title-row">
         <IconAction to="/admin/users" icon="back" label="Volver a usuarios" />
         <AdminHeading title="Detalle de usuario">
@@ -55,7 +53,7 @@ export function AdminUserDetail() {
               {state.message}
             </Alert>
           )}
-          <section className="admin-panel">
+          <section className="admin-panel admin-user-detail-hero">
             <div className="admin-user-banner">
               <Avatar user={user} />
               <div>
@@ -67,14 +65,10 @@ export function AdminUserDetail() {
           </section>
           <UserAccountData user={user} />
           {!user.isDeleted && (
-            <>
-              <UserStateAction user={user} onSaved={result.retry} />
-              <UserPasswordAction user={user} />
-              <details className="admin-demo-note">
-                <summary>Otras acciones de cuenta</summary>
-                <UserDeleteAction user={user} />
-              </details>
-            </>
+            <p className="admin-user-edit-hint">
+              Para modificar la identidad, la contraseña o el estado de acceso,
+              utiliza <strong>Editar cuenta</strong>. Todas las opciones están reunidas allí.
+            </p>
           )}
         </>
       )}
