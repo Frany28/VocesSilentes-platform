@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Format new frontend and backend files
         run: |
-          pnpm exec prettier --write Backend/prisma/reports.prisma Backend/prisma/audit.prisma Backend/src/modules/reports/reports.validation.js Backend/src/modules/reports/reports.status.js Backend/tests/report-review-follow-up.test.js Backend/tests/auth/report-status.test.js Frontend/src/features/admin/components/ReportReview.jsx Frontend/src/features/admin/components/ReportStatus.jsx Frontend/src/features/admin/components/ReportStatusConfirmation.jsx Frontend/src/features/admin/pages/AdminReports.jsx Frontend/src/features/admin/styles/admin-report-detail-dashboard.css Frontend/src/features/reports/ReportSuccess.jsx Frontend/src/features/student/student.routes.jsx Frontend/src/features/student/layout/StudentSidebar.jsx Frontend/src/features/student/pages/StudentReports.jsx Frontend/src/features/student/pages/student-reports.css Frontend/src/features/student/pages/report-tracking-copy.js
+          pnpm exec prettier --write Backend/prisma/reports.prisma Backend/prisma/audit.prisma Backend/src/modules/reports/reports.validation.js Backend/src/modules/reports/reports.status.js Backend/tests/report-review-follow-up.test.js Backend/tests/auth/report-status.test.js Frontend/src/features/admin/components/ReportListOverview.jsx Frontend/src/features/admin/styles/admin-reports-dashboard.css Frontend/src/features/admin/components/ReportReview.jsx Frontend/src/features/admin/components/ReportStatus.jsx Frontend/src/features/admin/components/ReportStatusConfirmation.jsx Frontend/src/features/admin/pages/AdminReports.jsx Frontend/src/features/admin/styles/admin-report-detail-dashboard.css Frontend/src/features/reports/ReportSuccess.jsx Frontend/src/features/student/student.routes.jsx Frontend/src/features/student/layout/StudentSidebar.jsx Frontend/src/features/student/pages/StudentReports.jsx Frontend/src/features/student/pages/student-reports.css Frontend/src/features/student/pages/report-tracking-copy.js
       - name: Commit formatting if needed
         run: |
           if ! git diff --quiet; then
@@ -37,5 +37,7 @@ jobs:
         run: node --test Backend/tests/report-review-follow-up.test.js
       - name: Generate and validate backend Prisma client
         run: pnpm --filter @vocessilentes/backend db:generate
+      - name: Integration test real report transition and privacy
+        run: node --test Backend/tests/auth/report-status.test.js
       - name: Build production frontend
         run: pnpm --filter @vocessilentes/frontend build
