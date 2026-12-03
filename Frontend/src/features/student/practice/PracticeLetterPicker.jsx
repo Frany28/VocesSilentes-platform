@@ -45,7 +45,7 @@ export function PracticeLetterPicker({ letters, selected, hand, canRecognize, on
                   className="sign-practice-mode"
                   data-supported={supported}
                 >
-                  {supported ? 'Experimental' : 'Observación'}
+                  {supported ? 'Con cámara' : 'Observación'}
                 </span>
               </span>
             </label>
