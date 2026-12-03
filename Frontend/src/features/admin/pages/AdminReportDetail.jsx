@@ -2,6 +2,7 @@ import { AdminHeading } from '../components/AdminHeading.jsx';
 import { IconAction } from '../../../components/ui/IconAction.jsx';
 import { AdminUnavailable } from '../components/AdminUnavailable.jsx';
 import { ReportReview } from '../components/ReportReview.jsx';
+import '../styles/admin-report-detail-dashboard.css';
 
 /**
  * Conserva el destino de revisión sin fingir que un identificador de ruta representa un reporte consultado.
@@ -10,7 +11,7 @@ import { ReportReview } from '../components/ReportReview.jsx';
  */
 export function AdminReportDetail({ report, onResolve } = {}) {
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-report-detail-dashboard">
       <div className="admin-title-row">
         <IconAction to="/admin/reports" icon="back" label="Volver a reportes" />
         <AdminHeading title="Revisión de reporte">
