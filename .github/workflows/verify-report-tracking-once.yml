@@ -29,6 +29,8 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -u
             git commit -m "style(reports): format tracking and review components"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
       - name: Test review status and frontend copy
