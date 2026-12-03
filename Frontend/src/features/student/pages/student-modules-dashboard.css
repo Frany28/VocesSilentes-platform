@@ -1,0 +1,294 @@
+/* Mis módulos: misma paleta y superficies del sistema, sin imágenes externas. */
+.student-modules-dashboard {
+  --dashboard-lift: 180ms ease;
+  min-width: 0;
+}
+.student-modules-dashboard .vowel-entry-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 36px);
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(20px, 2.6vw, 32px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(115deg, var(--surface), var(--surface-accent));
+  box-shadow: var(--shadow-soft);
+}
+.student-modules-dashboard .vowel-entry-card::before {
+  position: absolute;
+  top: -80px;
+  right: -65px;
+  width: 210px;
+  height: 210px;
+  border: 1px solid color-mix(in srgb, var(--action-primary) 24%, transparent);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+.vowel-entry-copy {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  min-width: 0;
+}
+.vowel-entry-eyebrow,
+.student-hero-eyebrow,
+.student-progress-eyebrow {
+  color: var(--action-primary);
+  font: var(--type-label);
+  font-weight: 750;
+  letter-spacing: .06em;
+}
+.vowel-entry-copy h2 {
+  font: 750 clamp(26px, 3vw, 38px)/1.14 var(--font-brand);
+  letter-spacing: -.025em;
+}
+.vowel-entry-description {
+  max-width: 54ch;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.vowel-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+.vowel-entry-primary,
+.vowel-entry-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid var(--action-primary);
+  border-radius: var(--radius-lg);
+  font: var(--type-button);
+  text-decoration: none;
+  transition: transform var(--dashboard-lift), background var(--dashboard-lift);
+}
+.vowel-entry-primary {
+  color: var(--action-text);
+  background: var(--action-primary);
+}
+.vowel-entry-secondary {
+  color: var(--action-primary);
+  background: var(--surface);
+}
+.vowel-entry-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 154px;
+  padding: 16px;
+  isolation: isolate;
+}
+.vowel-entry-letter {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  margin-left: -8px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-xl);
+  background: var(--surface-neutral);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(calc((var(--vowel-order) - 2) * (var(--vowel-order) - 2) * 4px)) rotate(calc((var(--vowel-order) - 2) * 5deg));
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.vowel-entry-letter:first-child { margin-left: 0; }
+.vowel-entry-letter img { width: 100%; height: 100%; object-fit: contain; }
+.vowel-entry-letter b { color: var(--action-primary); font: 800 38px/1 var(--font-brand); }
+.student-dashboard-overview {
+  gap: clamp(14px, 2vw, 24px);
+}
+.student-modules-dashboard .student-hero[data-catalog] {
+  position: relative;
+  isolation: isolate;
+  min-height: 330px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 98% 0, color-mix(in srgb, var(--action-primary) 17%, transparent), transparent 42%),
+    var(--surface-accent);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+.student-modules-dashboard .student-hero[data-catalog]::before {
+  position: absolute;
+  left: -58px;
+  bottom: -100px;
+  z-index: -1;
+  width: 230px;
+  height: 230px;
+  border: 1px solid color-mix(in srgb, var(--action-primary) 22%, transparent);
+  border-radius: 50%;
+  content: '';
+  pointer-events: none;
+}
+.student-modules-dashboard .student-hero[data-catalog] .student-hero-copy {
+  gap: 15px;
+}
+.student-hero-eyebrow { display: flex; align-items: center; gap: 12px; }
+.student-hero-milestone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--text-secondary);
+  font: var(--type-label);
+}
+.student-hero-milestone > span { color: var(--status-success); }
+.student-modules-dashboard .student-hero[data-catalog] .student-hero-preview img {
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+}
+.student-modules-dashboard .student-summary-slot,
+.student-modules-dashboard .student-summary-dashboard {
+  height: 100%;
+}
+.student-modules-dashboard .student-summary-dashboard {
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(18px, 2vw, 25px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(155deg, var(--surface-secondary), var(--surface));
+  box-shadow: var(--shadow-soft);
+}
+.student-progress-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.student-progress-heading > div { display: grid; gap: 5px; }
+.student-progress-star {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: var(--surface-accent);
+  color: var(--action-primary);
+  font-size: 22px;
+}
+.student-progress-ring {
+  display: grid;
+  place-items: center;
+  width: min(100%, 152px);
+  aspect-ratio: 1;
+  align-self: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--action-primary) var(--student-progress-angle), var(--border-subtle) 0);
+  box-shadow: var(--shadow-soft);
+  animation: dashboard-ring-reveal 900ms ease-out both;
+}
+.student-progress-ring-inner {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.student-progress-ring-inner strong {
+  font: 800 clamp(28px, 3vw, 38px)/1 var(--font-brand);
+  color: var(--action-primary);
+  font-variant-numeric: tabular-nums;
+}
+.student-progress-ring-inner span { color: var(--text-secondary); font: var(--type-label); }
+.student-progress-count {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--text-secondary);
+  font: var(--type-subtitle);
+  font-variant-numeric: tabular-nums;
+}
+.student-progress-count strong { color: var(--content); font: 800 30px/1 var(--font-brand); }
+.student-progress-count small { margin-left: 6px; font: var(--type-label); }
+.student-modules-dashboard .student-summary-dashboard > p:first-of-type {
+  letter-spacing: normal;
+}
+.student-dashboard-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.student-dashboard-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 16px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--content);
+  box-shadow: var(--shadow-soft);
+  text-decoration: none;
+  transition: transform var(--dashboard-lift), border-color var(--dashboard-lift);
+}
+.student-shortcut-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--surface-accent);
+  color: var(--action-primary);
+  font-size: 24px;
+}
+.student-dashboard-shortcut > span:nth-child(2) { display: grid; gap: 5px; min-width: 0; }
+.student-dashboard-shortcut strong { font: var(--type-button); }
+.student-dashboard-shortcut small { color: var(--text-secondary); font: var(--type-label); }
+.student-shortcut-arrow { margin-left: auto; color: var(--action-primary); font-size: 24px; }
+.student-modules-dashboard :is(.vowel-entry-primary, .vowel-entry-secondary, .student-dashboard-shortcut):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vowel-entry-letter:hover { transform: translateY(-8px) rotate(0); box-shadow: var(--shadow-hover); z-index: 1; }
+  .vowel-entry-primary:hover, .vowel-entry-secondary:hover { transform: translateY(-2px); }
+  .student-dashboard-shortcut:hover { transform: translateY(-3px); border-color: var(--action-primary); }
+}
+@keyframes dashboard-ring-reveal {
+  from { opacity: .3; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (width < 900px) {
+  .student-modules-dashboard .vowel-entry-card { grid-template-columns: 1fr; }
+  .vowel-entry-visual { min-height: 108px; max-width: 500px; width: 100%; }
+  .vowel-entry-letter { max-width: 85px; }
+}
+@media (width < 650px) {
+  .student-dashboard-shortcuts { grid-template-columns: 1fr; }
+  .student-modules-dashboard .vowel-entry-card { padding: 20px; }
+  .vowel-entry-actions { flex-direction: column; width: 100%; }
+  .vowel-entry-actions a { width: 100%; }
+  .vowel-entry-visual { padding: 8px 0; min-height: 90px; }
+  .vowel-entry-letter { border-radius: var(--radius-lg); margin-left: -4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-modules-dashboard :is(.vowel-entry-primary, .vowel-entry-secondary, .vowel-entry-letter, .student-dashboard-shortcut, .student-progress-ring) {
+    animation: none;
+    transition: none;
+  }
+}
