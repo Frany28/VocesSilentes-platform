@@ -1,16 +1,18 @@
+import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
+
 /**
- * Instrucciones del intento en orden. Para letras sin modelo, la práctica es de comparación visual.
- * @param {{letter?: string, supported: boolean, handsFree?: boolean}} props Letra objetivo y modo de captura.
- * @returns {import('react').ReactElement} Lista ordenada de pasos.
+ * Guía de captura automática para todas las actividades educativas.
+ * El laboratorio conserva controles de grabación independientes.
+ * @param {{letter?: string, supported: boolean}} props
  */
-export function CameraSteps({ letter, supported, handsFree }) {
+export function CameraSteps({ letter, supported }) {
   const steps = [
     letter
       ? `Observa la posición de los dedos en la ${letter}.`
-      : 'Forma una letra disponible en el modelo activo.',
-    'Coloca una mano dentro del recuadro.',
+      : 'Observa la seña de referencia.',
+    'Activa la cámara y coloca una sola mano dentro del recuadro.',
     !supported
-      ? 'Forma la seña y compárala con la referencia.'
+      ? 'El reconocimiento de esta letra todavía no está disponible; consulta su referencia.'
       : LSV_MOTION_LETTERS.includes(letter)
         ? 'Mantén la mano visible y realiza el movimiento al comenzar la captura automática.'
         : 'Mantén la seña en el recuadro; el análisis comenzará automáticamente.',
@@ -23,4 +25,3 @@ export function CameraSteps({ letter, supported, handsFree }) {
     </ol>
   );
 }
-import { LSV_MOTION_LETTERS } from '../../../../../shared/lsv/labels.js';
