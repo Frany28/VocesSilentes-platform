@@ -3,15 +3,15 @@ import { RecognitionModelContext } from '../recognition/model-context.js';
 import { StudentContext } from '../data/student-context.js';
 import { Link } from 'react-router';
 import { CameraPracticeLoader } from '../recognition/CameraPracticeLoader.jsx';
-import { ConsonantPilotPractice, pilotConsonants } from '../recognition/ConsonantPilotPractice.jsx';
+import { ConsonantPilotPractice } from '../recognition/ConsonantPilotPractice.jsx';
+import { pilotConsonants } from '../recognition/pilot-consonant-letters.js';
 import { ConsonantPilotSetup } from '../recognition/ConsonantPilotSetup.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
-import { LSV_LETTERS } from '../../../../../shared/lsv/labels.js';
 import { letterResource } from '../resources/letter-resources.js';
-import { practiceModel, recognitionSupports } from '../recognition/recognition-support.js';
 import { vowelGuides } from '../curriculum/vowel-lesson.js';
 import { studentLessonCopy } from '../lesson/student-lesson-copy.js';
 import { PracticeLetterPicker } from './PracticeLetterPicker.jsx';
+import { cameraPracticeLetters, nextCameraLetter } from './camera-practice-letters.js';
 import { PracticeDemonstration } from './PracticeDemonstration.jsx';
 import './sign-practice.css';
 
@@ -24,10 +24,11 @@ import './sign-practice.css';
 export function SignPracticeWorkspace() {
   const { referenceHand, model, demo } = useContext(RecognitionModelContext);
   const student = useContext(StudentContext);
-  const [letter, setLetter] = useState(LSV_LETTERS[0]);
+  const [letter, setLetter] = useState('A');
   const [completed, setCompleted] = useState([]);
   const [finished, setFinished] = useState(false);
   const [pilotModel, setPilotModel] = useState(null);
+  const availableLetters = cameraPracticeLetters({ model, demo, pilotModel });
   const guide = vowelGuides.find((item) => item.letter === letter);
   const lesson = student?.snapshot?.modules
     ?.flatMap((module) => module.lessons ?? [])
@@ -39,23 +40,26 @@ export function SignPracticeWorkspace() {
       ? studentLessonCopy(hint)
       : 'Fíjate en la orientación de la mano y en la posición de los dedos en la ficha.');
   const resource = letterResource(letter);
-  const canRecognize = (value) =>
-    (Boolean(pilotModel) && pilotConsonants.includes(value)) ||
-    recognitionSupports(value, practiceModel(model, demo));
+  const canRecognize = (value) => availableLetters.includes(value);
   const selectLetter = (value) => {
     setLetter(value);
     setFinished(false);
   };
   const next = () => {
     setCompleted((current) => [...new Set([...current, letter])]);
-    const following = LSV_LETTERS[LSV_LETTERS.indexOf(letter) + 1];
+    const following = nextCameraLetter(availableLetters, letter);
     if (following) setLetter(following);
     else setFinished(true);
   };
   return (
     <section className="sign-practice education-card" aria-label="Área de práctica de señas">
+      <p className="sign-practice-availability" role="note">
+        Aquí aparecen únicamente las letras que se pueden practicar con reconocimiento por cámara.
+        Las vocales están disponibles; para activar las consonantes estáticas, carga el modelo piloto
+        de consonantes más abajo.
+      </p>
       <PracticeLetterPicker
-        letters={LSV_LETTERS}
+        letters={availableLetters}
         selected={letter}
         hand={referenceHand}
         canRecognize={canRecognize}
@@ -63,7 +67,7 @@ export function SignPracticeWorkspace() {
       />
       <p className="text-muted" role="status">
         Letra {letter} ·{' '}
-        {canRecognize(letter) ? 'Reconocimiento con cámara disponible' : 'Práctica por observación'}{' '}
+        Reconocimiento con cámara disponible{' '}
         · {completed.length} {completed.length === 1 ? 'letra recorrida' : 'letras recorridas'} en
         esta visita
       </p>
