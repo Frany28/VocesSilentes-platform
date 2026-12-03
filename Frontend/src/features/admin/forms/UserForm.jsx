@@ -28,6 +28,7 @@ const editSections = [
 export function UserForm({ user }) {
   const [confirm, setConfirm] = useState(false);
   const [section, setSection] = useState('identity');
+  const [securityPending, setSecurityPending] = useState(false);
   const operation = useUserSubmit(user);
   const { values, dirty, change } = useUserDraft(user, operation.pending);
   const navigate = useNavigate();
@@ -36,12 +37,12 @@ export function UserForm({ user }) {
       state: { focusAction: user ? 'edit' : 'create' },
     });
   const cancel = () => {
-    if (operation.pending) return;
+    if (operation.pending || securityPending) return;
     if (dirty) setConfirm(true);
     else leave();
   };
   const switchSection = (next) => {
-    if (operation.pending || dirty) return;
+    if (operation.pending || securityPending || dirty) return;
     setSection(next);
   };
   const accountSaved = () =>
@@ -55,7 +56,7 @@ export function UserForm({ user }) {
         title={user ? 'Editar cuenta' : 'Crear usuario'}
         className="admin-user-editor-dialog"
         onClose={cancel}
-        pending={operation.pending}
+        pending={operation.pending || securityPending}
         initialFocus={user ? '[data-user-editor-tab="identity"]' : 'input[name="firstName"]'}
       >
         {user && (
@@ -78,7 +79,7 @@ export function UserForm({ user }) {
                 aria-current={section === item.id ? 'page' : undefined}
                 aria-controls={`admin-user-editor-${item.id}`}
                 className={section === item.id ? 'active' : ''}
-                disabled={operation.pending || (dirty && section !== item.id)}
+                disabled={operation.pending || securityPending || (dirty && section !== item.id)}
                 onClick={() => switchSection(item.id)}
               >
                 <span className="admin-user-editor-tab-index" aria-hidden="true">
@@ -173,7 +174,7 @@ export function UserForm({ user }) {
                 anteriores.
               </p>
             </div>
-            <UserPasswordAction user={user} embedded />
+            <UserPasswordAction user={user} embedded onPendingChange={setSecurityPending} />
           </section>
         )}
 
