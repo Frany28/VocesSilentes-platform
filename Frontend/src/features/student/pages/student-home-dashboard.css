@@ -3,7 +3,7 @@
 }
 .student-home-feature-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(260px, .85fr);
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr);
   align-items: stretch;
   gap: clamp(14px, 2vw, 24px);
 }
@@ -19,7 +19,11 @@
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   background:
-    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--action-primary) 16%, transparent), transparent 52%),
+    radial-gradient(
+      circle at 100% 0,
+      color-mix(in srgb, var(--action-primary) 16%, transparent),
+      transparent 52%
+    ),
     var(--surface-accent);
   box-shadow: var(--shadow-soft);
 }
@@ -94,7 +98,9 @@
   color: var(--content);
   box-shadow: var(--shadow-soft);
   text-decoration: none;
-  transition: transform 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
 }
 .student-home-quick-icon {
   display: grid;
@@ -181,7 +187,7 @@
   color: var(--action-primary);
   font: var(--type-label);
   font-weight: 750;
-  letter-spacing: .07em;
+  letter-spacing: 0.07em;
 }
 .student-home-guidance h2 {
   max-width: 22ch;
@@ -202,7 +208,12 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.student-home-dashboard :is(.student-home-progress-link, .student-home-quicklink, .student-home-guidance a):focus-visible {
+.student-home-dashboard
+  :is(
+    .student-home-progress-link,
+    .student-home-quicklink,
+    .student-home-guidance a
+  ):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
 }

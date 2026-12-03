@@ -60,20 +60,32 @@ export function StudentHome() {
 
           <nav className="student-home-quicklinks" aria-label="Accesos rápidos de aprendizaje">
             <Link to="/student/modules" className="student-home-quicklink">
-              <span className="student-home-quick-icon" aria-hidden="true">✦</span>
-              <span><strong>Mis módulos</strong><small>Explora las lecciones disponibles</small></span>
-              <span className="student-home-quick-arrow" aria-hidden="true">→</span>
+              <span className="student-home-quick-icon" aria-hidden="true">
+                ✦
+              </span>
+              <span>
+                <strong>Mis módulos</strong>
+                <small>Explora las lecciones disponibles</small>
+              </span>
+              <span className="student-home-quick-arrow" aria-hidden="true">
+                →
+              </span>
             </Link>
             <Link to="/student/practice" className="student-home-quicklink">
-              <span className="student-home-quick-icon" aria-hidden="true">✋</span>
-              <span><strong>Practicar con cámara</strong><small>Repasa las señas a tu ritmo</small></span>
-              <span className="student-home-quick-arrow" aria-hidden="true">→</span>
+              <span className="student-home-quick-icon" aria-hidden="true">
+                ✋
+              </span>
+              <span>
+                <strong>Practicar con cámara</strong>
+                <small>Repasa las señas a tu ritmo</small>
+              </span>
+              <span className="student-home-quick-arrow" aria-hidden="true">
+                →
+              </span>
             </Link>
           </nav>
 
-          {moduleProgress(current).total > 0 && (
-            <ModuleJourneyGraphic module={current} />
-          )}
+          {moduleProgress(current).total > 0 && <ModuleJourneyGraphic module={current} />}
 
           <div className="student-home-bottom-grid">
             {lesson && (
@@ -82,15 +94,19 @@ export function StudentHome() {
               </div>
             )}
             <aside className="student-home-guidance" aria-label="Consejo de aprendizaje">
-              <span className="student-home-guidance-symbol" aria-hidden="true">✦</span>
+              <span className="student-home-guidance-symbol" aria-hidden="true">
+                ✦
+              </span>
               <div>
                 <p className="student-home-guidance-eyebrow">CONSEJO PARA APRENDER</p>
                 <h2>Mira las manos. También la expresión.</h2>
                 <p>
-                  La posición de las manos y las expresiones faciales son parte de la
-                  comunicación en LSV. Observa la referencia antes de practicar.
+                  La posición de las manos y las expresiones faciales son parte de la comunicación
+                  en LSV. Observa la referencia antes de practicar.
                 </p>
-                <Link to="/student/practice">Ir a practicar <span aria-hidden="true">→</span></Link>
+                <Link to="/student/practice">
+                  Ir a practicar <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </aside>
           </div>
