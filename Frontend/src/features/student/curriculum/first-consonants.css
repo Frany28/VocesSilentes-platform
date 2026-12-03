@@ -194,3 +194,11 @@
     animation: none;
   }
 }
+
+.consonant-motion-note {
+  padding: 16px 18px;
+  border-left: 4px solid var(--status-info);
+  border-radius: var(--radius-xl);
+  background: var(--surface-secondary);
+  font: var(--type-secondary);
+}
