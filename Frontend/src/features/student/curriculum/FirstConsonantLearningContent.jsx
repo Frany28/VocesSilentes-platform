@@ -135,13 +135,15 @@ export function FirstConsonantExplore({ lesson, letters = firstConsonants }) {
           </Button>
         </div>
       </div>
-      {letters.filter((letter) => movingConsonants.includes(letter)).map((letter) => (
-        <p className="consonant-motion-note" role="note" key={letter}>
-          La ilustración de {letter} incluye una flecha de movimiento. La imagen fija ayuda a
-          reconocer la referencia visual, pero no muestra toda la trayectoria. Su ejecución
-          requiere una demostración LSV revisada.
-        </p>
-      ))}
+      {letters
+        .filter((letter) => movingConsonants.includes(letter))
+        .map((letter) => (
+          <p className="consonant-motion-note" role="note" key={letter}>
+            La ilustración de {letter} incluye una flecha de movimiento. La imagen fija ayuda a
+            reconocer la referencia visual, pero no muestra toda la trayectoria. Su ejecución
+            requiere una demostración LSV revisada.
+          </p>
+        ))}
       <p className="text-muted">{studentLessonCopy(lesson.content.sections[2]?.body)}</p>
     </LessonActivity>
   );
