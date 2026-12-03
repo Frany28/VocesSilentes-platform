@@ -25,8 +25,6 @@ export function AdminReports({
 } = {}) {
   const localList = useAdminList(reports, 'status');
   const list = serverList ?? localList;
-  const pending = reports.filter((report) => report.status === 'PENDING').length;
-  const resolved = reports.filter((report) => report.status === 'RESOLVED').length;
   return (
     <div className="admin-page admin-reports-dashboard">
       <AdminHeading title="Reportes de la comunidad">
@@ -68,6 +66,7 @@ export function AdminReports({
           >
             <option value="">Todos los estados</option>
             <option value="PENDING">Pendiente</option>
+            <option value="IN_REVIEW">En revisión</option>
             <option value="RESOLVED">Resuelto</option>
           </Select>
         </div>
