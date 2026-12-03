@@ -74,7 +74,7 @@ function ModelLabSession({ flow, onFlow, draftKey }) {
         }}
       />
       {mode === 'camera' ? (
-        <LiveTrainingPanel camera={camera} capture={capture} collection={collection} />
+        <LiveTrainingPanel camera={camera} capture={capture} collection={collection} allowNoneWorld={flow === 'reviewed'} />
       ) : (
         <VideoTrainingPanel files={files} operation={operation} collection={collection} />
       )}
