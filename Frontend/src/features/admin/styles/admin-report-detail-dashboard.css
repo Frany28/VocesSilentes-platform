@@ -23,7 +23,7 @@
 }
 .admin-report-detail-dashboard > .admin-panel > h2 {
   font: 750 clamp(24px, 2.7vw, 35px)/1.15 var(--font-brand);
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .admin-report-detail-dashboard .admin-message {

@@ -19,7 +19,11 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
   background:
-    radial-gradient(circle at 95% 10%, color-mix(in srgb, var(--action-primary) 18%, transparent), transparent 48%),
+    radial-gradient(
+      circle at 95% 10%,
+      color-mix(in srgb, var(--action-primary) 18%, transparent),
+      transparent 48%
+    ),
     linear-gradient(130deg, var(--surface-secondary), var(--surface-accent));
   box-shadow: var(--shadow-soft);
 }
@@ -32,11 +36,11 @@
   color: var(--action-primary);
   font: var(--type-label);
   font-weight: 750;
-  letter-spacing: .08em;
+  letter-spacing: 0.08em;
 }
 .admin-reports-intro h2 {
   font: 750 clamp(25px, 3vw, 36px)/1.15 var(--font-brand);
-  letter-spacing: -.025em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .admin-reports-intro p:last-child {
@@ -75,8 +79,12 @@
   box-shadow: var(--shadow-soft);
   animation: admin-reports-rise 440ms ease-out both;
 }
-.admin-reports-stat:nth-child(2) { animation-delay: 50ms; }
-.admin-reports-stat:nth-child(3) { animation-delay: 100ms; }
+.admin-reports-stat:nth-child(2) {
+  animation-delay: 50ms;
+}
+.admin-reports-stat:nth-child(3) {
+  animation-delay: 100ms;
+}
 .admin-reports-stat-icon {
   display: grid;
   place-items: center;
@@ -148,7 +156,7 @@
 }
 .admin-shell .admin-reports-dashboard .admin-reports-filters {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(160px, .8fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(160px, 0.8fr);
   align-items: end;
   gap: 14px;
   padding: 16px;
@@ -171,7 +179,9 @@
   border-radius: var(--radius-xl);
   background: var(--surface);
   box-shadow: var(--shadow-soft);
-  transition: transform var(--reports-transition), border-color var(--reports-transition);
+  transition:
+    transform var(--reports-transition),
+    border-color var(--reports-transition);
 }
 .admin-reports-results .admin-report-card-heading {
   align-items: flex-start;
@@ -214,11 +224,19 @@
   }
 }
 @keyframes admin-reports-rise {
-  from { opacity: .4; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0.4;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes admin-reports-float {
-  50% { transform: translateY(-8px) rotate(8deg); }
+  50% {
+    transform: translateY(-8px) rotate(8deg);
+  }
 }
 @media (width < 760px) {
   .admin-reports-overview-grid {
@@ -261,7 +279,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .admin-reports-dashboard :is(.admin-reports-stat, .admin-reports-intro-ornament, .admin-report-card) {
+  .admin-reports-dashboard
+    :is(.admin-reports-stat, .admin-reports-intro-ornament, .admin-report-card) {
     animation: none;
     transition: none;
   }

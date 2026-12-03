@@ -15,27 +15,37 @@ export function ReportListOverview({ reports, list, complete }) {
           <p className="admin-reports-eyebrow">GESTIÓN DE LA COMUNIDAD</p>
           <h2>Escuchar también es avanzar</h2>
           <p>
-            Cada reporte ayuda a mejorar VocesSilentes. Consulta la bandeja y revisa
-            la información de cada caso antes de cambiar su estado.
+            Cada reporte ayuda a mejorar VocesSilentes. Consulta la bandeja y revisa la información
+            de cada caso antes de cambiar su estado.
           </p>
         </div>
-        <span className="admin-reports-intro-ornament" aria-hidden="true">✦</span>
+        <span className="admin-reports-intro-ornament" aria-hidden="true">
+          ✦
+        </span>
       </div>
       <div className="admin-reports-overview-grid">
         <div className="admin-reports-stat">
-          <span className="admin-reports-stat-icon" aria-hidden="true">▤</span>
+          <span className="admin-reports-stat-icon" aria-hidden="true">
+            ▤
+          </span>
           <strong>{list.total}</strong>
           <span>Reportes encontrados</span>
-          <small>{list.filter || list.query ? 'Según los filtros aplicados' : 'En la consulta actual'}</small>
+          <small>
+            {list.filter || list.query ? 'Según los filtros aplicados' : 'En la consulta actual'}
+          </small>
         </div>
         <div className="admin-reports-stat" data-type="pending">
-          <span className="admin-reports-stat-icon" aria-hidden="true">◷</span>
+          <span className="admin-reports-stat-icon" aria-hidden="true">
+            ◷
+          </span>
           <strong>{pending}</strong>
           <span>Pendientes</span>
           <small>{scope}</small>
         </div>
         <div className="admin-reports-stat" data-type="resolved">
-          <span className="admin-reports-stat-icon" aria-hidden="true">✓</span>
+          <span className="admin-reports-stat-icon" aria-hidden="true">
+            ✓
+          </span>
           <strong>{resolved}</strong>
           <span>Resueltos</span>
           <small>{scope}</small>

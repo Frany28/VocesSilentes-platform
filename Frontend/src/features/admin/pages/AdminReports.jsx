@@ -40,9 +40,15 @@ export function AdminReports({
           <div>
             <p className="admin-reports-eyebrow">BANDEJA DE REPORTES</p>
             <h2>Revisa y da seguimiento</h2>
-            <p className="admin-muted">Busca un caso por su asunto o referencia y filtra según su estado.</p>
+            <p className="admin-muted">
+              Busca un caso por su asunto o referencia y filtra según su estado.
+            </p>
           </div>
-          {status === 'ready' && <span className="admin-reports-total">{list.total} {list.total === 1 ? 'coincidencia' : 'coincidencias'}</span>}
+          {status === 'ready' && (
+            <span className="admin-reports-total">
+              {list.total} {list.total === 1 ? 'coincidencia' : 'coincidencias'}
+            </span>
+          )}
         </div>
         <div className="admin-filters admin-reports-filters">
           <Input
@@ -83,9 +89,9 @@ export function AdminReports({
         ) : (
           <>
             <div className="admin-reports-results" aria-label="Reportes encontrados">
-            {list.items.map((report) => (
-              <AdminReportRow key={report.id} report={report} />
-            ))}
+              {list.items.map((report) => (
+                <AdminReportRow key={report.id} report={report} />
+              ))}
             </div>
             <AdminPagination list={list} />
           </>
