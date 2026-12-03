@@ -7,6 +7,7 @@
 export function ReportListOverview({ reports, list, complete }) {
   const pending = reports.filter((report) => report.status === 'PENDING').length;
   const resolved = reports.filter((report) => report.status === 'RESOLVED').length;
+  const inReview = reports.filter((report) => report.status === 'IN_REVIEW').length;
   const scope = complete ? 'En esta colección' : 'En esta página';
   return (
     <section className="admin-reports-overview" aria-label="Resumen de reportes consultados">
@@ -42,6 +43,12 @@ export function ReportListOverview({ reports, list, complete }) {
           <span>Pendientes</span>
           <small>{scope}</small>
         </div>
+        <div className="admin-reports-stat" data-type="review">
+          <span className="admin-reports-stat-icon" aria-hidden="true">✦</span>
+          <strong>{inReview}</strong>
+          <span>En revisión</span>
+          <small>{scope}</small>
+        </div>
         <div className="admin-reports-stat" data-type="resolved">
           <span className="admin-reports-stat-icon" aria-hidden="true">
             ✓
@@ -53,7 +60,7 @@ export function ReportListOverview({ reports, list, complete }) {
       </div>
       {!complete && (
         <p className="admin-reports-count-scope">
-          Pendientes y resueltos corresponden únicamente a los casos cargados en la página actual;
+          Pendientes, en revisión y resueltos corresponden únicamente a los casos cargados en la página actual;
           no representan totales globales.
         </p>
       )}
