@@ -8,7 +8,9 @@ export const fourthLessonLetters = Object.freeze(['H', 'J', 'K', 'L', 'M']);
  * @returns {boolean} Si corresponde al módulo y a las cinco letras esperadas.
  */
 export function isFourthAlphabetLesson(lesson) {
-  return lesson?.id === fourthLessonId &&
+  return (
+    lesson?.id === fourthLessonId &&
     (lesson.content?.letterCards ?? []).map((card) => card.letter).join('') ===
-      fourthLessonLetters.join('');
+      fourthLessonLetters.join('')
+  );
 }

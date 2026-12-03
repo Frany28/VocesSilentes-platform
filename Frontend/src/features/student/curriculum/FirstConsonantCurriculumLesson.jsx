@@ -79,10 +79,18 @@ export function FirstConsonantCurriculumLesson({
       ) : (
         <>
           <div className="journey-stage" data-step={step.type} key={step.id}>
-            {step.type === 'consonant-intro' && <FirstConsonantWelcome lesson={lesson} letters={letters} />}
-            {step.type === 'consonant-observe' && <FirstConsonantObserve lesson={lesson} letters={letters} />}
-            {step.type === 'consonant-explore' && <FirstConsonantExplore lesson={lesson} letters={letters} />}
-            {step.type === 'consonant-compare' && <FirstConsonantCompare lesson={lesson} letters={letters} />}
+            {step.type === 'consonant-intro' && (
+              <FirstConsonantWelcome lesson={lesson} letters={letters} />
+            )}
+            {step.type === 'consonant-observe' && (
+              <FirstConsonantObserve lesson={lesson} letters={letters} />
+            )}
+            {step.type === 'consonant-explore' && (
+              <FirstConsonantExplore lesson={lesson} letters={letters} />
+            )}
+            {step.type === 'consonant-compare' && (
+              <FirstConsonantCompare lesson={lesson} letters={letters} />
+            )}
           </div>
           <JourneyControls
             onBack={journey.back}

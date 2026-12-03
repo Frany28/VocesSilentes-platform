@@ -16,8 +16,10 @@ export function FirstConsonantWelcome({ lesson, letters = firstConsonants }) {
     <LessonIntroduction
       id="consonant-welcome-title"
       eyebrow="TU RECORRIDO GUIADO"
-      title={letters[0] === "B" ? "Conozcamos las primeras consonantes" : "Sigamos con las consonantes"}
-      description={`Aprende a observar y distinguir ${letters.join(", ")} con las imágenes del alfabeto manual de la Lengua de Señas Venezolana.`}
+      title={
+        letters[0] === 'B' ? 'Conozcamos las primeras consonantes' : 'Sigamos con las consonantes'
+      }
+      description={`Aprende a observar y distinguir ${letters.join(', ')} con las imágenes del alfabeto manual de la Lengua de Señas Venezolana.`}
       objectives={lesson.content.objectives}
       route={['Descubre', 'Explora imágenes', 'Compara', 'Comprueba', 'Repasa']}
       media={<LessonIllustration lessonId={lesson.id} />}
@@ -50,7 +52,7 @@ export function FirstConsonantObserve({ lesson, letters = firstConsonants }) {
       id="consonant-observe-title"
       eyebrow="ETAPA 2 · DESCUBRE"
       title={sections[0]?.heading ?? 'Cinco consonantes nuevas'}
-      body={`Conoce ${letters.join(", ")} mediante sus fichas visuales. Estudia una letra cada vez y observa sus diferencias antes de responder.`}
+      body={`Conoce ${letters.join(', ')} mediante sus fichas visuales. Estudia una letra cada vez y observa sus diferencias antes de responder.`}
       visual={
         <div className="consonant-observe-preview" aria-label="Ejemplo de referencia visual">
           <ManualReference letter={letters[0]} compact educational />
@@ -131,7 +133,13 @@ export function FirstConsonantExplore({ lesson, letters = firstConsonants }) {
           </Button>
         </div>
       </div>
-      {letters.includes('J') && <p className="consonant-motion-note" role="note">La ilustración de J indica movimiento. La imagen fija sirve para reconocerla, pero no permite aprender por sí sola toda la trayectoria; su ejecución necesita una demostración LSV revisada.</p>}
+      {letters.includes('J') && (
+        <p className="consonant-motion-note" role="note">
+          La ilustración de J indica movimiento. La imagen fija sirve para reconocerla, pero no
+          permite aprender por sí sola toda la trayectoria; su ejecución necesita una demostración
+          LSV revisada.
+        </p>
+      )}
       <p className="text-muted">{studentLessonCopy(lesson.content.sections[2]?.body)}</p>
     </LessonActivity>
   );
@@ -181,7 +189,9 @@ export function FirstConsonantCompare({ lesson, letters = firstConsonants }) {
           <article key={index} className="consonant-compare-card">
             <h3>Consonante {letter}</h3>
             <ManualReference letter={letter} compact educational />
-            {letter === "J" && <p className="text-muted">La forma fija no explica toda la trayectoria de J.</p>}
+            {letter === 'J' && (
+              <p className="text-muted">La forma fija no explica toda la trayectoria de J.</p>
+            )}
           </article>
         ))}
       </div>
@@ -202,7 +212,12 @@ export function FirstConsonantCompare({ lesson, letters = firstConsonants }) {
           </p>
         )}
       </div>
-      {letters.includes("J") && <p className="consonant-motion-note" role="note">En esta etapa solo comparamos imágenes. No se evalúa ni se enseña la trayectoria completa de J sin video validado.</p>}
+      {letters.includes('J') && (
+        <p className="consonant-motion-note" role="note">
+          En esta etapa solo comparamos imágenes. No se evalúa ni se enseña la trayectoria completa
+          de J sin video validado.
+        </p>
+      )}
       <p className="text-muted">
         {letters.includes('J')
           ? 'Repasa H, J, K, L y M mediante las imágenes. Para J, estudia la forma visual; la trayectoria completa requiere una demostración revisada y no se evalúa aquí.'
